@@ -50,7 +50,7 @@ builder.Services.AddOpenApiDocument(doc =>
 
 var app = builder.Build();
 
-// Set up the database: run migrations and create the first admin.
+// Set up the database: run migrations, create the first admin and maybe add demo data.
 // Tests can turn this off with the setting Migrate=false.
 if (app.Configuration.GetValue("Migrate", true))
 {
@@ -60,6 +60,9 @@ if (app.Configuration.GetValue("Migrate", true))
     await scope.ServiceProvider.GetRequiredService<UserService>().CreateFirstAdminAsync(
         app.Configuration["ADMIN_EMAIL"] ?? throw new InvalidOperationException("Missing ADMIN_EMAIL"),
         app.Configuration["ADMIN_PASSWORD"] ?? throw new InvalidOperationException("Missing ADMIN_PASSWORD"));
+
+    if (app.Configuration.GetValue("SEED_DEMO_DATA", false))
+        await scope.ServiceProvider.GetRequiredService<DemoData>().AddAsync();
 }
 
 app.UseOpenApi();
@@ -73,6 +76,7 @@ app.MapAuthEndpoints();
 app.MapUserEndpoints();
 app.MapRuleEndpoints();
 app.MapCalendarEndpoints();
+app.MapEmployeeEndpoints();
 
 app.Run();
 

@@ -17,6 +17,8 @@ Client: http://localhost:8080 · Swagger: http://localhost:5000/swagger
 
 Log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`.
 
+Demo data: set `SEED_DEMO_DATA=true` in `.env`. It adds `accounting@example.com`, `anna@example.com` and `bo@example.com`, all with the password `demo-password`.
+
 ## Development
 
 ```sh
@@ -45,6 +47,9 @@ Login sets a cookie. Not logged in gives `401`, wrong role gives `403`.
 | `GET /api/rules` | Admin |
 | `GET /api/calendar/{year}` (days off) | Logged in |
 | `POST /api/calendar/company-days`, `DELETE /api/calendar/company-days/{id}` | Admin |
+| `GET /api/employees/{userId}` | Accounting, or the user themselves |
+| `GET /api/employees`, `PUT /api/employees/{userId}` | Accounting |
+| `POST /api/employees/{userId}/schedules`, `POST /api/employees/{userId}/salaries` | Accounting |
 | Everything else | Logged in |
 
 Roles: `Employee`, `Accounting`, `Admin`. Deactivated users are logged out and can't log in. Users whose role changes must log in again. An admin can't deactivate themselves or remove their own admin role.
@@ -52,6 +57,8 @@ Roles: `Employee`, `Accounting`, `Admin`. Deactivated users are logged out and c
 ## Current state
 
 Users, roles, login and logout. Admins can create, edit and deactivate users. Everyone can change their own password.
+
+Admins can see the holiday rules and manage company days off. Accounting can register employees with work schedules and salaries (API only so far).
 
 ## Testing strategy
 

@@ -90,6 +90,89 @@ export interface CompanyDayRequest {
   name: string;
 }
 
+export interface EmployeeDetailsResponse {
+  /** @format guid */
+  userId: string;
+  name: string;
+  /** @format date */
+  startDate: string;
+  /** @format date */
+  endDate?: string | null;
+  schedules: ScheduleResponse[];
+  salaries: SalaryResponse[];
+}
+
+export interface ScheduleResponse {
+  /** @format date */
+  startDate: string;
+  /** @format decimal */
+  monday: number;
+  /** @format decimal */
+  tuesday: number;
+  /** @format decimal */
+  wednesday: number;
+  /** @format decimal */
+  thursday: number;
+  /** @format decimal */
+  friday: number;
+  /** @format decimal */
+  saturday: number;
+  /** @format decimal */
+  sunday: number;
+}
+
+export interface SalaryResponse {
+  /** @format date */
+  startDate: string;
+  /** @format decimal */
+  monthly: number;
+}
+
+export interface EmployeeResponse {
+  /** @format guid */
+  userId: string;
+  email: string;
+  name?: string | null;
+  /** @format date */
+  startDate?: string | null;
+  /** @format date */
+  endDate?: string | null;
+}
+
+export interface EmployeeRequest {
+  name: string;
+  /** @format date */
+  startDate: string;
+  /** @format date */
+  endDate?: string | null;
+}
+
+export interface ScheduleRequest {
+  /** @format date */
+  startDate: string;
+  /** @format decimal */
+  monday: number;
+  /** @format decimal */
+  tuesday: number;
+  /** @format decimal */
+  wednesday: number;
+  /** @format decimal */
+  thursday: number;
+  /** @format decimal */
+  friday: number;
+  /** @format decimal */
+  saturday: number;
+  /** @format decimal */
+  sunday: number;
+}
+
+export interface SalaryRequest {
+  /** @format date */
+  startDate: string;
+  /** @format decimal */
+  monthly: number;
+}
+
 export type QueryParamsType = Record<string | number, any>;
 export type ResponseFormat = keyof Omit<Body, "body" | "bodyUsed">;
 
@@ -547,6 +630,91 @@ export class Api<
       this.request<void, void>({
         path: `/api/calendar/company-days/${id}`,
         method: "DELETE",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name GetApiEmployees
+     * @request GET:/api/employees/{userId}
+     */
+    getApiEmployees: (userId: string, params: RequestParams = {}) =>
+      this.request<EmployeeDetailsResponse, void>({
+        path: `/api/employees/${userId}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name PutApiEmployees
+     * @request PUT:/api/employees/{userId}
+     */
+    putApiEmployees: (
+      userId: string,
+      data: EmployeeRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, HttpValidationProblemDetails>({
+        path: `/api/employees/${userId}`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name GetApiEmployeesAll
+     * @request GET:/api/employees
+     */
+    getApiEmployeesAll: (params: RequestParams = {}) =>
+      this.request<EmployeeResponse[], any>({
+        path: `/api/employees`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name PostApiEmployeesSchedules
+     * @request POST:/api/employees/{userId}/schedules
+     */
+    postApiEmployeesSchedules: (
+      userId: string,
+      data: ScheduleRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, HttpValidationProblemDetails>({
+        path: `/api/employees/${userId}/schedules`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name PostApiEmployeesSalaries
+     * @request POST:/api/employees/{userId}/salaries
+     */
+    postApiEmployeesSalaries: (
+      userId: string,
+      data: SalaryRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, HttpValidationProblemDetails>({
+        path: `/api/employees/${userId}/salaries`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
         ...params,
       }),
   };
