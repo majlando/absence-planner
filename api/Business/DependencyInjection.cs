@@ -10,5 +10,7 @@ public static class DependencyInjection
         .AddScoped<HealthService>()
         .AddScoped<UserService>()
         .AddScoped<RuleService>()
-        .AddScoped<CalendarService>();
+        .AddScoped<CalendarService>()
+        .AddScoped<EmployeeService>()
+        .AddScoped<DemoData>();
 }

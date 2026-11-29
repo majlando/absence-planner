@@ -9,5 +9,6 @@ public static class DependencyInjection
         .AddScoped<IHealthRepository, HealthRepository>()
         .AddScoped<IUserRepository, UserRepository>()
         .AddScoped<IRuleRepository, RuleRepository>()
-        .AddScoped<ICompanyDayRepository, CompanyDayRepository>();
+        .AddScoped<ICompanyDayRepository, CompanyDayRepository>()
+        .AddScoped<IEmployeeRepository, EmployeeRepository>();
 }
