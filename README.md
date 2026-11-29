@@ -1,6 +1,6 @@
 # Absence Planner
 
-Holiday planning for Business Esbjerg.
+Holiday planning for Business Esbjerg. Employees apply for holiday, and accounting approves it and keeps track of everyone's holiday.
 
 - `api/` – .NET Web API in three layers: `Api` → `Business` → `Data` (linq2db, PostgreSQL)
 - `client/` – React client
@@ -19,6 +19,13 @@ Log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`.
 
 Demo data: set `SEED_DEMO_DATA=true` in `.env`. It adds `accounting@example.com`, `anna@example.com` and `bo@example.com`, all with the password `demo-password`.
 
+## Deployed system
+
+> **Placeholder:** link to the deployed system goes here.
+
+- URL: _coming_
+- Demo login: _coming_
+
 ## Development
 
 ```sh
@@ -32,7 +39,27 @@ Database changes: add a new SQL file to `api/Data/Migrations/` with the next num
 
 ## Security policies
 
-Login sets a cookie. Not logged in gives `401`, wrong role gives `403`.
+Every user has one role. Login sets a cookie. Not logged in gives `401`, wrong role gives `403`.
+
+### Roles
+
+| Role | Can |
+|---|---|
+| **Employee** | Change own password, see "My profile" |
+| **Accounting** | Same as Employee, plus: see all employees and register their start date, work schedule and salary |
+| **Admin** | Same as Employee, plus: manage users, see the holiday rules and manage company days off |
+
+Deactivated users are logged out and can't log in. Users whose role changes must log in again. An admin can't deactivate themselves or remove their own admin role.
+
+### Pages
+
+| Page | Who |
+|---|---|
+| Home, My profile, Change password | Everyone logged in |
+| Users, Rules, Calendar | Admin |
+| Employees | Accounting |
+
+### API endpoints
 
 | Endpoint | Access |
 |---|---|
@@ -52,18 +79,72 @@ Login sets a cookie. Not logged in gives `401`, wrong role gives `403`.
 | `POST /api/employees/{userId}/schedules`, `POST /api/employees/{userId}/salaries` | Accounting |
 | Everything else | Logged in |
 
-Roles: `Employee`, `Accounting`, `Admin`. Deactivated users are logged out and can't log in. Users whose role changes must log in again. An admin can't deactivate themselves or remove their own admin role.
-
 ## Current state
 
-Users, roles, login and logout. Admins can create, edit and deactivate users. Everyone can change their own password.
+Version `v0.3.0`. Milestones M0–M3 of 8 are done.
 
-Admins can see the holiday rules and manage company days off. Accounting can register employees with work schedules and salaries (API only so far).
+### What works
+
+- Log in and log out, with three roles: Employee, Accounting and Admin
+- Admin: create, edit and deactivate users
+- Everyone: change their own password
+- Admin: see the holiday rules, and add or remove company days off. Danish public holidays are calculated for any year
+- Accounting: register employees with start date, work schedule and salary
+- Employees: see their own details on "My profile"
+
+### Not built yet
+
+- Holiday balances (how much holiday is earned and left)
+- Holiday requests and approval
+- The holiday liability in DKK
+- Special cases: transfer, payout, illness and leaving
+
+### Known bugs
+
+- Admins can't open the Employees page. The plan says an admin can do everything accounting can.
 
 ## Testing strategy
 
-TDD: write a failing test first, then the code to make it pass.
+We use **TDD** (test-driven development): write a failing test first, then the code that makes it pass.
 
-- Unit: `api/UnitTests`, `client` (`npm test`)
-- Integration: `api/IntegrationTests` (needs Docker)
-- E2E: `e2e` (against `docker compose`)
+| Test | What it checks | Where | Run |
+|---|---|---|---|
+| Unit | Calculations and rules (e.g. public holidays, the right rule on a date) | `api/UnitTests`, `client` | `dotnet test`, `cd client` → `npm test` |
+| Integration | Endpoints against a real database, including `401` and `403` | `api/IntegrationTests` (needs Docker) | `dotnet test` |
+| E2E | Main flows in a real browser (e.g. log in, register an employee) | `e2e` | `docker compose up -d --build` → `cd e2e` → `npm test` |
+
+All tests run on every pull request (GitHub Actions). A pull request can't be merged until they pass.
+
+## GitHub Project board
+
+How the board looked during the project.
+
+### Halfway
+
+> **Placeholder:** screenshot of the board halfway.
+
+<!-- ![Board halfway](docs/images/board-halfway.png) -->
+
+### At the end
+
+> **Placeholder:** screenshot of the board at the end.
+
+<!-- ![Board at the end](docs/images/board-end.png) -->
+
+## Sustainability
+
+We use [Lighthouse](https://developer.chrome.com/docs/lighthouse) (in Chrome DevTools) to measure the client's performance. A faster, lighter page uses less energy.
+
+### Before
+
+> **Placeholder:** Lighthouse screenshot before the improvements.
+
+<!-- ![Lighthouse before](docs/images/lighthouse-before.png) -->
+
+### After
+
+> **Placeholder:** Lighthouse screenshot after the improvements.
+
+<!-- ![Lighthouse after](docs/images/lighthouse-after.png) -->
+
+What we changed: _coming_
