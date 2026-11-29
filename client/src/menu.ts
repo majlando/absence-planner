@@ -4,6 +4,8 @@ export const menu = [
   { to: '/users', label: 'Users', roles: ['Admin'] },
   { to: '/rules', label: 'Rules', roles: ['Admin'] },
   { to: '/calendar', label: 'Calendar', roles: ['Admin'] },
+  { to: '/employees', label: 'Employees', roles: ['Accounting'] },
+  { to: '/profile', label: 'My profile', roles: ['Employee', 'Accounting', 'Admin'] },
   { to: '/password', label: 'Change password', roles: ['Employee', 'Accounting', 'Admin'] },
 ]
 
