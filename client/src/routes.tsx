@@ -1,9 +1,12 @@
 import type { RouteObject } from 'react-router'
 import { CalendarPage, calendarAction, calendarLoader } from './pages/CalendarPage.tsx'
+import { EmployeePage, employeeAction, employeeLoader } from './pages/EmployeePage.tsx'
+import { EmployeesPage, employeesLoader } from './pages/EmployeesPage.tsx'
 import { HomePage } from './pages/HomePage.tsx'
 import { Layout, layoutLoader, logoutAction } from './pages/Layout.tsx'
 import { LoginPage, loginAction } from './pages/LoginPage.tsx'
 import { PasswordPage, passwordAction } from './pages/PasswordPage.tsx'
+import { ProfilePage, profileLoader } from './pages/ProfilePage.tsx'
 import { RulesPage, rulesLoader } from './pages/RulesPage.tsx'
 import { UserFormPage, userFormAction, userFormLoader } from './pages/UserFormPage.tsx'
 import { UsersPage, usersLoader } from './pages/UsersPage.tsx'
@@ -23,6 +26,9 @@ export const routes: RouteObject[] = [
       { path: 'users/:id', element: <UserFormPage />, loader: userFormLoader, action: userFormAction },
       { path: 'rules', element: <RulesPage />, loader: rulesLoader },
       { path: 'calendar', element: <CalendarPage />, loader: calendarLoader, action: calendarAction },
+      { path: 'employees', element: <EmployeesPage />, loader: employeesLoader },
+      { path: 'employees/:id', element: <EmployeePage />, loader: employeeLoader, action: employeeAction },
+      { path: 'profile', element: <ProfilePage />, loader: profileLoader },
       { path: 'password', element: <PasswordPage />, action: passwordAction },
     ],
   },
