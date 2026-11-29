@@ -9,10 +9,10 @@ public static class EmployeeEndpoints
     {
         var employees = app.MapGroup("/api/employees");
 
-        // Accounting may see everyone. Others may only see themselves.
+        // Accounting and admins may see everyone. Others may only see themselves.
         employees.MapGet("/{userId:guid}", async (Guid userId, EmployeeService service, ClaimsPrincipal me) =>
             {
-                if (!me.IsInRole(Roles.Accounting) && me.UserId() != userId)
+                if (!me.IsInRole(Roles.Accounting) && !me.IsInRole(Roles.Admin) && me.UserId() != userId)
                     return Results.Forbid();
 
                 var employee = await service.GetAsync(userId);
@@ -29,8 +29,8 @@ public static class EmployeeEndpoints
             .Produces(StatusCodes.Status403Forbidden)
             .Produces(StatusCodes.Status404NotFound);
 
-        // Only accounting may use the rest.
-        var accounting = employees.MapGroup("").RequireAuthorization(policy => policy.RequireRole(Roles.Accounting));
+        // Only accounting and admins may use the rest.
+        var accounting = employees.MapGroup("").RequireAuthorization(policy => policy.RequireRole(Roles.Accounting, Roles.Admin));
 
         // All users. Name and dates are empty for users without employment details.
         accounting.MapGet("", async (EmployeeService service) =>
