@@ -47,7 +47,7 @@ Every user has one role. Login sets a cookie. Not logged in gives `401`, wrong r
 |---|---|
 | **Employee** | Change own password, see "My profile" |
 | **Accounting** | Same as Employee, plus: see all employees and register their start date, work schedule and salary |
-| **Admin** | Same as Employee, plus: manage users, see the holiday rules and manage company days off |
+| **Admin** | Same as Accounting, plus: manage users, see the holiday rules and manage company days off |
 
 Deactivated users are logged out and can't log in. Users whose role changes must log in again. An admin can't deactivate themselves or remove their own admin role.
 
@@ -57,7 +57,7 @@ Deactivated users are logged out and can't log in. Users whose role changes must
 |---|---|
 | Home, My profile, Change password | Everyone logged in |
 | Users, Rules, Calendar | Admin |
-| Employees | Accounting |
+| Employees | Accounting, Admin |
 
 ### API endpoints
 
@@ -74,9 +74,9 @@ Deactivated users are logged out and can't log in. Users whose role changes must
 | `GET /api/rules` | Admin |
 | `GET /api/calendar/{year}` (days off) | Logged in |
 | `POST /api/calendar/company-days`, `DELETE /api/calendar/company-days/{id}` | Admin |
-| `GET /api/employees/{userId}` | Accounting, or the user themselves |
-| `GET /api/employees`, `PUT /api/employees/{userId}` | Accounting |
-| `POST /api/employees/{userId}/schedules`, `POST /api/employees/{userId}/salaries` | Accounting |
+| `GET /api/employees/{userId}` | Accounting, Admin, or the user themselves |
+| `GET /api/employees`, `PUT /api/employees/{userId}` | Accounting, Admin |
+| `POST /api/employees/{userId}/schedules`, `POST /api/employees/{userId}/salaries` | Accounting, Admin |
 | Everything else | Logged in |
 
 ## Current state
@@ -101,7 +101,7 @@ Version `v0.3.0`. Milestones M0–M3 of 8 are done.
 
 ### Known bugs
 
-- Admins can't open the Employees page. The plan says an admin can do everything accounting can.
+None known.
 
 ## Testing strategy
 

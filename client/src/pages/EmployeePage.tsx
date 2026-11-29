@@ -3,13 +3,13 @@ import { api, errorMessages } from '../api/index.ts'
 import type { EmployeeDetailsResponse, EmployeeResponse } from '../api/ApiClient.ts'
 import { EmploymentDetails, weekdays } from './EmploymentDetails.tsx'
 
-// One user's employment details, for accounting (/employees/:id).
+// One user's employment details, for accounting and admins (/employees/:id).
 // details is null when the user has no employment details yet.
 type EmployeeData = { employee: EmployeeResponse; details: EmployeeDetailsResponse | null }
 
 export async function employeeLoader({ params }: LoaderFunctionArgs) {
   try {
-    // Only accounting may read the list, so this also checks the role.
+    // Only accounting and admins may read the list, so this also checks the role.
     const all = await api.api.getApiEmployeesAll()
     const employee = all.data.find((e) => e.userId === params.id)
     if (!employee) return redirect('/employees')

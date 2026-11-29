@@ -39,6 +39,21 @@ public class EmployeeTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Admin_can_do_what_accounting_can()
+    {
+        var admin = await factory.LoginAsAdminAsync();
+        var id = await IdOfAsync("emp9@example.com", Roles.Employee);
+
+        var saved = await admin.PutAsJsonAsync($"/api/employees/{id}", new EmployeeRequest("Dina", Start, null));
+        var list = await admin.GetAsync("/api/employees");
+        var employee = await admin.GetAsync($"/api/employees/{id}");
+
+        Assert.Equal(HttpStatusCode.NoContent, saved.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, list.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, employee.StatusCode);
+    }
+
+    [Fact]
     public async Task Employee_sees_themselves()
     {
         var accounting = await CreateUserAsync("acc3@example.com", Roles.Accounting);
