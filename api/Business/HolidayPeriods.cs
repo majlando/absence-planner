@@ -18,4 +18,14 @@ public static class HolidayPeriods
     public static DateOnly Week6UsableFrom(DateOnly periodStart) => new(periodStart.Year + 1, 5, 1);
 
     public static DateOnly Week6Expires(DateOnly periodStart) => new(periodStart.Year + 2, 4, 30);
+
+    // The same three, for either account. Weeks 1–5 can be used as soon as they are earned.
+    public static DateOnly Start(string account, DateOnly date) =>
+        account == HolidayAccounts.Week6 ? Week6Start(date) : Weeks1To5Start(date);
+
+    public static DateOnly UsableFrom(string account, DateOnly periodStart) =>
+        account == HolidayAccounts.Week6 ? Week6UsableFrom(periodStart) : periodStart;
+
+    public static DateOnly Expires(string account, DateOnly periodStart) =>
+        account == HolidayAccounts.Week6 ? Week6Expires(periodStart) : Weeks1To5Expires(periodStart);
 }

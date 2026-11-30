@@ -11,6 +11,8 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
 
 builder.Services.AddBusiness(connectionString);
 builder.Services.AddValidation();
+// The clock. Tests can replace it to get a fixed date.
+builder.Services.AddSingleton(TimeProvider.System);
 
 // Login with a cookie. The API answers 401/403 instead of redirecting to a login page.
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -77,6 +79,7 @@ app.MapUserEndpoints();
 app.MapRuleEndpoints();
 app.MapCalendarEndpoints();
 app.MapEmployeeEndpoints();
+app.MapBalanceEndpoints();
 
 app.Run();
 
