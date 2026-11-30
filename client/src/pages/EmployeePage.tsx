@@ -47,12 +47,12 @@ export async function employeeAction({ params, request }: ActionFunctionArgs) {
   } catch (failed) {
     return { errors: await errorMessages(failed) }
   }
-  return { errors: [] }
+  return { errors: [], done: true }
 }
 
 export function EmployeePage() {
   const { employee, details } = useLoaderData() as EmployeeData
-  const result = useActionData() as { errors: string[] } | undefined
+  const result = useActionData() as { errors: string[]; done?: boolean } | undefined
 
   // The new schedule form starts with the newest schedule, so only the changes need typing.
   const newest = details?.schedules.at(-1)
@@ -60,6 +60,7 @@ export function EmployeePage() {
   return (
     <>
       <h1>{employee.email}</h1>
+      {result?.done && <p role="status">Saved</p>}
       {result?.errors.map((error) => (
         <p role="alert" key={error}>
           {error}
