@@ -2,7 +2,7 @@ import { Link, redirect, useLoaderData } from 'react-router'
 import { api } from '../api/index.ts'
 import type { EmployeeResponse } from '../api/ApiClient.ts'
 
-// Only accounting may see this page. Others are sent to the home page.
+// Only accounting and admins may see this page. Others are sent to the home page.
 export async function employeesLoader() {
   try {
     const response = await api.api.getApiEmployeesAll()

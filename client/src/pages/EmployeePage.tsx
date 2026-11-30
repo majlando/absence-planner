@@ -1,7 +1,7 @@
 import { Form, redirect, useActionData, useLoaderData, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
 import { api, errorMessages } from '../api/index.ts'
 import type { EmployeeDetailsResponse, EmployeeResponse } from '../api/ApiClient.ts'
-import { EmploymentDetails, weekdays } from './EmploymentDetails.tsx'
+import { EmploymentDetails, weekdays } from '../components/EmploymentDetails.tsx'
 
 // One user's employment details, for accounting and admins (/employees/:id).
 // details is null when the user has no employment details yet.

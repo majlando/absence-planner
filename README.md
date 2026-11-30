@@ -3,7 +3,7 @@
 Holiday planning for Business Esbjerg. Employees apply for holiday, and accounting approves it and keeps track of everyone's holiday.
 
 - `api/` – .NET Web API in three layers: `Api` → `Business` → `Data` (linq2db, PostgreSQL)
-- `client/` – React client
+- `client/` – React client: `src/pages` (one file per page), `src/components` (shared parts), `src/api` (generated API client)
 - `e2e/` – Playwright tests
 
 ## Running
