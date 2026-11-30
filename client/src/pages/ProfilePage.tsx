@@ -1,7 +1,7 @@
 import { redirect, useLoaderData } from 'react-router'
 import { api } from '../api/index.ts'
 import type { EmployeeDetailsResponse } from '../api/ApiClient.ts'
-import { EmploymentDetails } from './EmploymentDetails.tsx'
+import { EmploymentDetails } from '../components/EmploymentDetails.tsx'
 
 // The logged-in user's own employment details. null when none are registered.
 export async function profileLoader() {

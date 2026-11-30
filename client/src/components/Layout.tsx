@@ -1,7 +1,7 @@
 import { Form, NavLink, Outlet, redirect, useLoaderData } from 'react-router'
 import { api } from '../api/index.ts'
 import type { MeResponse } from '../api/ApiClient.ts'
-import { menuFor } from '../menu.ts'
+import { menuFor } from './menu.ts'
 
 // Runs before every page inside the layout. Not logged in? Then go to the login page.
 export async function layoutLoader() {
