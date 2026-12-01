@@ -31,7 +31,7 @@ public class DemoData(
         await employeeService.AddSalaryAsync(bo, new DateOnly(2025, 1, 1), 29000);
 
         // Requests a few months ahead, so they are always in the future: Anna's is approved, Bo's is pending.
-        var today = DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
+        var today = clock.Today();
         var annasWeek = await AddRequestAsync(anna, Monday(today.AddMonths(2)), today);
         await requestService.ApproveAsync(annasWeek, karen, "Enjoy your holiday", today);
         await AddRequestAsync(bo, Monday(today.AddMonths(3)), today);

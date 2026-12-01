@@ -11,7 +11,7 @@ public static class RequestEndpoints
         // Everyone may check and make their own requests.
         requests.MapPost("/check", async (NewRequest request, RequestService service, ClaimsPrincipal me, TimeProvider clock) =>
             {
-                var result = await service.CheckAsync(me.UserId(), request.Account, request.StartDate, request.EndDate, Today(clock));
+                var result = await service.CheckAsync(me.UserId(), request.Account, request.StartDate, request.EndDate, clock.Today());
                 if (result is null)
                     return Results.NotFound();
 
@@ -26,7 +26,7 @@ public static class RequestEndpoints
 
         requests.MapPost("", async (NewRequest request, RequestService service, ClaimsPrincipal me, TimeProvider clock) =>
             {
-                var result = await service.CheckAsync(me.UserId(), request.Account, request.StartDate, request.EndDate, Today(clock));
+                var result = await service.CheckAsync(me.UserId(), request.Account, request.StartDate, request.EndDate, clock.Today());
                 if (result is null)
                     return Results.NotFound();
 
@@ -76,7 +76,7 @@ public static class RequestEndpoints
                 if (request is null)
                     return Results.NotFound();
 
-                var error = await service.ApproveAsync(request, me.UserId(), decision.Comment, Today(clock));
+                var error = await service.ApproveAsync(request, me.UserId(), decision.Comment, clock.Today());
                 return error is null ? Results.NoContent() : Errors.BadRequest(error);
             })
             .Produces(StatusCodes.Status204NoContent)
@@ -96,8 +96,6 @@ public static class RequestEndpoints
             .Produces(StatusCodes.Status404NotFound)
             .ProducesValidationProblem();
     }
-
-    private static DateOnly Today(TimeProvider clock) => DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
 
     private static RequestResponse ToResponse(NamedRequest n) => new(
         n.Request.Id, n.Request.UserId, n.Name, n.Request.Account, n.Request.StartDate, n.Request.EndDate,

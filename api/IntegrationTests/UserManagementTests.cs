@@ -20,15 +20,17 @@ public class UserManagementTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task Same_email_twice_gives_400()
+    public async Task Email_in_use_gives_400()
     {
         var admin = await factory.LoginAsAdminAsync();
-        var request = new CreateUserRequest("twice@example.com", "secret123", Roles.Employee);
+        await CreateUserAsync(admin, "twice@example.com");
+        var otherId = await CreateUserAsync(admin, "other@example.com");
 
-        await admin.PostAsJsonAsync("/api/users", request);
-        var response = await admin.PostAsJsonAsync("/api/users", request);
+        var create = await admin.PostAsJsonAsync("/api/users", new CreateUserRequest("Twice@Example.com", "secret123", Roles.Employee));
+        var update = await admin.PutAsJsonAsync($"/api/users/{otherId}", new UpdateUserRequest("twice@example.com", Roles.Employee, true));
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, create.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, update.StatusCode);
     }
 
     [Fact]
@@ -37,10 +39,24 @@ public class UserManagementTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var admin = await factory.LoginAsAdminAsync();
 
         var response = await admin.PostAsJsonAsync("/api/users",
-            new CreateUserRequest("new@example.com", "secret123", Roles.Employee));
+            new CreateUserRequest("New@Example.com", "secret123", Roles.Employee));
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        await factory.LoginAsync("new@example.com", "secret123");
+        // Emails are saved in lower case, so the case doesn't matter.
+        await factory.LoginAsync(" new@example.com ", "secret123");
+    }
+
+    [Fact]
+    public async Task Admin_cannot_deactivate_themselves_or_remove_their_admin_role()
+    {
+        var admin = await factory.LoginAsAdminAsync();
+        var me = await admin.GetFromJsonAsync<MeResponse>("/api/auth/me");
+
+        var deactivate = await admin.PutAsJsonAsync($"/api/users/{me!.Id}", new UpdateUserRequest(ApiFactory.AdminEmail, Roles.Admin, false));
+        var demote = await admin.PutAsJsonAsync($"/api/users/{me.Id}", new UpdateUserRequest(ApiFactory.AdminEmail, Roles.Employee, true));
+
+        Assert.Equal(HttpStatusCode.BadRequest, deactivate.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, demote.StatusCode);
     }
 
     [Fact]

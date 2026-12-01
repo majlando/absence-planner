@@ -1,13 +1,14 @@
-using Business;
+using Data;
 
 public static class HealthEndpoints
 {
     public static void MapHealthEndpoints(this WebApplication app)
     {
         // Tells if the API can reach the database. Open to everyone.
-        app.MapGet("/api/health", async (HealthService health) =>
+        // No business rules here, so the endpoint asks the repository directly.
+        app.MapGet("/api/health", async (IHealthRepository health) =>
             {
-                var response = new HealthResponse(await health.IsDatabaseReachableAsync());
+                var response = new HealthResponse(await health.CanConnectAsync());
                 return response.Database
                     ? Results.Ok(response)
                     : Results.Json(response, statusCode: StatusCodes.Status503ServiceUnavailable);

@@ -10,6 +10,7 @@ public record CheckResult(RequestCheck Check, List<Balance> BalancesAfter);
 
 // Holiday requests. The methods that change data return an error message, or null when everything went well.
 public class RequestService(
+    AppDataConnection db,
     IHolidayRequestRepository requests,
     IEmployeeRepository employees,
     IHolidayEntryRepository entries,
@@ -79,6 +80,10 @@ public class RequestService(
         if (check.Errors.Count > 0)
             return check.Errors[0];
 
+        // The status and the Used entries are saved together or not at all.
+        // Without the transaction, an error halfway would leave an approved request that took no hours.
+        await using var transaction = await db.BeginTransactionAsync();
+
         if (!await requests.ChangeStatusAsync(request.Id, RequestStatuses.Pending, RequestStatuses.Approved, comment))
             return OnlyPending;
 
@@ -96,6 +101,7 @@ public class RequestService(
             });
         }
 
+        await transaction.CommitAsync();
         return null;
     }
 
