@@ -119,6 +119,14 @@ All tests run on every pull request (GitHub Actions). A pull request can't be me
 
 How the board looked during the project.
 
+### Issues and user stories
+
+Each issue that gives a user something has a user story and acceptance criteria:
+
+> As a \<role>, I want to \<do something>, so that \<why it matters>.
+
+Big stories are split into an API issue and a page issue with the same story, e.g. [#44 Holiday requests API](../../issues/44) and [#45 Holiday request pages](../../issues/45). Technical issues (setup, migrations, the holiday calculation) have a short goal instead of a story.
+
 ### Halfway
 
 1 December 2026, after M4 Balances (`v0.4.0`). The picture shows M3 and M4 (done) and M5 Requests (started). M0–M2 are also done.
