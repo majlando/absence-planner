@@ -1,8 +1,9 @@
 import type { RouteObject } from 'react-router'
+import { BalancesPage, balancesLoader } from './pages/BalancesPage.tsx'
 import { CalendarPage, calendarAction, calendarLoader } from './pages/CalendarPage.tsx'
 import { EmployeePage, employeeAction, employeeLoader } from './pages/EmployeePage.tsx'
 import { EmployeesPage, employeesLoader } from './pages/EmployeesPage.tsx'
-import { HomePage } from './pages/HomePage.tsx'
+import { HomePage, homeLoader } from './pages/HomePage.tsx'
 import { Layout, layoutLoader, logoutAction } from './components/Layout.tsx'
 import { LoginPage, loginAction } from './pages/LoginPage.tsx'
 import { PasswordPage, passwordAction } from './pages/PasswordPage.tsx'
@@ -20,7 +21,7 @@ export const routes: RouteObject[] = [
     element: <Layout />,
     loader: layoutLoader,
     children: [
-      { index: true, element: <HomePage /> },
+      { index: true, element: <HomePage />, loader: homeLoader },
       { path: 'users', element: <UsersPage />, loader: usersLoader },
       { path: 'users/new', element: <UserFormPage />, loader: userFormLoader, action: userFormAction },
       { path: 'users/:id', element: <UserFormPage />, loader: userFormLoader, action: userFormAction },
@@ -28,6 +29,7 @@ export const routes: RouteObject[] = [
       { path: 'calendar', element: <CalendarPage />, loader: calendarLoader, action: calendarAction },
       { path: 'employees', element: <EmployeesPage />, loader: employeesLoader },
       { path: 'employees/:id', element: <EmployeePage />, loader: employeeLoader, action: employeeAction },
+      { path: 'balances', element: <BalancesPage />, loader: balancesLoader },
       { path: 'profile', element: <ProfilePage />, loader: profileLoader },
       { path: 'password', element: <PasswordPage />, action: passwordAction },
     ],

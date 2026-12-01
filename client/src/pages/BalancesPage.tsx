@@ -1,0 +1,63 @@
+import { Link, redirect, useLoaderData } from 'react-router'
+import { api } from '../api/index.ts'
+import type { EmployeeBalancesResponse } from '../api/ApiClient.ts'
+import { accountLabel, expiresSoon, today } from '../components/BalanceTable.tsx'
+
+// Only accounting and admins may see this page. Others are sent to the home page.
+export async function balancesLoader() {
+  try {
+    // getApiBalances2 is GET /api/balances (everyone). The name is made by the generator.
+    const response = await api.api.getApiBalances2()
+    return response.data
+  } catch {
+    return redirect('/')
+  }
+}
+
+// Everyone's holiday balances in hours, one row per account and holiday year.
+export function BalancesPage() {
+  const employees = useLoaderData() as EmployeeBalancesResponse[]
+
+  return (
+    <>
+      <h1>Balances</h1>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Account</th>
+            <th>Holiday year</th>
+            <th>Hours left</th>
+            <th>Expires</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {employees.map((employee) =>
+            employee.balances.length === 0 ? (
+              <tr key={employee.userId}>
+                <td>
+                  <Link to={`/employees/${employee.userId}`}>{employee.name}</Link>
+                </td>
+                <td colSpan={5}>No holiday earned yet</td>
+              </tr>
+            ) : (
+              employee.balances.map((b) => (
+                <tr key={employee.userId + b.account + b.periodStart}>
+                  <td>
+                    <Link to={`/employees/${employee.userId}`}>{employee.name}</Link>
+                  </td>
+                  <td>{accountLabel(b.account)}</td>
+                  <td>{b.periodStart}</td>
+                  <td>{b.remaining.toFixed(2)}</td>
+                  <td>{b.expires}</td>
+                  <td>{expiresSoon(b, today()) && <strong>Expires soon</strong>}</td>
+                </tr>
+              ))
+            ),
+          )}
+        </tbody>
+      </table>
+    </>
+  )
+}

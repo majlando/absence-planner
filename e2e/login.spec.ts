@@ -10,7 +10,7 @@ test('log in and log out', async ({ page }) => {
   await page.getByRole('button', { name: 'Log in' }).click()
 
   // Logged in as admin: the home page and the Users menu item.
-  await expect(page.getByRole('heading', { name: 'Absence Planner' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'My holiday' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Users' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Log out' }).click()
