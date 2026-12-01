@@ -121,9 +121,9 @@ How the board looked during the project.
 
 ### Halfway
 
-> **Placeholder:** screenshot of the board halfway.
+1 December 2026, after M4 Balances (`v0.4.0`). M0–M4 are done and M5 Requests has started.
 
-<!-- ![Board halfway](docs/images/board-halfway.png) -->
+![Board halfway](docs/images/board-halfway.png)
 
 ### At the end
 
