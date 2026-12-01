@@ -35,7 +35,7 @@ cd client && npm install && npm run dev   # http://localhost:5173
 
 Regenerate the API client: `npm run gen:api` (API must be running).
 
-Database changes: add a new SQL file to `api/Data/Migrations/` with the next number, e.g. `0002_employees.sql`. It runs on startup.
+Database changes: add a new SQL file to `api/Data/Migrations/` with the next number, e.g. `0008_payouts.sql`. It runs on startup.
 
 ## Security policies
 
@@ -45,11 +45,11 @@ Every user has one role. Login sets a cookie. Not logged in gives `401`, wrong r
 
 | Role | Can |
 |---|---|
-| **Employee** | Change own password, see "My profile" |
-| **Accounting** | Same as Employee, plus: see all employees and register their start date, work schedule and salary |
+| **Employee** | Change own password, see "My profile" and own holiday balances, make and withdraw own holiday requests |
+| **Accounting** | Same as Employee, plus: see all employees and register their start date, work schedule and salary, see everyone's balances, add opening balances and corrections, approve or reject holiday requests |
 | **Admin** | Same as Accounting, plus: manage users, see the holiday rules and manage company days off |
 
-Deactivated users are logged out and can't log in. Users whose role changes must log in again. An admin can't deactivate themselves or remove their own admin role.
+Deactivated users are logged out and can't log in. Users whose role changes must log in again. An admin can't deactivate themselves or remove their own admin role. Nobody can approve or reject their own holiday request.
 
 ### Pages
 
@@ -57,7 +57,7 @@ Deactivated users are logged out and can't log in. Users whose role changes must
 |---|---|
 | Home, My profile, Change password | Everyone logged in |
 | Users, Rules, Calendar | Admin |
-| Employees | Accounting, Admin |
+| Employees, Balances | Accounting, Admin |
 
 ### API endpoints
 
@@ -77,11 +77,16 @@ Deactivated users are logged out and can't log in. Users whose role changes must
 | `GET /api/employees/{userId}` | Accounting, Admin, or the user themselves |
 | `GET /api/employees`, `PUT /api/employees/{userId}` | Accounting, Admin |
 | `POST /api/employees/{userId}/schedules`, `POST /api/employees/{userId}/salaries` | Accounting, Admin |
+| `GET /api/balances/{userId}` | Accounting, Admin, or the user themselves |
+| `GET /api/balances`, `POST /api/balances/{userId}/entries` | Accounting, Admin |
+| `POST /api/requests/check`, `POST /api/requests`, `GET /api/requests/mine` | Logged in |
+| `POST /api/requests/{id}/withdraw` | The user who made the request |
+| `GET /api/requests/pending`, `POST /api/requests/{id}/approve`, `POST /api/requests/{id}/reject` | Accounting, Admin (not their own request) |
 | Everything else | Logged in |
 
 ## Current state
 
-Version `v0.3.0`. Milestones M0–M3 of 8 are done.
+Version `v0.4.0`. Milestones M0–M4 of 8 are done, and M5 Requests has started.
 
 ### What works
 
@@ -91,11 +96,13 @@ Version `v0.3.0`. Milestones M0–M3 of 8 are done.
 - Admin: see the holiday rules, and add or remove company days off. Danish public holidays are calculated for any year
 - Accounting: register employees with start date, work schedule and salary
 - Employees: see their own details on "My profile"
+- Holiday balances: holiday is earned each month, shown in hours per account and holiday year. Everyone sees their own on the home page, accounting sees everyone's on "Balances"
+- Accounting: add opening balances and corrections
+- Holiday requests in the API: check, create, withdraw, approve and reject
 
 ### Not built yet
 
-- Holiday balances (how much holiday is earned and left)
-- Holiday requests and approval
+- Holiday request pages in the client
 - The holiday liability in DKK
 - Special cases: transfer, payout, illness and leaving
 
@@ -109,7 +116,7 @@ We use **TDD** (test-driven development): write a failing test first, then the c
 
 | Test | What it checks | Where | Run |
 |---|---|---|---|
-| Unit | Calculations and rules (e.g. public holidays, the right rule on a date) | `api/UnitTests`, `client` | `dotnet test`, `cd client` → `npm test` |
+| Unit | Calculations and rules without a database (e.g. public holidays, holiday earned in a month, the rules for a request) | `api/UnitTests`, `client` | `dotnet test`, `cd client` → `npm test` |
 | Integration | Endpoints against a real database, including `401` and `403` | `api/IntegrationTests` (needs Docker) | `dotnet test` |
 | E2E | Main flows in a real browser (e.g. log in, register an employee) | `e2e` | `docker compose up -d --build` → `cd e2e` → `npm test` |
 

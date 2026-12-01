@@ -25,7 +25,24 @@ public class EmployeeTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.NoContent, salary.StatusCode);
         Assert.Equal("Anna Jensen", employee!.Name);
         Assert.Equal(2, employee.Schedules.Count); // the default one and the new one
+        var standard = employee.Schedules[0];
+        Assert.Equal(37m, standard.Monday + standard.Tuesday + standard.Wednesday + standard.Thursday + standard.Friday);
         Assert.Equal(40000, Assert.Single(employee.Salaries).Monthly);
+    }
+
+    [Fact]
+    public async Task Saving_again_changes_the_details_but_keeps_one_default_schedule()
+    {
+        var accounting = await CreateUserAsync("acc10@example.com", Roles.Accounting);
+        var id = await IdOfAsync("emp10@example.com", Roles.Employee);
+
+        await accounting.PutAsJsonAsync($"/api/employees/{id}", new EmployeeRequest("Anna Jensen", Start, null));
+        var saved = await accounting.PutAsJsonAsync($"/api/employees/{id}", new EmployeeRequest("Anna Holm", Start, new DateOnly(2026, 6, 30)));
+        var employee = await accounting.GetFromJsonAsync<EmployeeDetailsResponse>($"/api/employees/{id}");
+
+        Assert.Equal(HttpStatusCode.NoContent, saved.StatusCode);
+        Assert.Equal("Anna Holm", employee!.Name);
+        Assert.Single(employee.Schedules);
     }
 
     [Fact]
@@ -114,6 +131,30 @@ public class EmployeeTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         Assert.Equal(HttpStatusCode.BadRequest, schedule.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, salary.StatusCode);
+    }
+
+    [Fact]
+    public async Task Breaking_the_employment_rules_gives_400()
+    {
+        var accounting = await CreateUserAsync("acc11@example.com", Roles.Accounting);
+        var id = await IdOfAsync("emp11@example.com", Roles.Employee);
+
+        var unknownUser = await accounting.PutAsJsonAsync($"/api/employees/{Guid.NewGuid()}", new EmployeeRequest("Nobody", Start, null));
+        var endBeforeStart = await accounting.PutAsJsonAsync($"/api/employees/{id}", new EmployeeRequest("Eva", Start, Start.AddDays(-1)));
+        var salaryWithoutEmployment = await accounting.PostAsJsonAsync($"/api/employees/{id}/salaries", new SalaryRequest(Start, 40000));
+
+        await accounting.PutAsJsonAsync($"/api/employees/{id}", new EmployeeRequest("Eva", Start, null));
+        await accounting.PostAsJsonAsync($"/api/employees/{id}/salaries", new SalaryRequest(Start, 40000));
+        var sameSalaryDate = await accounting.PostAsJsonAsync($"/api/employees/{id}/salaries", new SalaryRequest(Start, 41000));
+        // The default schedule starts on the start date.
+        var sameScheduleDate = await accounting.PostAsJsonAsync($"/api/employees/{id}/schedules",
+            new ScheduleRequest(Start, 7.5m, 0, 0, 0, 0, 0, 0));
+
+        Assert.Equal(HttpStatusCode.BadRequest, unknownUser.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, endBeforeStart.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, salaryWithoutEmployment.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, sameSalaryDate.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, sameScheduleDate.StatusCode);
     }
 
     // Creates a user with the password "secret123" and logs in as them.

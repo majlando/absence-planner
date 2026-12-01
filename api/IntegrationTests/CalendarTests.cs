@@ -14,6 +14,7 @@ public class CalendarTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var days = await employee.GetFromJsonAsync<List<DayOffResponse>>("/api/calendar/2025");
 
         Assert.Contains(days!, d => d.Date == new DateOnly(2025, 12, 25) && d.CompanyDayId == null);
+        Assert.Equal(days!.OrderBy(d => d.Date), days);
     }
 
     [Fact]
@@ -34,14 +35,18 @@ public class CalendarTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task Company_day_on_a_public_holiday_gives_400()
+    public async Task Company_day_on_a_public_holiday_or_twice_gives_400()
     {
         var admin = await factory.LoginAsAdminAsync();
 
-        var response = await admin.PostAsJsonAsync("/api/calendar/company-days",
+        var publicHoliday = await admin.PostAsJsonAsync("/api/calendar/company-days",
             new CompanyDayRequest(new DateOnly(2026, 12, 25), "Christmas Day"));
+        await admin.PostAsJsonAsync("/api/calendar/company-days", new CompanyDayRequest(new DateOnly(2027, 12, 31), "New Year's Eve"));
+        var twice = await admin.PostAsJsonAsync("/api/calendar/company-days",
+            new CompanyDayRequest(new DateOnly(2027, 12, 31), "New Year's Eve"));
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, publicHoliday.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, twice.StatusCode);
     }
 
     [Fact]

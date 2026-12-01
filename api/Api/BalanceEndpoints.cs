@@ -14,7 +14,7 @@ public static class BalanceEndpoints
                 if (!me.IsInRole(Roles.Accounting) && !me.IsInRole(Roles.Admin) && me.UserId() != userId)
                     return Results.Forbid();
 
-                var list = await service.GetAsync(userId, Today(clock));
+                var list = await service.GetAsync(userId, clock.Today());
                 return list is null ? Results.NotFound() : Results.Ok(list.Select(ToResponse));
             })
             .Produces<IEnumerable<BalanceResponse>>()
@@ -25,7 +25,7 @@ public static class BalanceEndpoints
         var accounting = balances.MapGroup("").RequireAuthorization(policy => policy.RequireRole(Roles.Accounting, Roles.Admin));
 
         accounting.MapGet("", async (BalanceService service, TimeProvider clock) =>
-                (await service.GetAllAsync(Today(clock))).Select(e => new EmployeeBalancesResponse(
+                (await service.GetAllAsync(clock.Today())).Select(e => new EmployeeBalancesResponse(
                     e.Employee.UserId, e.Employee.Name, e.Balances.Select(ToResponse).ToList())))
             .Produces<IEnumerable<EmployeeBalancesResponse>>();
 
@@ -36,8 +36,6 @@ public static class BalanceEndpoints
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem();
     }
-
-    private static DateOnly Today(TimeProvider clock) => DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
 
     public static BalanceResponse ToResponse(Balance b) =>
         new(b.Account, b.PeriodStart, b.UsableFrom, b.Expires, b.Earned, b.Used, b.Remaining);
