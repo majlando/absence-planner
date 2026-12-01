@@ -42,7 +42,7 @@ public static class HolidayCalculator
 
     // The schedule on a date: the latest one that has started.
     // Days before the first schedule use the first schedule.
-    private static WorkSchedule ScheduleOn(DateOnly date, List<WorkSchedule> schedules)
+    public static WorkSchedule ScheduleOn(DateOnly date, List<WorkSchedule> schedules)
     {
         var sorted = schedules.OrderBy(s => s.StartDate).ToList();
         return sorted.LastOrDefault(s => s.StartDate <= date)
