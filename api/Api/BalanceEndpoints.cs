@@ -1,0 +1,58 @@
+using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
+using Business;
+
+public static class BalanceEndpoints
+{
+    public static void MapBalanceEndpoints(this WebApplication app)
+    {
+        var balances = app.MapGroup("/api/balances");
+
+        // Accounting and admins may see everyone. Others may only see themselves.
+        balances.MapGet("/{userId:guid}", async (Guid userId, BalanceService service, ClaimsPrincipal me, TimeProvider clock) =>
+            {
+                if (!me.IsInRole(Roles.Accounting) && !me.IsInRole(Roles.Admin) && me.UserId() != userId)
+                    return Results.Forbid();
+
+                var list = await service.GetAsync(userId, Today(clock));
+                return list is null ? Results.NotFound() : Results.Ok(list.Select(ToResponse));
+            })
+            .Produces<IEnumerable<BalanceResponse>>()
+            .Produces(StatusCodes.Status403Forbidden)
+            .Produces(StatusCodes.Status404NotFound);
+
+        // Only accounting and admins may use the rest.
+        var accounting = balances.MapGroup("").RequireAuthorization(policy => policy.RequireRole(Roles.Accounting, Roles.Admin));
+
+        accounting.MapGet("", async (BalanceService service, TimeProvider clock) =>
+                (await service.GetAllAsync(Today(clock))).Select(e => new EmployeeBalancesResponse(
+                    e.Employee.UserId, e.Employee.Name, e.Balances.Select(ToResponse).ToList())))
+            .Produces<IEnumerable<EmployeeBalancesResponse>>();
+
+        accounting.MapPost("/{userId:guid}/entries", async (Guid userId, EntryRequest request, BalanceService service) =>
+                await service.AddEntryAsync(userId, request.Account, request.Type, request.Date, request.Hours) is { } error
+                    ? Errors.BadRequest(error)
+                    : Results.NoContent())
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesValidationProblem();
+    }
+
+    private static DateOnly Today(TimeProvider clock) => DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
+
+    private static BalanceResponse ToResponse(Balance b) =>
+        new(b.Account, b.PeriodStart, b.UsableFrom, b.Expires, b.Earned, b.Used, b.Remaining);
+}
+
+// Hours. Earned includes the opening balance and corrections.
+public record BalanceResponse(
+    string Account, DateOnly PeriodStart, DateOnly UsableFrom, DateOnly Expires,
+    decimal Earned, decimal Used, decimal Remaining);
+
+public record EmployeeBalancesResponse(Guid UserId, string Name, List<BalanceResponse> Balances);
+
+// An opening balance or a correction in hours. Negative hours remove holiday.
+public record EntryRequest(
+    [Required, AllowedValues(HolidayAccounts.Weeks1To5, HolidayAccounts.Week6)] string Account,
+    [Required, AllowedValues(EntryTypes.Opening, EntryTypes.Correction)] string Type,
+    DateOnly Date,
+    [Range(-1000, 1000)] decimal Hours);

@@ -12,5 +12,6 @@ public static class DependencyInjection
         .AddScoped<RuleService>()
         .AddScoped<CalendarService>()
         .AddScoped<EmployeeService>()
+        .AddScoped<BalanceService>()
         .AddScoped<DemoData>();
 }
