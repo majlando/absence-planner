@@ -173,6 +173,38 @@ export interface SalaryRequest {
   monthly: number;
 }
 
+export interface BalanceResponse {
+  account: string;
+  /** @format date */
+  periodStart: string;
+  /** @format date */
+  usableFrom: string;
+  /** @format date */
+  expires: string;
+  /** @format decimal */
+  earned: number;
+  /** @format decimal */
+  used: number;
+  /** @format decimal */
+  remaining: number;
+}
+
+export interface EmployeeBalancesResponse {
+  /** @format guid */
+  userId: string;
+  name: string;
+  balances: BalanceResponse[];
+}
+
+export interface EntryRequest {
+  account: string;
+  type: string;
+  /** @format date */
+  date: string;
+  /** @format decimal */
+  hours: number;
+}
+
 export type QueryParamsType = Record<string | number, any>;
 export type ResponseFormat = keyof Omit<Body, "body" | "bodyUsed">;
 
@@ -712,6 +744,53 @@ export class Api<
     ) =>
       this.request<void, HttpValidationProblemDetails>({
         path: `/api/employees/${userId}/salaries`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name GetApiBalances
+     * @request GET:/api/balances/{userId}
+     */
+    getApiBalances: (userId: string, params: RequestParams = {}) =>
+      this.request<BalanceResponse[], void>({
+        path: `/api/balances/${userId}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name GetApiBalances2
+     * @request GET:/api/balances
+     */
+    getApiBalances2: (params: RequestParams = {}) =>
+      this.request<EmployeeBalancesResponse[], any>({
+        path: `/api/balances`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name PostApiBalancesEntries
+     * @request POST:/api/balances/{userId}/entries
+     */
+    postApiBalancesEntries: (
+      userId: string,
+      data: EntryRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, HttpValidationProblemDetails>({
+        path: `/api/balances/${userId}/entries`,
         method: "POST",
         body: data,
         type: ContentType.Json,
