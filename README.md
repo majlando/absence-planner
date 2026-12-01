@@ -121,7 +121,7 @@ How the board looked during the project.
 
 ### Halfway
 
-1 December 2026, after M4 Balances (`v0.4.0`). M0–M4 are done and M5 Requests has started.
+1 December 2026, after M4 Balances (`v0.4.0`). The picture shows M3 and M4 (done) and M5 Requests (started). M0–M2 are also done.
 
 ![Board halfway](docs/images/board-halfway.png)
 
