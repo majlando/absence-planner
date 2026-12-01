@@ -39,7 +39,7 @@ public static class BalanceEndpoints
 
     private static DateOnly Today(TimeProvider clock) => DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
 
-    private static BalanceResponse ToResponse(Balance b) =>
+    public static BalanceResponse ToResponse(Balance b) =>
         new(b.Account, b.PeriodStart, b.UsableFrom, b.Expires, b.Earned, b.Used, b.Remaining);
 }
 

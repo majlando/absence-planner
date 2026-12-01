@@ -1,0 +1,145 @@
+using Data;
+
+namespace Business;
+
+// A request and the name of the employee who made it.
+public record NamedRequest(HolidayRequest Request, string Name);
+
+// The rules' answer, and the balances if the request is approved.
+public record CheckResult(RequestCheck Check, List<Balance> BalancesAfter);
+
+// Holiday requests. The methods that change data return an error message, or null when everything went well.
+public class RequestService(
+    IHolidayRequestRepository requests,
+    IEmployeeRepository employees,
+    IHolidayEntryRepository entries,
+    BalanceService balanceService,
+    CalendarService calendar)
+{
+    private const string OnlyPending = "Only pending requests can be changed";
+
+    // Checks a request without saving it. null if the user has no employment details.
+    public async Task<CheckResult?> CheckAsync(Guid userId, string account, DateOnly from, DateOnly to, DateOnly today)
+    {
+        var balances = await balanceService.GetAsync(userId, today);
+        if (balances is null)
+            return null;
+
+        var schedules = await employees.GetSchedulesAsync(userId);
+
+        // Pending requests hold their hours, so two requests can't use the same hours.
+        foreach (var pending in (await requests.GetForUserAsync(userId)).Where(r => r.Status == RequestStatuses.Pending))
+        {
+            var taken = (await RunRulesAsync(pending.Account, pending.StartDate, pending.EndDate, schedules, balances, today)).Taken;
+            balances = Subtract(balances, pending.Account, taken);
+        }
+
+        var check = await RunRulesAsync(account, from, to, schedules, balances, today);
+        return new CheckResult(check, Subtract(balances, account, check.Taken));
+    }
+
+    // Saves a request that has been checked without errors.
+    public async Task<NamedRequest> CreateAsync(Guid userId, string account, DateOnly from, DateOnly to, decimal hours)
+    {
+        var request = new HolidayRequest
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            Account = account,
+            StartDate = from,
+            EndDate = to,
+            Hours = hours,
+            Status = RequestStatuses.Pending,
+        };
+        await requests.AddAsync(request);
+        return new NamedRequest(request, (await employees.GetAsync(userId))!.Name);
+    }
+
+    public Task<HolidayRequest?> GetAsync(Guid id) => requests.GetAsync(id);
+
+    public async Task<List<NamedRequest>> GetMineAsync(Guid userId) =>
+        await WithNamesAsync(await requests.GetForUserAsync(userId));
+
+    public async Task<List<NamedRequest>> GetPendingAsync() =>
+        await WithNamesAsync(await requests.GetWithStatusAsync(RequestStatuses.Pending));
+
+    public async Task<string?> WithdrawAsync(Guid id) =>
+        await requests.ChangeStatusAsync(id, RequestStatuses.Pending, RequestStatuses.Withdrawn, null) ? null : OnlyPending;
+
+    // Takes the hours from the balance: one Used entry per holiday year.
+    public async Task<string?> ApproveAsync(HolidayRequest request, Guid me, string? comment, DateOnly today)
+    {
+        if (CantDecide(request, me) is { } error)
+            return error;
+
+        // Check again: the balance may have changed since the request was made.
+        var balances = (await balanceService.GetAsync(request.UserId, today))!;
+        var schedules = await employees.GetSchedulesAsync(request.UserId);
+        var check = await RunRulesAsync(request.Account, request.StartDate, request.EndDate, schedules, balances, today);
+        if (check.Errors.Count > 0)
+            return check.Errors[0];
+
+        if (!await requests.ChangeStatusAsync(request.Id, RequestStatuses.Pending, RequestStatuses.Approved, comment))
+            return OnlyPending;
+
+        foreach (var taken in check.Taken)
+        {
+            await entries.AddAsync(new HolidayEntry
+            {
+                Id = Guid.NewGuid(),
+                UserId = request.UserId,
+                Account = request.Account,
+                PeriodStart = taken.PeriodStart,
+                Date = request.StartDate,
+                Type = EntryTypes.Used,
+                Hours = -taken.Hours,
+            });
+        }
+
+        return null;
+    }
+
+    public async Task<string?> RejectAsync(HolidayRequest request, Guid me, string? comment)
+    {
+        if (CantDecide(request, me) is { } error)
+            return error;
+
+        return await requests.ChangeStatusAsync(request.Id, RequestStatuses.Pending, RequestStatuses.Rejected, comment)
+            ? null
+            : OnlyPending;
+    }
+
+    private static string? CantDecide(HolidayRequest request, Guid me)
+    {
+        if (request.UserId == me)
+            return "You can't approve or reject your own request";
+
+        return request.Status == RequestStatuses.Pending ? null : OnlyPending;
+    }
+
+    // The rules, with the public holidays and company days off in the years of the request.
+    private async Task<RequestCheck> RunRulesAsync(string account, DateOnly from, DateOnly to,
+        List<WorkSchedule> schedules, List<Balance> balances, DateOnly today)
+    {
+        var daysOff = new List<DateOnly>();
+        for (var year = from.Year; year <= to.Year; year++)
+            daysOff.AddRange((await calendar.GetDaysOffAsync(year)).Select(d => d.Date));
+
+        return RequestRules.Check(account, from, to, schedules, daysOff, balances, today);
+    }
+
+    // The balances after the hours are taken.
+    private static List<Balance> Subtract(List<Balance> balances, string account, List<HoursTaken> taken) => balances
+        .Select(b =>
+        {
+            var hours = taken.Where(t => b.Account == account && t.PeriodStart == b.PeriodStart).Sum(t => t.Hours);
+            return b with { Used = b.Used + hours, Remaining = b.Remaining - hours };
+        })
+        .ToList();
+
+    private async Task<List<NamedRequest>> WithNamesAsync(List<HolidayRequest> list)
+    {
+        var names = (await employees.GetAllAsync()).ToDictionary(e => e.UserId, e => e.Name);
+        return list.Select(r => new NamedRequest(r, names[r.UserId])).ToList();
+    }
+}

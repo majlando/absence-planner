@@ -26,4 +26,17 @@ public class DemoDataTests(DemoApiFactory factory) : IClassFixture<DemoApiFactor
         Assert.Contains(all!, e => e.Name == "Anna Jensen");
         Assert.Contains(all!, e => e.Name == "Bo Nielsen");
     }
+
+    [Fact]
+    public async Task Demo_has_a_pending_and_an_approved_request()
+    {
+        var accounting = await factory.LoginAsync("accounting@example.com", DemoData.Password);
+        var anna = await factory.LoginAsync("anna@example.com", DemoData.Password);
+
+        var pending = await accounting.GetFromJsonAsync<List<RequestResponse>>("/api/requests/pending");
+        var annas = await anna.GetFromJsonAsync<List<RequestResponse>>("/api/requests/mine");
+
+        Assert.Contains(pending!, r => r.Name == "Bo Nielsen");
+        Assert.Contains(annas!, r => r.Status == RequestStatuses.Approved);
+    }
 }

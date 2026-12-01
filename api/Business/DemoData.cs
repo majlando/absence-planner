@@ -3,7 +3,8 @@ using Data;
 namespace Business;
 
 // Demo users and employees, added on startup when SEED_DEMO_DATA=true. All have the password "demo-password".
-public class DemoData(UserService userService, EmployeeService employeeService, IUserRepository users)
+public class DemoData(
+    UserService userService, EmployeeService employeeService, RequestService requestService, IUserRepository users, TimeProvider clock)
 {
     public const string Password = "demo-password";
 
@@ -28,7 +29,24 @@ public class DemoData(UserService userService, EmployeeService employeeService, 
             UserId = bo, StartDate = new DateOnly(2025, 1, 1), Monday = 7.5m, Tuesday = 7.5m, Wednesday = 7.5m, Thursday = 7.5m,
         });
         await employeeService.AddSalaryAsync(bo, new DateOnly(2025, 1, 1), 29000);
+
+        // Requests a few months ahead, so they are always in the future: Anna's is approved, Bo's is pending.
+        var today = DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
+        var annasWeek = await AddRequestAsync(anna, Monday(today.AddMonths(2)), today);
+        await requestService.ApproveAsync(annasWeek, karen, "Enjoy your holiday", today);
+        await AddRequestAsync(bo, Monday(today.AddMonths(3)), today);
     }
+
+    // A week of weeks 1–5 holiday, from Monday to Friday.
+    private async Task<HolidayRequest> AddRequestAsync(Guid userId, DateOnly monday, DateOnly today)
+    {
+        var friday = monday.AddDays(4);
+        var check = await requestService.CheckAsync(userId, HolidayAccounts.Weeks1To5, monday, friday, today);
+        return (await requestService.CreateAsync(userId, HolidayAccounts.Weeks1To5, monday, friday, check!.Check.Hours)).Request;
+    }
+
+    // The first Monday on or after the date.
+    private static DateOnly Monday(DateOnly date) => date.AddDays(((int)DayOfWeek.Monday - (int)date.DayOfWeek + 7) % 7);
 
     // Creates the user and the employment details, and returns the user's id.
     private async Task<Guid> AddUserAsync(string email, string role, string name, DateOnly startDate)

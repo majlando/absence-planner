@@ -80,6 +80,7 @@ app.MapRuleEndpoints();
 app.MapCalendarEndpoints();
 app.MapEmployeeEndpoints();
 app.MapBalanceEndpoints();
+app.MapRequestEndpoints();
 
 app.Run();
 
