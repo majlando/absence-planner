@@ -205,6 +205,43 @@ export interface EntryRequest {
   hours: number;
 }
 
+export interface RequestCheckResponse {
+  /** @format decimal */
+  hours: number;
+  balancesAfter: BalanceResponse[];
+  errors: string[];
+  warnings: string[];
+}
+
+export interface NewRequest {
+  account: string;
+  /** @format date */
+  startDate: string;
+  /** @format date */
+  endDate: string;
+}
+
+export interface RequestResponse {
+  /** @format guid */
+  id: string;
+  /** @format guid */
+  userId: string;
+  name: string;
+  account: string;
+  /** @format date */
+  startDate: string;
+  /** @format date */
+  endDate: string;
+  /** @format decimal */
+  hours: number;
+  status: string;
+  comment?: string | null;
+}
+
+export interface DecisionRequest {
+  comment?: string | null;
+}
+
 export type QueryParamsType = Record<string | number, any>;
 export type ResponseFormat = keyof Omit<Body, "body" | "bodyUsed">;
 
@@ -791,6 +828,117 @@ export class Api<
     ) =>
       this.request<void, HttpValidationProblemDetails>({
         path: `/api/balances/${userId}/entries`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name PostApiRequestsCheck
+     * @request POST:/api/requests/check
+     */
+    postApiRequestsCheck: (data: NewRequest, params: RequestParams = {}) =>
+      this.request<RequestCheckResponse, void>({
+        path: `/api/requests/check`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name PostApiRequests
+     * @request POST:/api/requests
+     */
+    postApiRequests: (data: NewRequest, params: RequestParams = {}) =>
+      this.request<RequestResponse, HttpValidationProblemDetails | void>({
+        path: `/api/requests`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name GetApiRequestsMine
+     * @request GET:/api/requests/mine
+     */
+    getApiRequestsMine: (params: RequestParams = {}) =>
+      this.request<RequestResponse[], any>({
+        path: `/api/requests/mine`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name PostApiRequestsWithdraw
+     * @request POST:/api/requests/{id}/withdraw
+     */
+    postApiRequestsWithdraw: (id: string, params: RequestParams = {}) =>
+      this.request<void, HttpValidationProblemDetails | void>({
+        path: `/api/requests/${id}/withdraw`,
+        method: "POST",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name GetApiRequestsPending
+     * @request GET:/api/requests/pending
+     */
+    getApiRequestsPending: (params: RequestParams = {}) =>
+      this.request<RequestResponse[], any>({
+        path: `/api/requests/pending`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name PostApiRequestsApprove
+     * @request POST:/api/requests/{id}/approve
+     */
+    postApiRequestsApprove: (
+      id: string,
+      data: DecisionRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, HttpValidationProblemDetails | void>({
+        path: `/api/requests/${id}/approve`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name PostApiRequestsReject
+     * @request POST:/api/requests/{id}/reject
+     */
+    postApiRequestsReject: (
+      id: string,
+      data: DecisionRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, HttpValidationProblemDetails | void>({
+        path: `/api/requests/${id}/reject`,
         method: "POST",
         body: data,
         type: ContentType.Json,
