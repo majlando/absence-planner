@@ -78,6 +78,10 @@ test('an employee requests holiday, accounting approves it, and the balance goes
   await row.getByLabel('Comment').fill('Enjoy')
   await row.getByRole('button', { name: 'Approve' }).click()
   await expect(page.getByRole('row').filter({ hasText: name })).toHaveCount(0)
+
+  // The holiday overview for that month shows the day as approved.
+  await page.goto(`/requests/overview?month=${holiday.slice(0, 7)}`)
+  await expect(page.getByRole('row').filter({ hasText: name }).getByTitle(`${name} ${holiday}: Approved`)).toHaveText('A')
   await page.getByRole('button', { name: 'Log out' }).click()
 
   // The employee sees the request approved and 7.5 hours less on the home page.

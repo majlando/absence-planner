@@ -3,6 +3,7 @@ import { BalancesPage, balancesLoader } from './pages/BalancesPage.tsx'
 import { CalendarPage, calendarAction, calendarLoader } from './pages/CalendarPage.tsx'
 import { EmployeePage, employeeAction, employeeLoader } from './pages/EmployeePage.tsx'
 import { EmployeesPage, employeesLoader } from './pages/EmployeesPage.tsx'
+import { HolidayOverviewPage, holidayOverviewLoader } from './pages/HolidayOverviewPage.tsx'
 import { HomePage, homeLoader } from './pages/HomePage.tsx'
 import { MyRequestsPage, myRequestsAction, myRequestsLoader } from './pages/MyRequestsPage.tsx'
 import { PendingRequestsPage, pendingRequestsAction, pendingRequestsLoader } from './pages/PendingRequestsPage.tsx'
@@ -34,6 +35,7 @@ export const routes: RouteObject[] = [
       { path: 'balances', element: <BalancesPage />, loader: balancesLoader },
       { path: 'requests', element: <MyRequestsPage />, loader: myRequestsLoader, action: myRequestsAction },
       { path: 'requests/pending', element: <PendingRequestsPage />, loader: pendingRequestsLoader, action: pendingRequestsAction },
+      { path: 'requests/overview', element: <HolidayOverviewPage />, loader: holidayOverviewLoader },
       { path: 'profile', element: <ProfilePage />, loader: profileLoader },
       { path: 'password', element: <PasswordPage />, action: passwordAction },
     ],

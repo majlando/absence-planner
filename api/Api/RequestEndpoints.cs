@@ -70,6 +70,11 @@ public static class RequestEndpoints
                 (await service.GetPendingAsync()).Select(ToResponse))
             .Produces<IEnumerable<RequestResponse>>();
 
+        // Everyone's pending and approved requests with at least one day from "from" to "to", e.g. one month.
+        accounting.MapGet("", async (DateOnly from, DateOnly to, RequestService service) =>
+                (await service.GetBetweenAsync(from, to)).Select(ToResponse))
+            .Produces<IEnumerable<RequestResponse>>();
+
         accounting.MapPost("/{id:guid}/approve", async (Guid id, DecisionRequest decision, RequestService service, ClaimsPrincipal me, TimeProvider clock) =>
             {
                 var request = await service.GetAsync(id);
