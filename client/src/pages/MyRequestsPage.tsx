@@ -1,0 +1,150 @@
+import { Form, redirect, useActionData, useLoaderData, type ActionFunctionArgs } from 'react-router'
+import { api, errorMessages } from '../api/index.ts'
+import type { RequestCheckResponse, RequestResponse } from '../api/ApiClient.ts'
+import { accountLabel, accounts, BalanceTable } from '../components/BalanceTable.tsx'
+
+// The logged-in user's own holiday requests.
+export async function myRequestsLoader() {
+  try {
+    const response = await api.api.getApiRequestsMine()
+    return response.data
+  } catch {
+    return redirect('/')
+  }
+}
+
+// What the action returns. check is there after "Check", sent after "Send".
+type ActionResult = { errors: string[]; account?: string; check?: RequestCheckResponse; sent?: boolean }
+
+// The page has three buttons: "Check" and "Send" in the request form, and "Withdraw" per row.
+export async function myRequestsAction({ request }: ActionFunctionArgs): Promise<ActionResult> {
+  const form = await request.formData()
+  const intent = form.get('intent')
+  const newRequest = {
+    account: String(form.get('account')),
+    startDate: String(form.get('startDate')),
+    endDate: String(form.get('endDate')),
+  }
+  try {
+    if (intent === 'withdraw') {
+      await api.api.postApiRequestsWithdraw(String(form.get('id')))
+      return { errors: [] }
+    }
+    if (intent === 'send') {
+      await api.api.postApiRequests(newRequest)
+      return { errors: [], sent: true }
+    }
+    // "Check": nothing is saved.
+    const response = await api.api.postApiRequestsCheck(newRequest)
+    return { errors: [], account: newRequest.account, check: response.data }
+  } catch (failed) {
+    // 404 means no employment details are registered yet.
+    if (failed instanceof Response && failed.status === 404) return { errors: ['No employment registered'] }
+    return { errors: await errorMessages(failed) }
+  }
+}
+
+export function MyRequestsPage() {
+  const requests = useLoaderData() as RequestResponse[]
+  const result = useActionData() as ActionResult | undefined
+  const check = result?.check
+
+  return (
+    <>
+      <h1>My requests</h1>
+      {result?.sent && <p role="status">Request sent</p>}
+      {result?.errors.map((error) => (
+        <p role="alert" key={error}>
+          {error}
+        </p>
+      ))}
+
+      <h2>Request holiday</h2>
+      {/* A new key empties the form after a request is sent. */}
+      <Form method="post" aria-label="Request holiday" key={requests.length}>
+        <label>
+          Account{' '}
+          <select name="account">
+            {accounts.map((a) => (
+              <option key={a.key} value={a.key}>
+                {a.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Start date <input name="startDate" type="date" required />
+        </label>
+        <label>
+          End date <input name="endDate" type="date" required />
+        </label>
+        <button type="submit" name="intent" value="check">
+          Check
+        </button>{' '}
+        <button type="submit" name="intent" value="send">
+          Send
+        </button>
+      </Form>
+
+      {check && (
+        <>
+          <h2>Check</h2>
+          <p>Cost: {check.hours.toFixed(2)} hours</p>
+          {check.errors.map((error) => (
+            <p role="alert" key={error}>
+              {error}
+            </p>
+          ))}
+          {check.warnings.map((warning) => (
+            <p key={warning}>
+              <strong>Warning:</strong> {warning}
+            </p>
+          ))}
+          <h3>Balance afterwards</h3>
+          <BalanceTable balances={check.balancesAfter.filter((b) => b.account === result?.account)} />
+        </>
+      )}
+
+      <h2>My requests</h2>
+      {requests.length === 0 ? (
+        <p>No requests yet</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>Account</th>
+              <th>Start date</th>
+              <th>End date</th>
+              <th>Hours</th>
+              <th>Status</th>
+              <th>Comment</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {requests.map((r) => (
+              <tr key={r.id}>
+                <td>{accountLabel(r.account)}</td>
+                <td>{r.startDate}</td>
+                <td>{r.endDate}</td>
+                <td>{r.hours.toFixed(2)}</td>
+                <td>{r.status}</td>
+                <td>{r.comment}</td>
+                <td>
+                  {r.status === 'Pending' && (
+                    <Form method="post">
+                      <input type="hidden" name="id" value={r.id} />
+                      <button type="submit" name="intent" value="withdraw">
+                        Withdraw
+                      </button>
+                    </Form>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </>
+  )
+}

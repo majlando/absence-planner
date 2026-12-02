@@ -55,9 +55,9 @@ Deactivated users are logged out and can't log in. Users whose role changes must
 
 | Page | Who |
 |---|---|
-| Home, My profile, Change password | Everyone logged in |
+| Home, My requests, My profile, Change password | Everyone logged in |
 | Users, Rules, Calendar | Admin |
-| Employees, Balances | Accounting, Admin |
+| Employees, Balances, Pending requests | Accounting, Admin |
 
 ### API endpoints
 
@@ -98,11 +98,10 @@ Version `v0.4.0`. Milestones M0–M4 of 8 are done, and M5 Requests has started.
 - Employees: see their own details on "My profile"
 - Holiday balances: holiday is earned each month, shown in hours per account and holiday year. Everyone sees their own on the home page, accounting sees everyone's on "Balances"
 - Accounting: add opening balances and corrections
-- Holiday requests in the API: check, create, withdraw, approve and reject
+- Holiday requests: everyone checks, sends and withdraws their own on "My requests". Accounting approves or rejects them on "Pending requests"
 
 ### Not built yet
 
-- Holiday request pages in the client
 - The holiday liability in DKK
 - Special cases: transfer, payout, illness and leaving
 

@@ -25,7 +25,7 @@ export function Layout() {
     <>
       <nav>
         {menuFor(me.role).map((item) => (
-          <NavLink key={item.to} to={item.to}>
+          <NavLink key={item.to} to={item.to} end>
             {item.label}
           </NavLink>
         ))}
