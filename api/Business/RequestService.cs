@@ -64,6 +64,10 @@ public class RequestService(
     public async Task<List<NamedRequest>> GetPendingAsync() =>
         await WithNamesAsync(await requests.GetWithStatusAsync(RequestStatuses.Pending));
 
+    // Pending and approved requests with at least one day from "from" to "to".
+    public async Task<List<NamedRequest>> GetBetweenAsync(DateOnly from, DateOnly to) =>
+        await WithNamesAsync(await requests.GetBetweenAsync(from, to, [RequestStatuses.Pending, RequestStatuses.Approved]));
+
     public async Task<string?> WithdrawAsync(Guid id) =>
         await requests.ChangeStatusAsync(id, RequestStatuses.Pending, RequestStatuses.Withdrawn, null) ? null : OnlyPending;
 

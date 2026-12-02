@@ -72,3 +72,26 @@ td {
 [role='status'] {
   color: #1b7f3b;
 }
+
+/* Holiday overview: one small column per day */
+.overview th,
+.overview td {
+  padding: 0.2rem;
+  text-align: center;
+}
+
+.overview td:first-child {
+  text-align: left;
+}
+
+.approved {
+  background: #a8dcb0;
+}
+
+.pending {
+  background: #ffe08a;
+}
+
+.weekend {
+  background: #eee;
+}

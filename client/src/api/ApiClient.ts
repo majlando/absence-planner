@@ -869,6 +869,29 @@ export class Api<
     /**
      * No description
      *
+     * @name GetApiRequests
+     * @request GET:/api/requests
+     */
+    getApiRequests: (
+      query: {
+        /** @format date */
+        from: string;
+        /** @format date */
+        to: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<RequestResponse[], any>({
+        path: `/api/requests`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @name GetApiRequestsMine
      * @request GET:/api/requests/mine
      */

@@ -153,6 +153,40 @@ public class RequestTests(FixedDateApiFactory factory) : IClassFixture<FixedDate
     }
 
     [Fact]
+    public async Task Overview_shows_pending_and_approved_requests_in_the_dates()
+    {
+        var accounting = await LoginNewUserAsync("r12acc@example.com", Roles.Accounting);
+        var (employee, _) = await EmployeeAsync("r12@example.com");
+        var approved = await (await employee.PostAsJsonAsync("/api/requests", OneWeek)).Content.ReadFromJsonAsync<RequestResponse>();
+        await accounting.PostAsJsonAsync($"/api/requests/{approved!.Id}/approve", new DecisionRequest(null));
+        var pending = await (await employee.PostAsJsonAsync("/api/requests",
+            OneWeek with { StartDate = new DateOnly(2026, 8, 31), EndDate = new DateOnly(2026, 9, 4) })).Content.ReadFromJsonAsync<RequestResponse>();
+        var withdrawn = await (await employee.PostAsJsonAsync("/api/requests",
+            OneWeek with { StartDate = new DateOnly(2026, 8, 17), EndDate = new DateOnly(2026, 8, 17) })).Content.ReadFromJsonAsync<RequestResponse>();
+        await employee.PostAsync($"/api/requests/{withdrawn!.Id}/withdraw", null);
+        var september = await (await employee.PostAsJsonAsync("/api/requests",
+            OneWeek with { StartDate = new DateOnly(2026, 9, 14), EndDate = new DateOnly(2026, 9, 14) })).Content.ReadFromJsonAsync<RequestResponse>();
+
+        // August: the approved week and the pending week that starts on 31 August.
+        var august = await accounting.GetFromJsonAsync<List<RequestResponse>>("/api/requests?from=2026-08-01&to=2026-08-31");
+
+        Assert.Contains(august!, r => r.Id == approved.Id && r.Status == RequestStatuses.Approved);
+        Assert.Contains(august!, r => r.Id == pending!.Id && r.Status == RequestStatuses.Pending);
+        Assert.DoesNotContain(august!, r => r.Id == withdrawn.Id);
+        Assert.DoesNotContain(august!, r => r.Id == september!.Id);
+    }
+
+    [Fact]
+    public async Task Employees_cant_see_the_overview()
+    {
+        var (employee, _) = await EmployeeAsync("r13@example.com");
+
+        var response = await employee.GetAsync("/api/requests?from=2026-08-01&to=2026-08-31");
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Unknown_request_gives_404()
     {
         var (employee, _) = await EmployeeAsync("r10@example.com");
