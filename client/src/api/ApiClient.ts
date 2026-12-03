@@ -242,6 +242,26 @@ export interface DecisionRequest {
   comment?: string | null;
 }
 
+export interface LiabilityResponse {
+  employees: EmployeeLiabilityResponse[];
+  /** @format decimal */
+  total: number;
+}
+
+export interface EmployeeLiabilityResponse {
+  /** @format guid */
+  userId: string;
+  name: string;
+  /** @format decimal */
+  weeks1To5: number;
+  /** @format decimal */
+  supplement: number;
+  /** @format decimal */
+  week6: number;
+  /** @format decimal */
+  total: number;
+}
+
 export type QueryParamsType = Record<string | number, any>;
 export type ResponseFormat = keyof Omit<Body, "body" | "bodyUsed">;
 
@@ -965,6 +985,20 @@ export class Api<
         method: "POST",
         body: data,
         type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name GetApiLiability
+     * @request GET:/api/liability
+     */
+    getApiLiability: (params: RequestParams = {}) =>
+      this.request<LiabilityResponse, any>({
+        path: `/api/liability`,
+        method: "GET",
+        format: "json",
         ...params,
       }),
   };

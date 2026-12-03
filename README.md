@@ -46,7 +46,7 @@ Every user has one role. Login sets a cookie. Not logged in gives `401`, wrong r
 | Role | Can |
 |---|---|
 | **Employee** | Change own password, see "My profile" and own holiday balances, make and withdraw own holiday requests |
-| **Accounting** | Same as Employee, plus: see all employees and register their start date, work schedule and salary, see everyone's balances, add opening balances and corrections, approve or reject holiday requests, see everyone's holiday in a month overview |
+| **Accounting** | Same as Employee, plus: see all employees and register their start date, work schedule and salary, see everyone's balances, add opening balances and corrections, approve or reject holiday requests, see everyone's holiday in a month overview, see the holiday liability in DKK |
 | **Admin** | Same as Accounting, plus: manage users, see the holiday rules and manage company days off |
 
 Deactivated users are logged out and can't log in. Users whose role changes must log in again. An admin can't deactivate themselves or remove their own admin role. Nobody can approve or reject their own holiday request.
@@ -57,7 +57,7 @@ Deactivated users are logged out and can't log in. Users whose role changes must
 |---|---|
 | Home, My requests, My profile, Change password | Everyone logged in |
 | Users, Rules, Calendar | Admin |
-| Employees, Balances, Pending requests, Holiday overview | Accounting, Admin |
+| Employees, Balances, Pending requests, Holiday overview, Holiday liability | Accounting, Admin |
 
 ### API endpoints
 
@@ -82,11 +82,12 @@ Deactivated users are logged out and can't log in. Users whose role changes must
 | `POST /api/requests/check`, `POST /api/requests`, `GET /api/requests/mine` | Logged in |
 | `POST /api/requests/{id}/withdraw` | The user who made the request |
 | `GET /api/requests?from=&to=`, `GET /api/requests/pending`, `POST /api/requests/{id}/approve`, `POST /api/requests/{id}/reject` | Accounting, Admin (not their own request) |
+| `GET /api/liability` | Accounting, Admin |
 | Everything else | Logged in |
 
 ## Current state
 
-Version `v0.5.0`. Milestones M0–M5 of 8 are done.
+Version `v0.6.0`. Milestones M0–M6 of 8 are done.
 
 ### What works
 
@@ -100,10 +101,10 @@ Version `v0.5.0`. Milestones M0–M5 of 8 are done.
 - Accounting: add opening balances and corrections
 - Holiday requests: everyone checks, sends and withdraws their own on "My requests". Accounting approves or rejects them on "Pending requests"
 - Holiday overview: accounting sees everyone's pending and approved holiday in a month view
+- Holiday liability: accounting sees what everyone's remaining holiday is worth in DKK (weeks 1–5, supplement, week 6) and the company total
 
 ### Not built yet
 
-- The holiday liability in DKK
 - Special cases: transfer, payout, illness and leaving
 
 ### Known bugs

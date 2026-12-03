@@ -12,6 +12,7 @@ test('admin sees the admin and accounting pages', () => {
     'Balances',
     'Pending requests',
     'Holiday overview',
+    'Holiday liability',
     'My profile',
     'Change password',
   ])
@@ -29,6 +30,7 @@ test('accounting sees the employees, balances and requests pages', () => {
     'Balances',
     'Pending requests',
     'Holiday overview',
+    'Holiday liability',
     'My profile',
     'Change password',
   ])
