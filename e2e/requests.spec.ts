@@ -1,13 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-
-async function logIn(page: Page, email: string, password: string) {
-  await page.goto('/login')
-  await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password').fill(password)
-  await page.getByRole('button', { name: 'Log in' }).click()
-  // Wait until logged in, before going to another page.
-  await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible()
-}
+import { expect, test } from '@playwright/test'
+import { logIn } from './helpers.ts'
 
 // A date as yyyy-mm-dd in local time ('sv-SE' happens to use that format).
 function dateText(date: Date) {

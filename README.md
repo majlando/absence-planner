@@ -119,7 +119,7 @@ We use **TDD** (test-driven development): write a failing test first, then the c
 |---|---|---|---|
 | Unit | Calculations and rules without a database (e.g. public holidays, holiday earned in a month, the rules for a request) | `api/UnitTests`, `client` | `dotnet test`, `cd client` → `npm test` |
 | Integration | Endpoints against a real database, including `401` and `403` | `api/IntegrationTests` (needs Docker) | `dotnet test` |
-| E2E | Main flows in a real browser (e.g. log in, register an employee) | `e2e` | `docker compose up -d --build` → `cd e2e` → `npm test` |
+| E2E | Main flows in a real browser (e.g. log in, register an employee) | `e2e` | `SEED_DEMO_DATA=true` in `.env` → `docker compose up -d --build` → `cd e2e` → `npm test` |
 
 All tests run on every pull request (GitHub Actions). A pull request can't be merged until they pass.
 
