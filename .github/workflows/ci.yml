@@ -38,6 +38,7 @@ jobs:
           echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" >> .env
           echo "ADMIN_EMAIL=admin@example.com" >> .env
           echo "ADMIN_PASSWORD=$(openssl rand -hex 16)" >> .env
+          echo "SEED_DEMO_DATA=true" >> .env
       - run: docker compose up --build -d
       - run: timeout 60 sh -c 'until curl -sf localhost:8080/api/health; do sleep 1; done'
       - uses: actions/setup-node@v4
