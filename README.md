@@ -85,9 +85,17 @@ Deactivated users are logged out and can't log in. Users whose role changes must
 | `GET /api/liability` | Accounting, Admin |
 | Everything else | Logged in |
 
+A test checks that only health and login are open to everyone (`SecurityTests`).
+
+### Secrets
+
+- No secrets in git. Passwords live in `.env`, which git ignores. `.env.example` only has placeholders.
+- CI makes new random passwords for every run.
+- The demo password `demo-password` is public. Don't turn on `SEED_DEMO_DATA` on a real system.
+
 ## Current state
 
-Version `v0.6.0`. Milestones M0–M6 of 8 are done.
+Version `v1.0.0`. Milestones M0–M7 of 8 are done.
 
 ### What works
 
@@ -118,7 +126,7 @@ We use **TDD** (test-driven development): write a failing test first, then the c
 | Test | What it checks | Where | Run |
 |---|---|---|---|
 | Unit | Calculations and rules without a database (e.g. public holidays, holiday earned in a month, the rules for a request) | `api/UnitTests`, `client` | `dotnet test`, `cd client` → `npm test` |
-| Integration | Endpoints against a real database, including `401` and `403` | `api/IntegrationTests` (needs Docker) | `dotnet test` |
+| Integration | Endpoints against a real database, including `401`, `403` and that an employee can't see other employees' data | `api/IntegrationTests` (needs Docker) | `dotnet test` |
 | E2E | Main flows in a real browser (e.g. log in, register an employee) | `e2e` | `SEED_DEMO_DATA=true` in `.env` → `docker compose up -d --build` → `cd e2e` → `npm test` |
 
 All tests run on every pull request (GitHub Actions). A pull request can't be merged until they pass.
