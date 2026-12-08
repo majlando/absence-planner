@@ -94,7 +94,7 @@ A test checks that only health and login are open to everyone (`SecurityTests`).
 
 ## Current state
 
-Version `v0.6.0`. Milestones M0–M7 are done. More work from the case clarifications is planned before `v1.0.0`.
+Version `v0.7.0`. Milestones M0–M7 are done. More work from the case clarifications is planned before `v1.0.0`.
 
 ### What works
 

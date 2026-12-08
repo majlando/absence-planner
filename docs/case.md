@@ -1,123 +1,143 @@
 # Business Esbjerg: Absence Resource Planning
 
-Business Esbjerg is a Business Development Council centered around the Esbjerg area. It has like most other businesses employees and has to abide by the Danish holiday legislation.
+This file is built from two sources:
 
-Previously Business Esbjerg had custom software for managing employee holiday resources, but the new legislation (in effect from 1st september 2020) made the software solution redundant and currently the resource management it is done using spreadsheets and email correspondences (which is very error prone and the user experience for the accounting department and employees is not optimal).
+1. **The case**: the original description from Business Esbjerg.
+2. **The clarifications**: answers from the status meeting on 16 November 2026.
 
-In essence, corporate wants a solution where employees can apply for holiday and the accounting department can approve and have overview of employee holiday resources. You as a developer must also propose how the solution should behave and what the interaction should be like.
+Where they disagree, **the clarifications win**. They are listed first, so read them first.
 
-Besides the holiday law enforced for all Danish companies, corporate also has the special "6th week of holiday" which is very typical for Danish companies. The main legislation points your software must abide by are:
+---
 
-## Two separate holiday "accounts"
+## The case in short
 
-A Danish employee has two holiday balances that follow different calendars. Most of the complexity comes from this. Think of each balance as a prepaid card that is topped up every month and spent on days off.
+Business Esbjerg is a Business Development Council in the Esbjerg area. It must follow the Danish holiday law.
+
+Their old holiday system stopped working with the new law (from 1 September 2020). Today they use spreadsheets and emails, which is error-prone and hard to use.
+
+They want a system where **employees apply for holiday**, and **accounting approves it** and keeps an overview of everyone's holiday. Besides the law, they also give the **6th holiday week**, like many Danish companies.
+
+---
+
+## Clarifications (16 November)
+
+### Units and money
+
+- **No money in the system.** The system only keeps track of **time**. Salaries, holiday pay and payouts are handled by the payroll system.
+- **Hours are the unit**, shown with two decimals.
+
+### Users and roles
+
+- **Everyone is an employee** and logs in with their own work email (`name@businessesbjerg.com`).
+- There is **one accountant** login and **one system owner** login. These are separate from the person's own employee login.
+- **The accountant** approves and rejects holiday requests.
+- **The system owner** creates users and sets the global rules (for example "this day is a company day off").
+- The accountant could in theory approve their own employee request. This is handled outside the system, with written documentation.
+- **Hourly-paid staff are out of scope.** They get their holiday pay through the national *FerieKonto*. We only handle full-time and part-time employees.
+- Login through a third-party system (single sign-on) is **not needed** for now.
+- **No notifications** (no emails).
+
+### Work schedules
+
+- When an employee is created, they get a **weekly work schedule**: for each day Monday–Friday, working hours **from HH:MM to HH:MM**. Without it, the system can't know how many hours a day off costs.
+- **Only accounting or the system owner** can change a schedule. The employee can't.
+- A schedule is valid **from a date**. An employee can go from full time to part time and back. **The full history is kept**, because it's needed to calculate the holiday earned.
+- **When the schedule changes, the remaining holiday keeps the same number of days.** The hours are recalculated with the new day length. Holiday is a right to days off. Hours are only the unit the balance is kept in. Any money difference this creates is handled by payroll.
+
+### Requests
+
+- When requesting holiday, the employee chooses **weeks 1–5 or week 6**. The two balances are separate.
+- **Holiday debt is allowed, up to 1 week.** The weeks 1–5 balance may go below zero, but it must be **0 or more on 31 August**.
+- To **cancel approved holiday** that hasn't been taken yet, the employee must **ask accounting**, who approves or rejects the cancellation.
+- **Transferring the 5th week** to the next holiday year needs a written agreement by law. It works like a holiday request: the employee asks, and accounting approves or rejects. At most **1 week (5 days)**. Business Esbjerg doesn't allow this today, but a future manager might, so **it must be built**.
+
+### Overview
+
+- Employees must have a **visual overview of their own holiday and their colleagues'**. Anyone can see anyone's planned holiday. A calendar or Gantt chart that shows how many people are away on a given day.
+- An employee can see their **balance on a future date** ("I could take 3 days now, but how much could I take if I wait until December?").
+
+### Rules
+
+- **A rule change never changes the past.** If the earning rate goes from 2.08 to 2.16, the holiday years that used 2.08 still use 2.08. Correct data matters most.
+
+### The old system
+
+Business Esbjerg was happy with their old system, but it doesn't follow today's law. It had:
+
+- **A month calendar per employee** ("Fraværsregistrering"): Monday–Sunday columns with *Previous* / *Next* month buttons. Each holiday day shows a coloured box with a letter (`F` = holiday day). Next to the calendar: the user's details, the holiday year, the days left, and the days taken this month.
+- **A month overview for everyone** ("Månedsoversigt"): one row per employee, grouped by department, and one column per day of the month. Weekends are grey, rows alternate white and green, and each absence day has a letter. Buttons for each month of the holiday year (May–April) at the top.
+
+The old system also had other absence types (sick days, courses, parental leave …). We only handle **holiday**.
+
+---
+
+## Two separate holiday accounts
+
+An employee has two holiday balances that follow different calendars. Most of the complexity comes from this. Think of each balance as a prepaid card that is topped up every month and spent on days off.
 
 | | Weeks 1–5 (the Holiday Act) | Week 6 (the KL agreement) |
 |---|---|---|
-| Danish term | Samtidighedsferie (concurrent holiday) | 6. ferieuge (staggered, forskudt) |
-| How much you earn | 2.08 days per month of employment = 25 days a year | 3.083 hours per month (full time, 37 h/week) = 37 hours = 5 days a year |
-| Earning period | 1 September – 31 August | 1 January – 31 December (calendar year) |
-| Period in which it must be used | 1 September – 31 December of the following year (16 months) | 1 May – 30 April after the calendar year it was earned in |
-| Unit in the books | Days | Hours (a full-time day = 7.4 hours; part-time is proportional) |
-| Required by law? | Yes, every employer | No, it's a collective agreement. Typical in Danish companies and the public sector |
+| Danish term | Samtidighedsferie (concurrent holiday) | 6. ferieuge |
+| How much you earn | 2.08 days per month = 25 days a year | 3.083 hours per month (full time, 37 h/week) = 37 hours a year |
+| Earning period | 1 September – 31 August | 1 January – 31 December |
+| Period in which it must be used | 1 September – 31 December of the following year (16 months) | 1 May – 30 April after the year it was earned in |
+| Required by law? | Yes, for every employer | No, it comes from an agreement |
+
+The system keeps both balances in **hours**.
 
 ## Main points from the law
 
-**You earn holiday while you work and can use it almost immediately.** Since 2020, holiday for weeks 1–5 is earned and used "at the same time": a day earned in October can be taken in November. The 16-month usage period gives each earned day a long but fixed expiry date.
+**You earn holiday while you work and can use it almost at once.** Holiday for weeks 1–5 is earned and used "at the same time": a day earned in October can be taken in November. The 16-month usage period gives each earned day a fixed expiry date.
 
-**Week 6 is a separate account with its own year.** Hours earned from January to December can only be used from 1 May the following year to 30 April the year after. Example: hours earned in 2026 can be used from 1 May 2027 to 30 April 2028. The week-6 balance can't be mixed with the weeks 1–5 balance.
+**Week 6 is a separate account with its own year.** Hours earned from January to December can only be used from 1 May the following year to 30 April the year after. Example: hours earned in 2026 can be used from 1 May 2027 to 30 April 2028. The two balances can't be mixed.
 
-**Holiday is paid, and the employee can't give it up.** A salaried employee keeps their normal salary while on holiday (ferie med løn). They also get a holiday supplement (ferietillæg): 1% under Ferieaftalen plus a raised supplement of 1.48% (since 1 May 2024) under 05.11. Hourly-paid staff and students in paid internships get a cash percentage instead (12.5% for weeks 1–5 and 2.5% for week 6). No employee can waive the right to holiday or holiday pay (05.11 § 3).
-
-**Summer holiday comes first.** Everyone has the right to a main holiday (hovedferie) of 15 consecutive working days (3 weeks) between 1 May and 30 September. If possible, the other holiday days should be taken in blocks of at least 5 days. The employer decides when holiday is placed, but must consult the employee first. Notice must be given 3 months ahead for main holiday and 1 month ahead for other holiday. Week 6 is the exception: it is placed at the employee's request unless the work makes that impossible. It is taken in whole days, but subtracted from the balance in hours.
+**Summer holiday comes first.** Everyone has the right to a main holiday (hovedferie) of 15 working days in a row (3 weeks) between 1 May and 30 September. Notice must be given 3 months ahead for the main holiday and 1 month ahead for other holiday. Week 6 is taken in whole days, but subtracted from the balance in hours.
 
 **Use it, transfer it, or have it paid out. Never just lose it.**
 
-- The first 4 weeks must be taken as time off. They can't be paid out while you are employed. Only the 5th week can be transferred to the next period, and only by a written agreement made by 31 December after the period ends. A 5th week that is neither taken nor transferred is paid out. Holiday money for the first 4 weeks that was never used goes to a holiday fund. For municipalities this can be a local municipal holiday fund, and Esbjerg Kommune has its own Feriefond.
-- Week 6 that isn't used by 30 April is paid out with the next salary (2.5% of the holiday-qualifying salary). It can also be transferred by a written agreement made before 30 September. Transferred hours must be used before newly earned ones. (05.11 §§ 11, 14, 16, 17)
-- When an employee leaves, everything not yet taken is settled in cash with the final salary.
+- Only the 5th week can be transferred to the next period, and only by a written agreement (see the clarifications). A 5th week that is neither taken nor transferred is paid out by payroll.
+- Week 6 that isn't used by 30 April is paid out by payroll.
 
-**Illness and other "holiday obstacles" (feriehindringer) protect the holiday.** If the employee is ill before the holiday starts, they don't have to start it and can take the days later. If they fall ill during weeks 1–5 holiday, they can get replacement days after the first 5 sick days, with documentation. If they fall ill during week 6, the employer may suspend the holiday in special cases and may ask for a doctor's note at the employer's cost (05.11 § 19). Parental leave, strikes and similar events are also holiday obstacles (05.11 § 21).
+**Part time.** Holiday is earned in proportion to working hours. An employee who starts or leaves in the middle of a month earns holiday for the exact days worked.
 
-**Once approved, holiday is hard to take back.** The employer can only move an already planned week-6 holiday in force-majeure-like situations, must cover the employee's financial loss (for example a cancelled trip), and can never interrupt a holiday that has already started (05.11 § 10).
+**Who decides when.** The employer decides when holiday is placed, but must ask the employee first. Other holiday should, if possible, be taken in blocks of at least 5 days. Week 6 is placed when the employee asks for it, unless the work makes that impossible.
 
-**Part-time and changes in working hours.** Holiday is earned in proportion to working hours. Week-6 hours are adjusted to the employee's working hours at the time the holiday is taken, while holiday pay follows the working hours at the time it was earned (05.11 §§ 8, 9 stk. 7, 12). Employees who start or leave mid-month earn holiday for the exact days worked (0.103 week-6 hours per calendar day, full time).
+**Once approved, holiday is hard to take back.** A holiday that has already started can never be cancelled or interrupted. The employer may only move planned week-6 holiday in very special situations, and must then cover the employee's loss (for example a cancelled trip).
 
-## What this means for the system
+**Illness and other holiday obstacles (feriehindringer).** An employee who is ill before the holiday starts doesn't have to start it and can take the days later. Parental leave, strikes and similar events also count. In the system this is handled as a cancellation of approved holiday (see the clarifications).
 
-- Keep one ledger per account (weeks 1–5 and week 6), each with its own earning and usage periods, and monthly accrual (2.08 days / 3.083 hours, adjusted for part-time and mid-month start or end).
-- A request must check the right account, the notice rules, the main-holiday rule (15 days between 1 May and 30 September), and public holidays and weekends, which never count as holiday days.
-- Show employees and accounting expiry dates: 31 December for weeks 1–5 and 30 April for week 6. Flag balances that must be taken, transferred or paid out, and record written transfer agreements.
-- Support the special cases: illness during or before a holiday, cancellation by the employer (with a record of the reason), leaving the company (final settlement), and hourly-paid staff (cash instead of paid time off).
+**The employee can't give up holiday.** No one can waive their right to holiday.
 
-## Corporate-specific requirements (Business Esbjerg)
+## Requests are made in whole days
 
-The law and the agreement set the minimum. On top of that, corporate has the following practices and wishes for the solution.
-
-### Requests are made in whole days
-
-Employees request holiday in whole days only, not in single hours. A working day is not the same length every day:
+Employees request holiday in whole days, not hours. A working day is not the same length every day:
 
 | | Monday–Thursday | Friday | Full week |
 |---|---|---|---|
 | Working hours | 7.5 hours | 7 hours | 37 hours |
 
-Balances are therefore kept in hours, and a holiday day costs exactly the hours of that weekday. A Friday off costs 7 hours, and a Tuesday costs 7.5 hours. One full week (Monday–Friday) always costs 37 hours, which matches what is earned in a year for week 6 (12 × 3.083 = 37 hours). Weeks 1–5 = 25 days = 5 × 37 = 185 hours a year for a full-time employee. The system has to turn "days" into "hours" using the employee's own work schedule. A part-time employee with a different schedule needs their own day lengths.
+A holiday day costs exactly the hours of that weekday in the employee's schedule. A Friday off costs 7 hours, a Tuesday costs 7.5 hours, and a full week costs 37 hours. Weekends, public holidays and company days off cost nothing.
 
-### Payout (udbetaling) is not something employees apply for
+## Rules have a start date
 
-Holiday can be paid out instead of taken as time off, but only in specific situations. Employees never "request" a payout. The situation triggers it, and accounting has to handle it. The situations are:
+The rules can change over time. Every number is a rule with a **start date**. A new value applies from its start date and never changes the past.
 
-- Resignation or dismissal (fratræden): everything that hasn't been taken is settled.
-- The 5th week that hasn't been taken or transferred when the period ends (31 December).
-- Week-6 hours that haven't been taken or transferred by 30 April.
-- Holiday that couldn't be taken because of a holiday obstacle (illness, parental leave) at the end of the period.
-- Retirement / leaving the labour market, and death (paid to the estate).
-
-### Accounting must always know the remaining holiday in DKK
-
-For each employee the system shows the remaining balance both in hours/days and as an amount in DKK (the holiday liability, feriepengeforpligtelse). This answers the question "what would we owe this person if they left today?". It must also be possible to add it up for the whole company. The amount is calculated for each account, using the salary in the earning period:
-
-| | How the DKK value is calculated |
-|---|---|
-| Weeks 1–5 | 12.5% of the holiday-qualifying salary (ferieberettiget løn) earned in the period, multiplied by the share of earned days not yet taken |
-| Week 6 | 2.5% of the holiday-qualifying salary in the calendar year, multiplied by the share of week-6 hours not yet taken (05.11 § 16) |
-| Supplement | Any holiday supplement (ferietillæg) that hasn't been paid out yet |
-
-> **Note:** For the first 4 weeks the money usually doesn't go straight to the employee when they leave. It is reported through Feriepengeinfo and released when the employee takes holiday later, unless they are leaving the labour market. The 5th and 6th weeks can be paid out directly. Either way accounting needs the exact amount. To calculate it, the system needs each employee's salary history and working hours month by month. The percentages and the method are parameters (see below), not hardcoded.
-
-### Rules as configurable parameters, not hardcoded values
-
-The rules change over time. For example, the raised holiday supplement went from 0.95% to 1.48% on 1 May 2024. The solution should therefore keep every number and rule as an admin-editable parameter with a start date (effective from). A new value applies from its start date and never rewrites history. Old balances and payouts are still calculated with the values that applied then.
-
-Examples of parameters:
-
-| Parameter | Business Esbjerg value |
+| Rule | Business Esbjerg value |
 |---|---|
 | Weeks 1–5: days earned per month | 2.08 |
-| Weeks 1–5: earning period / usage period | 1 Sep – 31 Aug / 1 Sep – 31 Dec the following year |
-| Main holiday: length and window | 15 consecutive days, 1 May – 30 Sep |
+| Week 6: hours earned per month (full time) | 3.083 |
+| Main holiday: length | 15 working days, between 1 May and 30 Sep |
 | Notice: main holiday / other holiday | 3 months / 1 month |
-| 6th week enabled | Yes |
-| 6th week: hours earned per month (full time) | 3.083 |
-| 6th week: earning period / usage period | 1 Jan – 31 Dec / 1 May – 30 Apr |
-| Work schedule (hours per weekday) | Mon–Thu 7.5, Fri 7, Sat–Sun 0 |
-| Request unit | Whole days |
-| Holiday supplement (ferietillæg) | 1% + 1.48% |
-| Payout percentages | 12.5% (weeks 1–5), 2.5% (week 6) |
-| Transfer deadlines | 31 Dec (5th week), 30 Sep (week 6) |
-| Calendar of public holidays and company days off | Danish public holidays + company-specific days (e.g. 24 and 31 December) |
+| Work schedule (default) | Mon–Thu 7.5 h, Fri 7 h |
+| Days off | Danish public holidays + company days (e.g. 24 and 31 December) |
 
-### Rule presets
+## Out of scope
 
-Typing every value by hand is error-prone, so the system ships with presets that an admin selects and then adjusts. Examples:
+These are in the original case, but the clarifications took them out:
 
-- **"Ferieloven (minimum)"**: 5 weeks, nothing else.
-- **"Ferieloven + 6. ferieuge (KL 05.11 model)"**: what Business Esbjerg uses.
-- **"Ferieloven + feriefridage"**: e.g. a collective agreement (overenskomst) such as Industriens Overenskomst with 5 extra holiday days (feriefridage).
-- **"Hourly-paid staff"**: holiday pay as a percentage (feriegodtgørelse 12.5%) instead of salary during holiday.
-
-A preset is a starting point. Changing a value afterwards makes it a custom rule set.
+- **Money:** salaries, holiday pay, the holiday supplement (ferietillæg), and the holiday liability in DKK
+- **Hourly-paid staff**
+- **Rule presets** (ready-made rule sets). With the money rules gone, only a few rules are left
 
 ## Short glossary
 
@@ -126,15 +146,15 @@ A preset is a starting point. Changing a value afterwards makes it a custom rule
 | Ferieloven | The Holiday Act |
 | Samtidighedsferie | Concurrent holiday (earn and use in the same period) |
 | Optjeningsperiode / Afholdelsesperiode | Earning period / Period in which holiday is taken |
-| Hovedferie / Restferie | Main (summer) holiday / Remaining holiday |
-| 6. ferieuge | The sixth holiday week (agreement-based) |
-| Ferie med løn / Feriegodtgørelse | Holiday with salary / Holiday pay as a percentage (cash) |
-| Ferietillæg | Holiday supplement |
-| Overførsel / Udbetaling | Transfer to the next period / Payout |
-| Feriehindring | Holiday obstacle (illness, parental leave, …) |
-| Fratræden | Leaving the job (resignation or dismissal) |
-| Ferieberettiget løn | Holiday-qualifying salary (the salary the percentages are calculated from) |
-| Feriepengeforpligtelse | The company's holiday liability (what remaining holiday is worth in DKK) |
-| Feriepengeinfo | The national system where employers report holiday money owed when someone leaves |
-| Overenskomst | Collective agreement between employers and a union |
-| Feriefridage | Extra holiday days given by a collective agreement |
+| Hovedferie | Main (summer) holiday |
+| 6. ferieuge | The sixth holiday week (from an agreement) |
+| Overførsel | Transfer to the next period |
+| Udbetaling | Payout (done by payroll) |
+| Feriehindring | Holiday obstacle (illness, parental leave …) |
+| Fratræden | Leaving the job |
+
+## Sources
+
+- Ferieloven (retsinformation.dk)
+- KL: Aftale om 6. ferieuge m.m. (05.11)
+- KL: Aftale om ferie for personale ansat i kommuner (05.12)
