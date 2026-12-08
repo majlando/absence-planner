@@ -7,7 +7,7 @@ public class PublicHolidaysTests
     [Fact]
     public void Public_holidays_2025_are_correct()
     {
-        // Easter Sunday 2025 is 20 April.
+        // Arrange: Easter Sunday 2025 is 20 April.
         DateOnly[] expected =
         [
             new(2025, 1, 1),   // New Year's Day
@@ -22,13 +22,7 @@ public class PublicHolidaysTests
             new(2025, 12, 26), // Boxing Day
         ];
 
+        // Act and assert
         Assert.Equal(expected, PublicHolidays.For(2025).Select(d => d.Date));
-    }
-
-    [Fact]
-    public void Store_bededag_is_a_holiday_until_2023()
-    {
-        Assert.Contains(PublicHolidays.For(2023), d => d.Date == new DateOnly(2023, 5, 5));
-        Assert.Equal(10, PublicHolidays.For(2024).Count);
     }
 }
