@@ -40,14 +40,19 @@ public static class EmployeeEndpoints
 
         // Adds or changes a user's employment details.
         accounting.MapPut("/{userId:guid}", async (Guid userId, EmployeeRequest request, EmployeeService service) =>
-                await service.SaveAsync(userId, request.Name, request.StartDate, request.EndDate) is { } error
-                    ? Errors.BadRequest(error)
-                    : Results.NoContent())
+            {
+                var error = await service.SaveAsync(userId, request.Name, request.StartDate, request.EndDate);
+                if (error != null)
+                    return Errors.BadRequest(error);
+
+                return Results.NoContent();
+            })
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem();
 
         accounting.MapPost("/{userId:guid}/schedules", async (Guid userId, ScheduleRequest request, EmployeeService service) =>
-                await service.AddScheduleAsync(new WorkSchedule
+            {
+                var error = await service.AddScheduleAsync(new WorkSchedule
                 {
                     UserId = userId,
                     StartDate = request.StartDate,
@@ -56,16 +61,23 @@ public static class EmployeeEndpoints
                     Wednesday = request.Wednesday,
                     Thursday = request.Thursday,
                     Friday = request.Friday,
-                }) is { } error
-                    ? Errors.BadRequest(error)
-                    : Results.NoContent())
+                });
+                if (error != null)
+                    return Errors.BadRequest(error);
+
+                return Results.NoContent();
+            })
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem();
 
         accounting.MapPost("/{userId:guid}/salaries", async (Guid userId, SalaryRequest request, EmployeeService service) =>
-                await service.AddSalaryAsync(userId, request.StartDate, request.Monthly) is { } error
-                    ? Errors.BadRequest(error)
-                    : Results.NoContent())
+            {
+                var error = await service.AddSalaryAsync(userId, request.StartDate, request.Monthly);
+                if (error != null)
+                    return Errors.BadRequest(error);
+
+                return Results.NoContent();
+            })
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem();
     }

@@ -50,9 +50,13 @@ public static class AuthEndpoints
 
         // Changes the logged-in user's own password.
         auth.MapPost("/password", async (ChangePasswordRequest request, UserService users, ClaimsPrincipal user) =>
-                await users.ChangePasswordAsync(user.UserId(), request.OldPassword, request.NewPassword) is { } error
-                    ? Errors.BadRequest(error)
-                    : Results.NoContent())
+            {
+                var error = await users.ChangePasswordAsync(user.UserId(), request.OldPassword, request.NewPassword);
+                if (error != null)
+                    return Errors.BadRequest(error);
+
+                return Results.NoContent();
+            })
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem();
     }

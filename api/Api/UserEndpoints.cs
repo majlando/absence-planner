@@ -14,23 +14,35 @@ public static class UserEndpoints
             .Produces<IEnumerable<UserResponse>>();
 
         users.MapGet("/{id:guid}", async (Guid id, UserService service) =>
-                await service.GetAsync(id) is { } u
-                    ? Results.Ok(new UserResponse(u.Id, u.Email, u.Role, u.Active))
-                    : Results.NotFound())
+            {
+                var user = await service.GetAsync(id);
+                if (user == null)
+                    return Results.NotFound();
+
+                return Results.Ok(new UserResponse(user.Id, user.Email, user.Role, user.Active));
+            })
             .Produces<UserResponse>()
             .Produces(StatusCodes.Status404NotFound);
 
         users.MapPost("", async (CreateUserRequest request, UserService service) =>
-                await service.CreateAsync(request.Email, request.Password, request.Role) is { } error
-                    ? Errors.BadRequest(error)
-                    : Results.NoContent())
+            {
+                var error = await service.CreateAsync(request.Email, request.Password, request.Role);
+                if (error != null)
+                    return Errors.BadRequest(error);
+
+                return Results.NoContent();
+            })
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem();
 
         users.MapPut("/{id:guid}", async (Guid id, UpdateUserRequest request, UserService service, ClaimsPrincipal me) =>
-                await service.UpdateAsync(me.UserId(), id, request.Email, request.Role, request.Active) is { } error
-                    ? Errors.BadRequest(error)
-                    : Results.NoContent())
+            {
+                var error = await service.UpdateAsync(me.UserId(), id, request.Email, request.Role, request.Active);
+                if (error != null)
+                    return Errors.BadRequest(error);
+
+                return Results.NoContent();
+            })
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem();
     }
