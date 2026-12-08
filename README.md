@@ -34,7 +34,7 @@ cd client && npm install && npm run dev   # http://localhost:5173
 
 Regenerate the API client: `npm run gen:api` (API must be running).
 
-Database changes: add a new SQL file to `api/Data/Migrations/` with the next number, e.g. `0008_payouts.sql`. It runs on startup.
+Database changes: add a new SQL file to `api/Data/Migrations/` with the next number, e.g. `0009_notes.sql`. It runs on startup.
 
 ## Security policies
 
@@ -102,7 +102,7 @@ Version `v0.7.0`. Milestones M0–M7 are done. More work from the case clarifica
 - Admin: create, edit and deactivate users
 - Everyone: change their own password
 - Admin: see the holiday rules, and add or remove company days off. Danish public holidays are calculated for any year
-- Accounting: register employees with start date, work schedule and salary
+- Accounting: register employees with start date, work schedule (hours Monday–Friday) and salary. Changing the start or end date, or adding a schedule that starts in the past, calculates the earned holiday again
 - Employees: see their own details on "My profile"
 - Holiday balances: holiday is earned each month, shown in hours per account and holiday year. Everyone sees their own on the home page, accounting sees everyone's on "Balances"
 - Accounting: add opening balances and corrections

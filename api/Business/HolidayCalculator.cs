@@ -51,5 +51,5 @@ public static class HolidayCalculator
     }
 
     private static decimal WeekHours(WorkSchedule s) =>
-        s.Monday + s.Tuesday + s.Wednesday + s.Thursday + s.Friday + s.Saturday + s.Sunday;
+        s.Monday + s.Tuesday + s.Wednesday + s.Thursday + s.Friday;
 }

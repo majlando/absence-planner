@@ -10,6 +10,7 @@ public interface IHolidayEntryRepository
     Task AddAsync(HolidayEntry entry);
     Task AddEarnedAsync(HolidayEntry entry);
     Task<List<HolidayEntry>> GetAsync(Guid userId);
+    Task DeleteEarnedFromAsync(Guid userId, DateOnly from);
 }
 
 public class HolidayEntryRepository(AppDataConnection db) : IHolidayEntryRepository
@@ -32,4 +33,11 @@ public class HolidayEntryRepository(AppDataConnection db) : IHolidayEntryReposit
 
     public Task<List<HolidayEntry>> GetAsync(Guid userId) =>
         db.GetTable<HolidayEntry>().Where(e => e.UserId == userId).OrderBy(e => e.Date).ToListAsync();
+
+    // Earned rows are only a saved calculation. When the employment dates or the schedule change,
+    // the rows from that date are deleted, and the next balance read adds them again with the new values.
+    public Task DeleteEarnedFromAsync(Guid userId, DateOnly from) =>
+        db.GetTable<HolidayEntry>()
+            .Where(e => e.UserId == userId && e.Type == "Earned" && e.Date >= from)
+            .DeleteAsync();
 }

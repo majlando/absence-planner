@@ -38,18 +38,6 @@ public class RequestRulesTests
     }
 
     [Fact]
-    public void Weekends_cost_nothing_even_for_weekend_workers()
-    {
-        List<WorkSchedule> weekends = [new() { StartDate = new DateOnly(2020, 1, 1), Saturday = 8, Sunday = 8 }];
-
-        // Saturday and Sunday.
-        var check = RequestRules.Check(HolidayAccounts.Weeks1To5, new DateOnly(2027, 3, 6), new DateOnly(2027, 3, 7),
-            weekends, [], Plenty, Today);
-
-        Assert.Equal(0m, check.Hours);
-    }
-
-    [Fact]
     public void The_oldest_holiday_year_is_used_first()
     {
         List<Balance> balances = [Weeks1To5(new DateOnly(2025, 9, 1), 10), Weeks1To5(new DateOnly(2026, 9, 1), 100)];

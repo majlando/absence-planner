@@ -16,7 +16,7 @@ public class EmployeeTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         var saved = await accounting.PutAsJsonAsync($"/api/employees/{id}", new EmployeeRequest("Anna Jensen", Start, null));
         var schedule = await accounting.PostAsJsonAsync($"/api/employees/{id}/schedules",
-            new ScheduleRequest(new DateOnly(2026, 1, 1), 7.5m, 7.5m, 7.5m, 7.5m, 0, 0, 0));
+            new ScheduleRequest(new DateOnly(2026, 1, 1), 7.5m, 7.5m, 7.5m, 7.5m, 0));
         var salary = await accounting.PostAsJsonAsync($"/api/employees/{id}/salaries", new SalaryRequest(Start, 40000));
         var employee = await accounting.GetFromJsonAsync<EmployeeDetailsResponse>($"/api/employees/{id}");
 
@@ -126,7 +126,7 @@ public class EmployeeTests(ApiFactory factory) : IClassFixture<ApiFactory>
         await accounting.PutAsJsonAsync($"/api/employees/{id}", new EmployeeRequest("Cai", Start, null));
 
         var schedule = await accounting.PostAsJsonAsync($"/api/employees/{id}/schedules",
-            new ScheduleRequest(new DateOnly(2026, 1, 1), 25, 0, 0, 0, 0, 0, 0));
+            new ScheduleRequest(new DateOnly(2026, 1, 1), 25, 0, 0, 0, 0));
         var salary = await accounting.PostAsJsonAsync($"/api/employees/{id}/salaries", new SalaryRequest(Start, 0));
 
         Assert.Equal(HttpStatusCode.BadRequest, schedule.StatusCode);
@@ -148,7 +148,7 @@ public class EmployeeTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var sameSalaryDate = await accounting.PostAsJsonAsync($"/api/employees/{id}/salaries", new SalaryRequest(Start, 41000));
         // The default schedule starts on the start date.
         var sameScheduleDate = await accounting.PostAsJsonAsync($"/api/employees/{id}/schedules",
-            new ScheduleRequest(Start, 7.5m, 0, 0, 0, 0, 0, 0));
+            new ScheduleRequest(Start, 7.5m, 0, 0, 0, 0));
 
         Assert.Equal(HttpStatusCode.BadRequest, unknownUser.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, endBeforeStart.StatusCode);

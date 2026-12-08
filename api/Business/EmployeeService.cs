@@ -6,7 +6,7 @@ namespace Business;
 public record UserWithEmployee(User User, Employee? Employee);
 
 // The methods that change data return an error message, or null when everything went well.
-public class EmployeeService(IEmployeeRepository employees, IUserRepository users)
+public class EmployeeService(IEmployeeRepository employees, IUserRepository users, IHolidayEntryRepository entries)
 {
     // All users, so accounting can also see who has no employment details yet.
     public async Task<List<UserWithEmployee>> GetAllAsync()
@@ -40,10 +40,17 @@ public class EmployeeService(IEmployeeRepository employees, IUserRepository user
             return null;
         }
 
+        // New dates change the holiday earned, so it is calculated again from the earliest changed date.
+        var changedFrom = Earliest(
+            startDate != employee.StartDate ? Earliest(startDate, employee.StartDate) : null,
+            endDate != employee.EndDate ? Earliest(endDate, employee.EndDate) : null);
+
         employee.Name = name;
         employee.StartDate = startDate;
         employee.EndDate = endDate;
         await employees.UpdateAsync(employee);
+        if (changedFrom is { } from)
+            await entries.DeleteEarnedFromAsync(userId, FirstOfMonth(from));
         return null;
     }
 
@@ -57,6 +64,9 @@ public class EmployeeService(IEmployeeRepository employees, IUserRepository user
 
         schedule.Id = Guid.NewGuid();
         await employees.AddScheduleAsync(schedule);
+
+        // A schedule can start in the past, so the holiday earned from then is calculated again.
+        await entries.DeleteEarnedFromAsync(schedule.UserId, FirstOfMonth(schedule.StartDate));
         return null;
     }
 
@@ -71,6 +81,11 @@ public class EmployeeService(IEmployeeRepository employees, IUserRepository user
         await employees.AddSalaryAsync(new Salary { Id = Guid.NewGuid(), UserId = userId, StartDate = startDate, Monthly = monthly });
         return null;
     }
+
+    // The earlier of two dates. null counts as "no date".
+    private static DateOnly? Earliest(DateOnly? a, DateOnly? b) => a is null ? b : b is null ? a : a < b ? a : b;
+
+    private static DateOnly FirstOfMonth(DateOnly date) => new(date.Year, date.Month, 1);
 
     // Business Esbjerg's normal week: Monday–Thursday 7.5 hours, Friday 7 hours (37 hours).
     public static WorkSchedule DefaultSchedule(Guid userId, DateOnly startDate) => new()
