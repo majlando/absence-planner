@@ -68,6 +68,42 @@ public class RequestTests(FixedDateApiFactory factory) : IClassFixture<FixedDate
     }
 
     [Fact]
+    public async Task The_same_day_cant_be_requested_twice()
+    {
+        var accounting = await LoginNewUserAsync("r14acc@example.com", Roles.Accounting);
+        var (employee, _) = await EmployeeAsync("r14@example.com");
+        var approved = await (await employee.PostAsJsonAsync("/api/requests", OneWeek)).Content.ReadFromJsonAsync<RequestResponse>();
+        await accounting.PostAsJsonAsync($"/api/requests/{approved!.Id}/approve", new DecisionRequest(null));
+        var pending = await employee.PostAsJsonAsync("/api/requests",
+            OneWeek with { StartDate = new DateOnly(2026, 8, 17), EndDate = new DateOnly(2026, 8, 21) });
+
+        // Friday 7 August is approved, Monday 17 August is pending. Week 6 doesn't help.
+        var onApproved = await employee.PostAsJsonAsync("/api/requests",
+            OneWeek with { StartDate = new DateOnly(2026, 8, 7), EndDate = new DateOnly(2026, 8, 10) });
+        var onPending = await employee.PostAsJsonAsync("/api/requests",
+            OneWeek with { Account = HolidayAccounts.Week6, StartDate = new DateOnly(2026, 8, 17), EndDate = new DateOnly(2026, 8, 17) });
+        var between = await employee.PostAsJsonAsync("/api/requests",
+            OneWeek with { StartDate = new DateOnly(2026, 8, 10), EndDate = new DateOnly(2026, 8, 14) });
+
+        Assert.Equal(HttpStatusCode.OK, pending.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, onApproved.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, onPending.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, between.StatusCode);
+    }
+
+    [Fact]
+    public async Task Withdrawn_days_can_be_requested_again()
+    {
+        var (employee, _) = await EmployeeAsync("r15@example.com");
+        var first = await (await employee.PostAsJsonAsync("/api/requests", OneWeek)).Content.ReadFromJsonAsync<RequestResponse>();
+        await employee.PostAsync($"/api/requests/{first!.Id}/withdraw", null);
+
+        var again = await employee.PostAsJsonAsync("/api/requests", OneWeek);
+
+        Assert.Equal(HttpStatusCode.OK, again.StatusCode);
+    }
+
+    [Fact]
     public async Task Approving_takes_the_hours_from_the_balance()
     {
         var accounting = await LoginNewUserAsync("r5acc@example.com", Roles.Accounting);

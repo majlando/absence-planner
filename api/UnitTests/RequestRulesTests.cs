@@ -109,6 +109,24 @@ public class RequestRulesTests
     }
 
     [Fact]
+    public void Error_when_the_request_is_longer_than_1_year()
+    {
+        var check = Check(new DateOnly(2027, 3, 1), new DateOnly(2028, 3, 2));
+
+        Assert.Equal(["A request can be at most 1 year long"], check.Errors);
+    }
+
+    [Fact]
+    public void Error_when_the_dates_are_outside_2000_to_2100()
+    {
+        var check = Check(new DateOnly(1999, 12, 31), new DateOnly(2000, 1, 3));
+        var farAway = Check(new DateOnly(9999, 12, 1), new DateOnly(9999, 12, 31));
+
+        Assert.Equal([CalendarService.YearError], check.Errors);
+        Assert.Equal([CalendarService.YearError], farAway.Errors);
+    }
+
+    [Fact]
     public void Error_when_the_request_costs_nothing()
     {
         // Saturday and Sunday.
