@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+git switch mainimport { expect, test } from 'vitest'
 import { weekHours } from './EmploymentDetails.tsx'
 
 test('the default schedule is 37 hours a week', () => {
