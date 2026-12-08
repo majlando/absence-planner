@@ -9,9 +9,10 @@ public static class HealthEndpoints
         app.MapGet("/api/health", async (IHealthRepository health) =>
             {
                 var response = new HealthResponse(await health.CanConnectAsync());
-                return response.Database
-                    ? Results.Ok(response)
-                    : Results.Json(response, statusCode: StatusCodes.Status503ServiceUnavailable);
+                if (!response.Database)
+                    return Results.Json(response, statusCode: StatusCodes.Status503ServiceUnavailable);
+
+                return Results.Ok(response);
             })
             .Produces<HealthResponse>()
             .Produces<HealthResponse>(StatusCodes.Status503ServiceUnavailable)

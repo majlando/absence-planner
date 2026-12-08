@@ -40,17 +40,15 @@ public class EmployeeService(IEmployeeRepository employees, IUserRepository user
             return null;
         }
 
-        // New dates change the holiday earned, so it is calculated again from the earliest changed date.
-        var changedFrom = Earliest(
-            startDate != employee.StartDate ? Earliest(startDate, employee.StartDate) : null,
-            endDate != employee.EndDate ? Earliest(endDate, employee.EndDate) : null);
+        // New dates change the holiday earned, so all of it is calculated again.
+        var datesChanged = startDate != employee.StartDate || endDate != employee.EndDate;
 
         employee.Name = name;
         employee.StartDate = startDate;
         employee.EndDate = endDate;
         await employees.UpdateAsync(employee);
-        if (changedFrom is { } from)
-            await entries.DeleteEarnedFromAsync(userId, FirstOfMonth(from));
+        if (datesChanged)
+            await entries.DeleteEarnedFromAsync(userId, DateOnly.MinValue);
         return null;
     }
 
@@ -81,9 +79,6 @@ public class EmployeeService(IEmployeeRepository employees, IUserRepository user
         await employees.AddSalaryAsync(new Salary { Id = Guid.NewGuid(), UserId = userId, StartDate = startDate, Monthly = monthly });
         return null;
     }
-
-    // The earlier of two dates. null counts as "no date".
-    private static DateOnly? Earliest(DateOnly? a, DateOnly? b) => a is null ? b : b is null ? a : a < b ? a : b;
 
     private static DateOnly FirstOfMonth(DateOnly date) => new(date.Year, date.Month, 1);
 

@@ -41,7 +41,8 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddOpenApiDocument(doc =>
 {
     doc.Title = "Absence Planner API";
-    // Non-nullable properties are required, so the TypeScript client doesn't make them optional.
+    // Without this, the generated TypeScript client marks every field as optional (e.g. "name?: string").
+    // Here every field that can't be null is marked as required.
     doc.PostProcess = d =>
     {
         foreach (var property in d.Components.Schemas.Values.SelectMany(s => s.Properties.Values))

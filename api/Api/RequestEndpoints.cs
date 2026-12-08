@@ -56,7 +56,10 @@ public static class RequestEndpoints
                     return Results.Forbid();
 
                 var error = await service.WithdrawAsync(id);
-                return error is null ? Results.NoContent() : Errors.BadRequest(error);
+                if (error != null)
+                    return Errors.BadRequest(error);
+
+                return Results.NoContent();
             })
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status403Forbidden)
@@ -82,7 +85,10 @@ public static class RequestEndpoints
                     return Results.NotFound();
 
                 var error = await service.ApproveAsync(request, me.UserId(), decision.Comment, clock.Today());
-                return error is null ? Results.NoContent() : Errors.BadRequest(error);
+                if (error != null)
+                    return Errors.BadRequest(error);
+
+                return Results.NoContent();
             })
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status404NotFound)
@@ -95,7 +101,10 @@ public static class RequestEndpoints
                     return Results.NotFound();
 
                 var error = await service.RejectAsync(request, me.UserId(), decision.Comment);
-                return error is null ? Results.NoContent() : Errors.BadRequest(error);
+                if (error != null)
+                    return Errors.BadRequest(error);
+
+                return Results.NoContent();
             })
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status404NotFound)

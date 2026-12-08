@@ -23,14 +23,24 @@ public static class CalendarEndpoints
         var companyDays = calendar.MapGroup("/company-days").RequireAuthorization(policy => policy.RequireRole(Roles.Admin));
 
         companyDays.MapPost("", async (CompanyDayRequest request, CalendarService service) =>
-                await service.AddCompanyDayAsync(request.Date, request.Name) is { } error
-                    ? Errors.BadRequest(error)
-                    : Results.NoContent())
+            {
+                var error = await service.AddCompanyDayAsync(request.Date, request.Name);
+                if (error != null)
+                    return Errors.BadRequest(error);
+
+                return Results.NoContent();
+            })
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem();
 
         companyDays.MapDelete("/{id:guid}", async (Guid id, CalendarService service) =>
-                await service.RemoveCompanyDayAsync(id) ? Results.NoContent() : Results.NotFound())
+            {
+                var removed = await service.RemoveCompanyDayAsync(id);
+                if (!removed)
+                    return Results.NotFound();
+
+                return Results.NoContent();
+            })
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status404NotFound);
     }

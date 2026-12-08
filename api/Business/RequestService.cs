@@ -39,10 +39,10 @@ public class RequestService(
         var check = await RunRulesAsync(account, from, to, schedules, balances, today);
 
         // A day can only be holiday once, so it can't be in two pending or approved requests.
-        var overlaps = mine.Any(r => r.Status is RequestStatuses.Pending or RequestStatuses.Approved
+        var overlaps = mine.Any(r => (r.Status == RequestStatuses.Pending || r.Status == RequestStatuses.Approved)
                                      && r.StartDate <= to && r.EndDate >= from);
         if (overlaps)
-            check = check with { Errors = ["You already have holiday on some of these days", .. check.Errors] };
+            check.Errors.Insert(0, "You already have holiday on some of these days");
 
         return new CheckResult(check, Subtract(balances, account, check.Taken));
     }
@@ -82,7 +82,8 @@ public class RequestService(
     // Takes the hours from the balance: one Used entry per holiday year.
     public async Task<string?> ApproveAsync(HolidayRequest request, Guid me, string? comment, DateOnly today)
     {
-        if (CantDecide(request, me) is { } error)
+        var error = CantDecide(request, me);
+        if (error != null)
             return error;
 
         // Check again: the balance may have changed since the request was made.
@@ -119,7 +120,8 @@ public class RequestService(
 
     public async Task<string?> RejectAsync(HolidayRequest request, Guid me, string? comment)
     {
-        if (CantDecide(request, me) is { } error)
+        var error = CantDecide(request, me);
+        if (error != null)
             return error;
 
         return await requests.ChangeStatusAsync(request.Id, RequestStatuses.Pending, RequestStatuses.Rejected, comment)
@@ -152,7 +154,7 @@ public class RequestService(
         .Select(b =>
         {
             var hours = taken.Where(t => b.Account == account && t.PeriodStart == b.PeriodStart).Sum(t => t.Hours);
-            return b with { Used = b.Used + hours, Remaining = b.Remaining - hours };
+            return new Balance(b.Account, b.PeriodStart, b.UsableFrom, b.Expires, b.Earned, b.Used + hours, b.Remaining - hours);
         })
         .ToList();
 

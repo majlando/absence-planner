@@ -15,7 +15,10 @@ public static class BalanceEndpoints
                     return Results.Forbid();
 
                 var list = await service.GetAsync(userId, clock.Today());
-                return list is null ? Results.NotFound() : Results.Ok(list.Select(ToResponse));
+                if (list == null)
+                    return Results.NotFound();
+
+                return Results.Ok(list.Select(ToResponse));
             })
             .Produces<IEnumerable<BalanceResponse>>()
             .Produces(StatusCodes.Status403Forbidden)
@@ -30,9 +33,13 @@ public static class BalanceEndpoints
             .Produces<IEnumerable<EmployeeBalancesResponse>>();
 
         accounting.MapPost("/{userId:guid}/entries", async (Guid userId, EntryRequest request, BalanceService service) =>
-                await service.AddEntryAsync(userId, request.Account, request.Type, request.Date, request.Hours) is { } error
-                    ? Errors.BadRequest(error)
-                    : Results.NoContent())
+            {
+                var error = await service.AddEntryAsync(userId, request.Account, request.Type, request.Date, request.Hours);
+                if (error != null)
+                    return Errors.BadRequest(error);
+
+                return Results.NoContent();
+            })
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem();
     }
