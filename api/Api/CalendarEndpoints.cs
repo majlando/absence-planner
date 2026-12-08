@@ -9,8 +9,15 @@ public static class CalendarEndpoints
 
         // All days off in a year. Everyone who is logged in may see them.
         calendar.MapGet("/{year:int}", async (int year, CalendarService service) =>
-                (await service.GetDaysOffAsync(year)).Select(d => new DayOffResponse(d.Date, d.Name, d.CompanyDayId)))
-            .Produces<IEnumerable<DayOffResponse>>();
+            {
+                if (year < CalendarService.FirstYear || year > CalendarService.LastYear)
+                    return Errors.BadRequest(CalendarService.YearError);
+
+                var days = await service.GetDaysOffAsync(year);
+                return Results.Ok(days.Select(d => new DayOffResponse(d.Date, d.Name, d.CompanyDayId)));
+            })
+            .Produces<IEnumerable<DayOffResponse>>()
+            .ProducesValidationProblem();
 
         // Only admins may add and remove company days off.
         var companyDays = calendar.MapGroup("/company-days").RequireAuthorization(policy => policy.RequireRole(Roles.Admin));

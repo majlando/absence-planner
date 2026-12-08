@@ -5,6 +5,11 @@ namespace Business;
 // The methods that change data return an error message, or null when everything went well.
 public class CalendarService(ICompanyDayRepository companyDays)
 {
+    // The years the system works with. Other years are mistakes.
+    public const int FirstYear = 2000;
+    public const int LastYear = 2100;
+    public const string YearError = "The year must be from 2000 to 2100";
+
     // All days off in a year: public holidays and company days off.
     public async Task<List<DayOff>> GetDaysOffAsync(int year)
     {

@@ -27,15 +27,23 @@ public class RequestService(
             return null;
 
         var schedules = await employees.GetSchedulesAsync(userId);
+        var mine = await requests.GetForUserAsync(userId);
 
         // Pending requests hold their hours, so two requests can't use the same hours.
-        foreach (var pending in (await requests.GetForUserAsync(userId)).Where(r => r.Status == RequestStatuses.Pending))
+        foreach (var pending in mine.Where(r => r.Status == RequestStatuses.Pending))
         {
             var taken = (await RunRulesAsync(pending.Account, pending.StartDate, pending.EndDate, schedules, balances, today)).Taken;
             balances = Subtract(balances, pending.Account, taken);
         }
 
         var check = await RunRulesAsync(account, from, to, schedules, balances, today);
+
+        // A day can only be holiday once, so it can't be in two pending or approved requests.
+        var overlaps = mine.Any(r => r.Status is RequestStatuses.Pending or RequestStatuses.Approved
+                                     && r.StartDate <= to && r.EndDate >= from);
+        if (overlaps)
+            check = check with { Errors = ["You already have holiday on some of these days", .. check.Errors] };
+
         return new CheckResult(check, Subtract(balances, account, check.Taken));
     }
 
@@ -131,8 +139,9 @@ public class RequestService(
     private async Task<RequestCheck> RunRulesAsync(string account, DateOnly from, DateOnly to,
         List<WorkSchedule> schedules, List<Balance> balances, DateOnly today)
     {
+        // A request is at most 1 year long (RequestRules), so 2 calendar years are enough.
         var daysOff = new List<DateOnly>();
-        for (var year = from.Year; year <= to.Year; year++)
+        for (var year = from.Year; year <= to.Year && year <= from.Year + 1; year++)
             daysOff.AddRange((await calendar.GetDaysOffAsync(year)).Select(d => d.Date));
 
         return RequestRules.Check(account, from, to, schedules, daysOff, balances, today);

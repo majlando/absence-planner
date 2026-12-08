@@ -60,6 +60,18 @@ public class CalendarTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
+    [Fact]
+    public async Task Years_outside_2000_to_2100_give_400()
+    {
+        var employee = await CreateEmployeeAsync("odd-years@example.com");
+
+        var zero = await employee.GetAsync("/api/calendar/0");
+        var far = await employee.GetAsync("/api/calendar/10000");
+
+        Assert.Equal(HttpStatusCode.BadRequest, zero.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, far.StatusCode);
+    }
+
     private async Task<HttpClient> CreateEmployeeAsync(string email)
     {
         var admin = await factory.LoginAsAdminAsync();

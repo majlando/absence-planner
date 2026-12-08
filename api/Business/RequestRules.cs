@@ -17,6 +17,12 @@ public static class RequestRules
         if (to < from)
             return new RequestCheck(0, [], ["The end date is before the start date"], []);
 
+        if (from.Year < CalendarService.FirstYear || to.Year > CalendarService.LastYear)
+            return new RequestCheck(0, [], [CalendarService.YearError], []);
+
+        if (to > from.AddYears(1))
+            return new RequestCheck(0, [], ["A request can be at most 1 year long"], []);
+
         // The holiday years of the chosen account, oldest first, and the hours left in each.
         var years = balances.Where(b => b.Account == account).OrderBy(b => b.PeriodStart).ToList();
         var left = years.ToDictionary(b => b.PeriodStart, b => b.Remaining);

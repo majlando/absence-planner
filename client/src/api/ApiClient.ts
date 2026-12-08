@@ -684,7 +684,7 @@ export class Api<
      * @request GET:/api/calendar/{year}
      */
     getApiCalendar: (year: number, params: RequestParams = {}) =>
-      this.request<DayOffResponse[], any>({
+      this.request<DayOffResponse[], HttpValidationProblemDetails>({
         path: `/api/calendar/${year}`,
         method: "GET",
         format: "json",
