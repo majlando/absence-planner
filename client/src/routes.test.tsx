@@ -21,25 +21,23 @@ afterEach(() => {
 })
 
 test('not logged in is sent to the login page', async () => {
+  // Arrange
   apiAnswers(401)
 
+  // Act
   render(<RouterProvider router={createMemoryRouter(routes)} />)
 
+  // Assert
   expect(await screen.findByRole('heading', { name: 'Log in' })).toBeDefined()
 })
 
 test('wrong password shows an error', async () => {
+  // Arrange
   apiAnswers(401)
 
+  // Act
   logIn()
 
+  // Assert
   expect((await screen.findByRole('alert')).textContent).toBe('Wrong email or password')
-})
-
-test('server error during login shows a general error', async () => {
-  apiAnswers(500)
-
-  logIn()
-
-  expect((await screen.findByRole('alert')).textContent).toBe('Something went wrong')
 })

@@ -13,7 +13,7 @@ public class SecurityTests(FixedDateApiFactory factory) : IClassFixture<FixedDat
     [Fact]
     public void Only_health_and_login_are_open_to_everyone()
     {
-        // All endpoints marked AllowAnonymous. Everything else needs login.
+        // Act: All endpoints marked AllowAnonymous. Everything else needs login.
         var open = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints
             .OfType<RouteEndpoint>()
             .Where(e => e.Metadata.GetMetadata<IAllowAnonymous>() is not null)
@@ -21,18 +21,21 @@ public class SecurityTests(FixedDateApiFactory factory) : IClassFixture<FixedDat
             .Order()
             .ToList();
 
+        // Assert
         Assert.Equal(["/api/auth/login", "/api/health"], open);
     }
 
     [Fact]
     public async Task Employee_cant_see_other_employees_data()
     {
+        // Arrange
         var (employee, _) = await EmployeeAsync("s1@example.com");
         var (other, otherId) = await EmployeeAsync("s1b@example.com");
         var created = await other.PostAsJsonAsync("/api/requests",
             new NewRequest(HolidayAccounts.Weeks1To5, new DateOnly(2026, 8, 3), new DateOnly(2026, 8, 7)));
         Assert.Equal(HttpStatusCode.OK, created.StatusCode);
 
+        // Act and assert: every URL gives 403
         string[] forbidden =
         [
             $"/api/employees/{otherId}",
@@ -50,7 +53,7 @@ public class SecurityTests(FixedDateApiFactory factory) : IClassFixture<FixedDat
             Assert.True(response.StatusCode == HttpStatusCode.Forbidden, $"{url} gave {response.StatusCode}");
         }
 
-        // "My requests" only has the employee's own requests.
+        // Act and assert: "My requests" only has the employee's own requests.
         var mine = await employee.GetFromJsonAsync<List<RequestResponse>>("/api/requests/mine");
         Assert.Empty(mine!);
     }

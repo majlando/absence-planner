@@ -122,11 +122,13 @@ None known.
 
 We use **TDD** (test-driven development): write a failing test first, then the code that makes it pass.
 
+We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests (about 22, 17 and 3). We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
+
 | Test | What it checks | Where | Run |
 |---|---|---|---|
 | Unit | Calculations and rules without a database (e.g. public holidays, holiday earned in a month, the rules for a request) | `api/UnitTests`, `client` | `dotnet test`, `cd client` → `npm test` |
 | Integration | Endpoints against a real database, including `401`, `403` and that an employee can't see other employees' data | `api/IntegrationTests` (needs Docker) | `dotnet test` |
-| E2E | Main flows in a real browser (e.g. log in, register an employee) | `e2e` | `SEED_DEMO_DATA=true` in `.env` → `docker compose up -d --build` → `cd e2e` → `npm test` |
+| E2E | Main flows in a real browser: log in, register an employee, request and approve holiday | `e2e` | `docker compose up -d --build` → `cd e2e` → `npm test` |
 
 All tests run on every pull request (GitHub Actions). A pull request can't be merged until they pass.
 
