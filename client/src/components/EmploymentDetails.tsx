@@ -9,8 +9,6 @@ export const weekdays = [
   { key: 'wednesday', label: 'Wednesday' },
   { key: 'thursday', label: 'Thursday' },
   { key: 'friday', label: 'Friday' },
-  { key: 'saturday', label: 'Saturday' },
-  { key: 'sunday', label: 'Sunday' },
 ] as const
 
 // Hours in a whole week, e.g. 37 for the default schedule.

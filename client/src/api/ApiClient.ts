@@ -115,10 +115,6 @@ export interface ScheduleResponse {
   thursday: number;
   /** @format decimal */
   friday: number;
-  /** @format decimal */
-  saturday: number;
-  /** @format decimal */
-  sunday: number;
 }
 
 export interface SalaryResponse {
@@ -160,10 +156,6 @@ export interface ScheduleRequest {
   thursday: number;
   /** @format decimal */
   friday: number;
-  /** @format decimal */
-  saturday: number;
-  /** @format decimal */
-  sunday: number;
 }
 
 export interface SalaryRequest {

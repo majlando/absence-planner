@@ -40,8 +40,6 @@ export async function employeeAction({ params, request }: ActionFunctionArgs) {
         wednesday: Number(form.get('wednesday')),
         thursday: Number(form.get('thursday')),
         friday: Number(form.get('friday')),
-        saturday: Number(form.get('saturday')),
-        sunday: Number(form.get('sunday')),
       })
     } else if (form.get('intent') === 'entry') {
       await api.api.postApiBalancesEntries(userId, {

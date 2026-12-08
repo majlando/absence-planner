@@ -60,6 +60,36 @@ public class BalanceTests(FixedDateApiFactory factory) : IClassFixture<FixedDate
     }
 
     [Fact]
+    public async Task Earned_holiday_is_calculated_again_when_the_start_date_changes()
+    {
+        var accounting = await CreateUserAsync("acc9@example.com", Roles.Accounting);
+        var id = await EmployeeAsync(accounting, "emp9@example.com", new DateOnly(2026, 4, 1), null);
+        await accounting.GetAsync($"/api/balances/{id}"); // saves April and May
+
+        // The start date was a typo: it should have been 1 May.
+        await accounting.PutAsJsonAsync($"/api/employees/{id}", new EmployeeRequest("Anna", new DateOnly(2026, 5, 1), null));
+        var balances = await accounting.GetFromJsonAsync<List<BalanceResponse>>($"/api/balances/{id}");
+
+        Assert.Equal(15.392m, balances!.Single(b => b.Account == HolidayAccounts.Weeks1To5).Earned); // only May
+        Assert.Equal(3.083m, balances!.Single(b => b.Account == HolidayAccounts.Week6).Earned);
+    }
+
+    [Fact]
+    public async Task Earned_holiday_is_calculated_again_when_a_schedule_starts_in_the_past()
+    {
+        var accounting = await CreateUserAsync("acc10@example.com", Roles.Accounting);
+        var id = await EmployeeAsync(accounting, "emp10@example.com", new DateOnly(2026, 4, 1), null);
+        await accounting.GetAsync($"/api/balances/{id}"); // saves April and May, full time
+
+        // Half time (18.5 hours) from 1 May.
+        await accounting.PostAsJsonAsync($"/api/employees/{id}/schedules",
+            new ScheduleRequest(new DateOnly(2026, 5, 1), 3.75m, 3.75m, 3.75m, 3.75m, 3.5m));
+        var balances = await accounting.GetFromJsonAsync<List<BalanceResponse>>($"/api/balances/{id}");
+
+        Assert.Equal(15.392m + 15.392m / 2, balances!.Single(b => b.Account == HolidayAccounts.Weeks1To5).Earned);
+    }
+
+    [Fact]
     public async Task Accounting_adds_an_opening_balance_and_a_correction()
     {
         var accounting = await CreateUserAsync("acc4@example.com", Roles.Accounting);

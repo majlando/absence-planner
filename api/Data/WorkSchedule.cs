@@ -2,7 +2,7 @@ using LinqToDB.Mapping;
 
 namespace Data;
 
-// Hours per weekday, from the start date until the next schedule starts.
+// Hours per weekday (Monday–Friday), from the start date until the next schedule starts.
 [Table("work_schedules")]
 public class WorkSchedule
 {
@@ -14,6 +14,4 @@ public class WorkSchedule
     [Column("wednesday")] public decimal Wednesday { get; set; }
     [Column("thursday")] public decimal Thursday { get; set; }
     [Column("friday")] public decimal Friday { get; set; }
-    [Column("saturday")] public decimal Saturday { get; set; }
-    [Column("sunday")] public decimal Sunday { get; set; }
 }

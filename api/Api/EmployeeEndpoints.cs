@@ -20,7 +20,7 @@ public static class EmployeeEndpoints
                     return Results.NotFound();
 
                 var schedules = (await service.GetSchedulesAsync(userId)).Select(s => new ScheduleResponse(
-                    s.StartDate, s.Monday, s.Tuesday, s.Wednesday, s.Thursday, s.Friday, s.Saturday, s.Sunday));
+                    s.StartDate, s.Monday, s.Tuesday, s.Wednesday, s.Thursday, s.Friday));
                 var salaries = (await service.GetSalariesAsync(userId)).Select(s => new SalaryResponse(s.StartDate, s.Monthly));
                 return Results.Ok(new EmployeeDetailsResponse(
                     userId, employee.Name, employee.StartDate, employee.EndDate, schedules.ToList(), salaries.ToList()));
@@ -56,8 +56,6 @@ public static class EmployeeEndpoints
                     Wednesday = request.Wednesday,
                     Thursday = request.Thursday,
                     Friday = request.Friday,
-                    Saturday = request.Saturday,
-                    Sunday = request.Sunday,
                 }) is { } error
                     ? Errors.BadRequest(error)
                     : Results.NoContent())
@@ -80,23 +78,20 @@ public record EmployeeDetailsResponse(
     List<ScheduleResponse> Schedules, List<SalaryResponse> Salaries);
 
 public record ScheduleResponse(
-    DateOnly StartDate, decimal Monday, decimal Tuesday, decimal Wednesday, decimal Thursday,
-    decimal Friday, decimal Saturday, decimal Sunday);
+    DateOnly StartDate, decimal Monday, decimal Tuesday, decimal Wednesday, decimal Thursday, decimal Friday);
 
 public record SalaryResponse(DateOnly StartDate, decimal Monthly);
 
 public record EmployeeRequest([Required] string Name, DateOnly StartDate, DateOnly? EndDate);
 
-// Hours per weekday, 0 to 24.
+// Hours per weekday (Monday–Friday), 0 to 24.
 public record ScheduleRequest(
     DateOnly StartDate,
     [Range(0, 24)] decimal Monday,
     [Range(0, 24)] decimal Tuesday,
     [Range(0, 24)] decimal Wednesday,
     [Range(0, 24)] decimal Thursday,
-    [Range(0, 24)] decimal Friday,
-    [Range(0, 24)] decimal Saturday,
-    [Range(0, 24)] decimal Sunday);
+    [Range(0, 24)] decimal Friday);
 
 // Monthly salary in DKK.
 public record SalaryRequest(DateOnly StartDate, [Range(1, 10_000_000)] decimal Monthly);
