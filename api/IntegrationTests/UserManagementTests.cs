@@ -23,6 +23,22 @@ public class UserManagementTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task User_with_changed_email_must_log_in_again()
+    {
+        // Arrange
+        var admin = await factory.LoginAsAdminAsync();
+        var id = await CreateUserAsync(admin, "old-email@example.com");
+        var user = await factory.LoginAsync("old-email@example.com", "secret123");
+
+        // Act
+        await admin.PutAsJsonAsync($"/api/users/{id}", new UpdateUserRequest("new-email@example.com", Roles.Employee, true));
+        var response = await user.GetAsync("/api/auth/me");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Deactivated_user_cannot_log_in()
     {
         // Arrange

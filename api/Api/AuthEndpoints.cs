@@ -65,13 +65,19 @@ public static class AuthEndpoints
     public static Guid UserId(this ClaimsPrincipal user) =>
         Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-    // Runs on every request with a cookie. Deactivated users and users with a new role must log in again.
+    // Runs on every request with a cookie. Deactivated users, and users with a new role or email, must log in again.
     public static async Task CheckUserAsync(CookieValidatePrincipalContext context)
     {
         var me = context.Principal!;
         var users = context.HttpContext.RequestServices.GetRequiredService<UserService>();
         var user = await users.GetAsync(me.UserId());
-        if (user is null || !user.Active || user.Role != me.FindFirstValue(ClaimTypes.Role))
+
+        // The cookie still has the role and email from the login.
+        var mustLogInAgain = user == null
+            || !user.Active
+            || user.Role != me.FindFirstValue(ClaimTypes.Role)
+            || user.Email != me.FindFirstValue(ClaimTypes.Email);
+        if (mustLogInAgain)
         {
             context.RejectPrincipal();
             await context.HttpContext.SignOutAsync();
