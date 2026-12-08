@@ -1,47 +1,78 @@
 # Tech stack requirements
 
-## Systems Development
-### Tests
-- Unit tests
-- Integration tests
-- E2E tests
+What the solution must have, and how we do it.
 
-### GitHub
-- GitHub Projects
-- GitHub Issues
-- Branching
-- Pull Requests
-- GitHub Actions
+## Tests
 
-## Programming
+Key areas of the solution must be tested.
 
-The solution must be a distributed application consisting of 2 independent applications
+| Requirement | How we do it |
+|---|---|
+| Unit tests | xUnit in `api/UnitTests`, Vitest in `client/` |
+| Integration tests | xUnit + a real PostgreSQL in Docker (Testcontainers) in `api/IntegrationTests` |
+| E2E tests | Playwright in `e2e/` |
 
-#### React client application
-- React Router
-- Typescript
-- swagger-typescript-api 
+## GitHub
+
+| Requirement | How we do it |
+|---|---|
+| GitHub Projects (Kanban or Scrum) | A Kanban board: Todo → In Progress → Done |
+| GitHub Issues tied to the repository | One issue per task, created from [ROADMAP.md](../ROADMAP.md) |
+| Branching | One branch per issue: `<issue-number>-<few-words>` |
+| Pull requests | Every change goes into `main` through a PR with `Closes #N` |
+| Code reviews | We work alone, so we review our own PR: read the **Files changed** tab before merging |
+| GitHub Actions | Run all tests on every push to `main` and every PR to `main` (`.github/workflows/ci.yml`) |
+
+See [workflow.md](workflow.md).
+
+## The application
+
+A distributed application made of **2 independent applications**: a client and an API.
+
+### React client
+
+| Requirement | How we do it |
+|---|---|
+| React | `client/` |
+| React Router | Pages with loaders and actions |
+| TypeScript, no plain JavaScript in the source code | All source files are `.ts` / `.tsx` |
+| swagger-typescript-api to talk to the backend | `npm run gen:api` makes `client/src/api/ApiClient.ts` |
 
 ### .NET Web API
-- Relational database using Linq2db
-- Server side data validation
-- Use some variant of OpenAPI / Swagger to provide living documentation for your API. (NSwag or other equivalent library)
-- You must use GUIDs (and not numeric ID's like 1,2,3 ...)
+
+| Requirement | How we do it |
+|---|---|
+| .NET Web API | `api/` |
+| A relational database through linq2db | PostgreSQL with linq2db |
+| Server-side validation | Bad input returns `400` with the errors |
+| OpenAPI / Swagger as living documentation | NSwag, at `/swagger` |
+| GUIDs, not numeric IDs | Every ID is a GUID |
+| A central relational database in the cloud | Not done yet |
+
+## Deployment
+
+| Requirement | How we do it |
+|---|---|
+| The whole system is deployed to the cloud | Not done yet |
 
 ## Security
 
-#### Deployment
-- The whole system should be able to run in a Docker container
-#### Authentication & Deployment
-- The system must have users
-- They need to be able to authenticate
-- Passwords are handled safely
-- The system must have appropiate authorization polices determing who can access what.
-#### Secrets
-- No secrets in the git repository.
+| Requirement | How we do it |
+|---|---|
+| The system has users | `users` table, managed by the admin |
+| Users can log in | Email and password, with a cookie |
+| Passwords are handled safely | Hashed with ASP.NET Core's `PasswordHasher` |
+| Authorization policies decide who can access what | A role on each endpoint, listed in the README |
+| No secrets for the deployed system in git | Secrets live in `.env`, which is git-ignored. `.env.example` has placeholders |
 
-##  README
-#### The README should at least consist of
-- Security policies for who can access what (authorization)
-- Current state of the project
-- Testing strategy (TDD / TL)
+## README
+
+The `README.md` in the root of the repo must have:
+
+- [ ] Security policies: who can access what
+- [ ] Current state: what works, known bugs
+- [ ] Links to the deployed system: the client and the API (preferably straight to Swagger)
+- [ ] Testing strategy (TDD or TL)
+- [ ] The GitHub Project board, halfway and at the end
+- [ ] Sustainability: Lighthouse before and after
+- [ ] Further work: what we didn't do, but would have done with more time
