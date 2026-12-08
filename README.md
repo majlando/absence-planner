@@ -21,10 +21,9 @@ Demo data: set `SEED_DEMO_DATA=true` in `.env`. It adds `accounting@example.com`
 
 ## Deployed system
 
-> **Placeholder:** link to the deployed system goes here.
+Not deployed yet. Run it on your own machine with Docker (see [Running](#running)).
 
-- URL: _coming_
-- Demo login: _coming_
+Deployment to the cloud is planned before `v1.0.0`.
 
 ## Development
 
@@ -95,7 +94,7 @@ A test checks that only health and login are open to everyone (`SecurityTests`).
 
 ## Current state
 
-Version `v1.0.0`. Milestones M0–M7 of 8 are done.
+Version `v0.6.0`. Milestones M0–M7 are done. More work from the case clarifications is planned before `v1.0.0`.
 
 ### What works
 
@@ -159,16 +158,22 @@ Big stories are split into an API issue and a page issue with the same story, e.
 
 We use [Lighthouse](https://developer.chrome.com/docs/lighthouse) (in Chrome DevTools) to measure the client's performance. A faster, lighter page uses less energy.
 
-### Before
+We measured the login page (Lighthouse 12, mobile) on the Docker build at http://localhost:8080/login.
 
-> **Placeholder:** Lighthouse screenshot before the improvements.
+| | Before | After |
+|---|---|---|
+| Performance | 92 | 99 |
+| Accessibility | 100 | 100 |
+| Best practices | 100 | 100 |
+| SEO | 82 | 100 |
+| Page size | 342 KiB | 123 KiB |
+| Largest Contentful Paint | 2.7 s | 1.7 s |
 
-<!-- ![Lighthouse before](docs/images/lighthouse-before.png) -->
+What we changed:
 
-### After
+- **Compression:** nginx sends JavaScript and CSS gzipped (`client/nginx.conf`). This removed most of the page size.
+- **Caching:** the built files in `/assets/` have a hash in their name, so the browser keeps them for a year. `index.html` is always checked again, so users still get new versions.
+- **Meta description** in `client/index.html`.
+- **`robots.txt`** in `client/public/`. Before, nginx answered with `index.html`.
 
-> **Placeholder:** Lighthouse screenshot after the improvements.
-
-<!-- ![Lighthouse after](docs/images/lighthouse-after.png) -->
-
-What we changed: _coming_
+Still possible: split the JavaScript per page, so the login page loads less code (Lighthouse estimates 79 KiB).
