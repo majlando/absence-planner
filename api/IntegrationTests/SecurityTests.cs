@@ -45,7 +45,6 @@ public class SecurityTests(FixedDateApiFactory factory) : IClassFixture<FixedDat
             "/api/users",
             "/api/requests/pending",
             "/api/requests?from=2026-08-01&to=2026-08-31",
-            "/api/liability",
         ];
         foreach (var url in forbidden)
         {

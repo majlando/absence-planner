@@ -27,7 +27,7 @@ test('accounting registers an employee, who sees it on My profile', async ({ pag
   await expect(page.getByText('No employment registered')).toBeVisible()
   await page.getByRole('button', { name: 'Log out' }).click()
 
-  // Accounting adds employment details, a part-time schedule and a salary.
+  // Accounting adds employment details and a part-time schedule.
   await logIn(page, accounting, 'first-password')
   await page.getByRole('link', { name: 'Employees' }).click()
   await page.getByRole('link', { name: employee }).click()
@@ -43,17 +43,11 @@ test('accounting registers an employee, who sees it on My profile', async ({ pag
   await schedule.getByLabel('Friday').fill('0')
   await schedule.getByRole('button', { name: 'Add schedule' }).click()
   await expect(page.getByRole('cell', { name: '30', exact: true })).toBeVisible() // 4 × 7.5 hours
-
-  const salary = page.getByRole('form', { name: 'New salary' })
-  await salary.getByLabel('Start date').fill('2026-01-01')
-  await salary.getByLabel('Monthly salary (DKK)').fill('38000')
-  await salary.getByRole('button', { name: 'Add salary' }).click()
-  await expect(page.getByRole('cell', { name: '38000 DKK' })).toBeVisible()
   await page.getByRole('button', { name: 'Log out' }).click()
 
   // The employee now sees their own details.
   await logIn(page, employee, 'first-password')
   await page.getByRole('link', { name: 'My profile' }).click()
   await expect(page.getByText('Name: Test Person')).toBeVisible()
-  await expect(page.getByRole('cell', { name: '38000 DKK' })).toBeVisible()
+  await expect(page.getByRole('cell', { name: '30', exact: true })).toBeVisible()
 })
