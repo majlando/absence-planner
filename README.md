@@ -116,13 +116,13 @@ Version `v0.7.0`. Milestones M0–M7 are done. More work from the case clarifica
 
 ### Known bugs
 
-None known.
+Approved holiday keeps the hours it cost when it was approved. A company day off or a new work schedule added later doesn't change it. Accounting can fix it with a correction.
 
 ## Testing strategy
 
 We use **TDD** (test-driven development): write a failing test first, then the code that makes it pass.
 
-We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests (about 22, 17 and 3). We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
+We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests (about 22, 18 and 3). We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
 
 | Test | What it checks | Where | Run |
 |---|---|---|---|
