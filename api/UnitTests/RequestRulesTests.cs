@@ -13,8 +13,12 @@ public class RequestRulesTests
     // Plenty of weeks 1–5 holiday, earned from 1 September 2026 and usable until 31 December 2027.
     private static readonly List<Balance> Plenty = [Weeks1To5(new DateOnly(2026, 9, 1), 200)];
 
-    private static RequestCheck Check(DateOnly from, DateOnly to, List<Balance>? balances = null, List<DateOnly>? daysOff = null) =>
-        RequestRules.Check(HolidayAccounts.Weeks1To5, from, to, FullTime, daysOff ?? [], balances ?? Plenty, Today);
+    // Summer holiday is 15 days or more and needs 3 months' notice. Other holiday needs 1 month.
+    private static readonly List<Rule> Rules = NoticeRules(otherHolidayMonths: 1);
+
+    private static RequestCheck Check(DateOnly from, DateOnly to, List<Balance>? balances = null,
+        List<DateOnly>? daysOff = null, List<Rule>? rules = null) =>
+        RequestRules.Check(HolidayAccounts.Weeks1To5, from, to, FullTime, daysOff ?? [], balances ?? Plenty, rules ?? Rules, Today);
 
     [Fact]
     public void Each_day_costs_the_hours_of_the_schedule()
@@ -71,6 +75,26 @@ public class RequestRulesTests
         // Assert
         Assert.Single(check.Warnings);
     }
+
+    [Fact]
+    public void The_notice_comes_from_the_rules()
+    {
+        // Arrange: other holiday needs no notice.
+        var rules = NoticeRules(otherHolidayMonths: 0);
+
+        // Act: the same request as above, 20 days ahead.
+        var check = Check(new DateOnly(2026, 12, 21), new DateOnly(2026, 12, 21), rules: rules);
+
+        // Assert
+        Assert.Empty(check.Warnings);
+    }
+
+    private static List<Rule> NoticeRules(decimal otherHolidayMonths) =>
+    [
+        new() { Name = RuleNames.MainHolidayDays, Value = 15, StartDate = new DateOnly(2020, 9, 1) },
+        new() { Name = RuleNames.NoticeMonthsMainHoliday, Value = 3, StartDate = new DateOnly(2020, 9, 1) },
+        new() { Name = RuleNames.NoticeMonthsOtherHoliday, Value = otherHolidayMonths, StartDate = new DateOnly(2020, 9, 1) },
+    ];
 
     // Weeks 1–5 holiday that can be used from the period start until it expires.
     private static Balance Weeks1To5(DateOnly periodStart, decimal remaining) => new(

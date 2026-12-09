@@ -70,6 +70,9 @@ export interface RuleResponse {
   /** @format guid */
   id: string;
   name: string;
+  label: string;
+  unit: string;
+  explanation: string;
   /** @format decimal */
   value: number;
   /** @format date */

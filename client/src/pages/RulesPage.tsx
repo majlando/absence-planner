@@ -39,15 +39,20 @@ export function RulesPage() {
             <th>Value</th>
             <th>Start date</th>
             <th>Current</th>
+            <th>What it means</th>
           </tr>
         </thead>
         <tbody>
           {sortRules(rules, today).map((rule) => (
             <tr key={rule.id}>
-              <td>{rule.name}</td>
-              <td>{rule.value}</td>
+              <td>{rule.label}</td>
+              <td>
+                {/* "1 month", not "1 months" */}
+                {rule.value} {rule.value === 1 ? rule.unit.replace(/s$/, '') : rule.unit}
+              </td>
               <td>{rule.startDate}</td>
               <td>{rule.current ? 'Yes' : ''}</td>
+              <td>{rule.explanation}</td>
             </tr>
           ))}
         </tbody>
