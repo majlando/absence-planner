@@ -47,13 +47,13 @@ A distributed application made of **2 independent applications**: a client and a
 | Server-side validation | Bad input returns `400` with the errors |
 | OpenAPI / Swagger as living documentation | NSwag, at `/swagger` |
 | GUIDs, not numeric IDs | Every ID is a GUID |
-| A central relational database in the cloud | Not done yet |
+| A central relational database in the cloud | PostgreSQL in Docker on the Hetzner server |
 
 ## Deployment
 
 | Requirement | How we do it |
 |---|---|
-| The whole system is deployed to the cloud | Not done yet |
+| The whole system is deployed to the cloud | Docker Compose on a Hetzner server (EU), with Caddy for HTTPS. Links in the README |
 
 ## Security
 
