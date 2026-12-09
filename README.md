@@ -21,9 +21,11 @@ Demo data: set `SEED_DEMO_DATA=true` in `.env`. It adds `accounting@example.com`
 
 ## Deployed system
 
-Not deployed yet. Run it on your own machine with Docker (see [Running](#running)).
+Client: https://157-180-25-21.sslip.io · Swagger: https://157-180-25-21.sslip.io/swagger
 
-Deployment to the cloud is planned before `v1.0.0`.
+It runs on a Hetzner server in the EU, with the same Docker Compose setup as above. Caddy in front of it handles HTTPS. Only ports 22, 80 and 443 are open.
+
+To update the server: `git pull`, then `docker compose up --build -d`.
 
 ## Development
 

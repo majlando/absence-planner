@@ -17,8 +17,12 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public Task InitializeAsync() => _db.StartAsync();
 
-    // A client that keeps cookies, like a browser.
-    public HttpClient NewClient() => CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true });
+    // A client that keeps cookies, like a browser. HTTPS, because the login cookie is only sent over HTTPS.
+    public HttpClient NewClient() => CreateClient(new WebApplicationFactoryClientOptions
+    {
+        HandleCookies = true,
+        BaseAddress = new Uri("https://localhost"),
+    });
 
     public async Task<HttpClient> LoginAsync(string email, string password)
     {

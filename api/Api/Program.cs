@@ -2,6 +2,7 @@ using Business;
 using Data;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using NJsonSchema;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,6 +15,11 @@ builder.Services.AddValidation();
 // The clock. Tests can replace it to get a fixed date.
 builder.Services.AddSingleton(TimeProvider.System);
 
+// The keys that protect the login cookie. Saved in a folder (a Docker volume), so users stay logged in after a redeploy.
+var keysPath = builder.Configuration["KEYS_PATH"];
+if (!string.IsNullOrEmpty(keysPath))
+    builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+
 // Login with a cookie. The API answers 401/403 instead of redirecting to a login page.
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -21,6 +27,8 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.Name = "auth";
         // The browser only sends the cookie from our own site.
         options.Cookie.SameSite = SameSiteMode.Strict;
+        // The browser only sends the cookie over HTTPS (and to http://localhost when testing).
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
         options.Events.OnValidatePrincipal = AuthEndpoints.CheckUserAsync;
         options.Events.OnRedirectToLogin = context =>
         {

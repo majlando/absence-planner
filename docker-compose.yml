@@ -5,8 +5,9 @@ services:
       POSTGRES_DB: absence_planner
       POSTGRES_USER: absence_planner
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+    # 127.0.0.1: only this computer can connect. Docker ports go around the firewall.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
@@ -22,8 +23,11 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set it in .env}
       SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      KEYS_PATH: /keys
     ports:
-      - "5000:8080"
+      - "127.0.0.1:5000:8080"
+    volumes:
+      - keys:/keys
     depends_on:
       db:
         condition: service_healthy
@@ -31,9 +35,10 @@ services:
   client:
     build: ./client
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
     depends_on:
       - api
 
 volumes:
   db-data:
+  keys:
