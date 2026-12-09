@@ -48,7 +48,7 @@ Every user has one role. Login sets a cookie. Not logged in gives `401`, wrong r
 | **Accounting** | Same as Employee, plus: see all employees and register their start date, work schedule and salary, see everyone's balances, add opening balances and corrections, approve or reject holiday requests, see everyone's holiday in a month overview, see the holiday liability in DKK |
 | **Admin** | Same as Accounting, plus: manage users, see the holiday rules and manage company days off |
 
-Deactivated users are logged out and can't log in. Users whose role changes must log in again. An admin can't deactivate themselves or remove their own admin role. Nobody can approve or reject their own holiday request.
+Deactivated users are logged out and can't log in. Users whose role or email changes must log in again. An admin can't deactivate themselves or remove their own admin role. Nobody can approve or reject their own holiday request.
 
 ### Pages
 
