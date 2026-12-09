@@ -21,6 +21,7 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:?set it in .env}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set it in .env}
       SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
     ports:
       - "5000:8080"
     depends_on:

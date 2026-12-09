@@ -17,7 +17,7 @@ Client: http://localhost:8080 · Swagger: http://localhost:5000/swagger
 
 Log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`.
 
-Demo data: set `SEED_DEMO_DATA=true` in `.env`. It adds `accounting@example.com`, `anna@example.com` and `bo@example.com`, all with the password `demo-password`.
+Demo data: set `SEED_DEMO_DATA=true` in `.env`. It adds `accounting@example.com`, `anna@example.com` and `bo@example.com`, all with the password from `DEMO_PASSWORD` in `.env`.
 
 ## Deployed system
 
@@ -90,7 +90,7 @@ A test checks that only health and login are open to everyone (`SecurityTests`).
 
 - No secrets in git. Passwords live in `.env`, which git ignores. `.env.example` only has placeholders.
 - CI makes new random passwords for every run.
-- The demo password `demo-password` is public. Don't turn on `SEED_DEMO_DATA` on a real system.
+- Demo users get `DEMO_PASSWORD` from `.env`. Use a strong one, or keep `SEED_DEMO_DATA` off, on a real system.
 
 ## Current state
 

@@ -65,7 +65,14 @@ if (app.Configuration.GetValue("Migrate", true))
         app.Configuration["ADMIN_PASSWORD"] ?? throw new InvalidOperationException("Missing ADMIN_PASSWORD"));
 
     if (app.Configuration.GetValue("SEED_DEMO_DATA", false))
-        await scope.ServiceProvider.GetRequiredService<DemoData>().AddAsync();
+    {
+        // Docker gives an empty string when DEMO_PASSWORD isn't in .env.
+        var demoPassword = app.Configuration["DEMO_PASSWORD"];
+        if (string.IsNullOrEmpty(demoPassword))
+            throw new InvalidOperationException("Missing DEMO_PASSWORD");
+
+        await scope.ServiceProvider.GetRequiredService<DemoData>().AddAsync(demoPassword);
+    }
 }
 
 app.UseOpenApi();
