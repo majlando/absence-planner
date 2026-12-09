@@ -9,7 +9,6 @@ export const menu = [
   { to: '/balances', label: 'Balances', roles: ['Accounting', 'Admin'] },
   { to: '/requests/pending', label: 'Pending requests', roles: ['Accounting', 'Admin'] },
   { to: '/requests/overview', label: 'Holiday overview', roles: ['Accounting', 'Admin'] },
-  { to: '/liability', label: 'Holiday liability', roles: ['Accounting', 'Admin'] },
   { to: '/profile', label: 'My profile', roles: ['Employee', 'Accounting', 'Admin'] },
   { to: '/password', label: 'Change password', roles: ['Employee', 'Accounting', 'Admin'] },
 ]

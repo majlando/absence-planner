@@ -23,7 +23,7 @@ export async function employeeLoader({ params }: LoaderFunctionArgs) {
   }
 }
 
-// The page has four forms. The "intent" button value says which one was sent.
+// The page has three forms. The "intent" button value says which one was sent.
 export async function employeeAction({ params, request }: ActionFunctionArgs) {
   const form = await request.formData()
   const userId = params.id!
@@ -41,15 +41,13 @@ export async function employeeAction({ params, request }: ActionFunctionArgs) {
         thursday: Number(form.get('thursday')),
         friday: Number(form.get('friday')),
       })
-    } else if (form.get('intent') === 'entry') {
+    } else {
       await api.api.postApiBalancesEntries(userId, {
         account: String(form.get('account')),
         type: String(form.get('type')),
         date: String(form.get('date')),
         hours: Number(form.get('hours')),
       })
-    } else {
-      await api.api.postApiEmployeesSalaries(userId, { startDate, monthly: Number(form.get('monthly')) })
     }
   } catch (failed) {
     return { errors: await errorMessages(failed) }
@@ -98,7 +96,7 @@ export function EmployeePage() {
         </button>
       </Form>
 
-      {/* A schedule or salary needs employment details first. */}
+      {/* A schedule or a balance entry needs employment details first. */}
       {details && (
         <>
           <h2>New work schedule</h2>
@@ -114,19 +112,6 @@ export function EmployeePage() {
             ))}
             <button type="submit" name="intent" value="schedule">
               Add schedule
-            </button>
-          </Form>
-
-          <h2>New salary</h2>
-          <Form method="post" aria-label="New salary">
-            <label>
-              Start date <input name="startDate" type="date" required />
-            </label>
-            <label>
-              Monthly salary (DKK) <input name="monthly" type="number" min={1} step={0.01} required />
-            </label>
-            <button type="submit" name="intent" value="salary">
-              Add salary
             </button>
           </Form>
 

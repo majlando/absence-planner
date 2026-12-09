@@ -13,20 +13,14 @@ public class DemoData(
             return;
 
         var karen = await AddUserAsync("accounting@example.com", password, Roles.Accounting, "Karen Holm", new DateOnly(2019, 3, 1));
-        await employeeService.AddSalaryAsync(karen, new DateOnly(2019, 3, 1), 42000);
-
         var anna = await AddUserAsync("anna@example.com", password, Roles.Employee, "Anna Jensen", new DateOnly(2021, 8, 1));
-        await employeeService.AddSalaryAsync(anna, new DateOnly(2021, 8, 1), 38000);
-        await employeeService.AddSalaryAsync(anna, new DateOnly(2025, 1, 1), 40000);
 
         // Starts mid-month, full time. Part time (Monday–Thursday, 30 hours) from 2025.
         var bo = await AddUserAsync("bo@example.com", password, Roles.Employee, "Bo Nielsen", new DateOnly(2024, 2, 15));
-        await employeeService.AddSalaryAsync(bo, new DateOnly(2024, 2, 15), 36000);
         await employeeService.AddScheduleAsync(new WorkSchedule
         {
             UserId = bo, StartDate = new DateOnly(2025, 1, 1), Monday = 7.5m, Tuesday = 7.5m, Wednesday = 7.5m, Thursday = 7.5m,
         });
-        await employeeService.AddSalaryAsync(bo, new DateOnly(2025, 1, 1), 29000);
 
         // Requests a few months ahead, so they are always in the future: Anna's is approved, Bo's is pending.
         var today = clock.Today();

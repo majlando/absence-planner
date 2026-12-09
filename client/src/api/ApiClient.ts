@@ -99,7 +99,6 @@ export interface EmployeeDetailsResponse {
   /** @format date */
   endDate?: string | null;
   schedules: ScheduleResponse[];
-  salaries: SalaryResponse[];
 }
 
 export interface ScheduleResponse {
@@ -115,13 +114,6 @@ export interface ScheduleResponse {
   thursday: number;
   /** @format decimal */
   friday: number;
-}
-
-export interface SalaryResponse {
-  /** @format date */
-  startDate: string;
-  /** @format decimal */
-  monthly: number;
 }
 
 export interface EmployeeResponse {
@@ -156,13 +148,6 @@ export interface ScheduleRequest {
   thursday: number;
   /** @format decimal */
   friday: number;
-}
-
-export interface SalaryRequest {
-  /** @format date */
-  startDate: string;
-  /** @format decimal */
-  monthly: number;
 }
 
 export interface BalanceResponse {
@@ -232,26 +217,6 @@ export interface RequestResponse {
 
 export interface DecisionRequest {
   comment?: string | null;
-}
-
-export interface LiabilityResponse {
-  employees: EmployeeLiabilityResponse[];
-  /** @format decimal */
-  total: number;
-}
-
-export interface EmployeeLiabilityResponse {
-  /** @format guid */
-  userId: string;
-  name: string;
-  /** @format decimal */
-  weeks1To5: number;
-  /** @format decimal */
-  supplement: number;
-  /** @format decimal */
-  week6: number;
-  /** @format decimal */
-  total: number;
 }
 
 export type QueryParamsType = Record<string | number, any>;
@@ -783,25 +748,6 @@ export class Api<
     /**
      * No description
      *
-     * @name PostApiEmployeesSalaries
-     * @request POST:/api/employees/{userId}/salaries
-     */
-    postApiEmployeesSalaries: (
-      userId: string,
-      data: SalaryRequest,
-      params: RequestParams = {},
-    ) =>
-      this.request<void, HttpValidationProblemDetails>({
-        path: `/api/employees/${userId}/salaries`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
      * @name GetApiBalances
      * @request GET:/api/balances/{userId}
      */
@@ -977,20 +923,6 @@ export class Api<
         method: "POST",
         body: data,
         type: ContentType.Json,
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name GetApiLiability
-     * @request GET:/api/liability
-     */
-    getApiLiability: (params: RequestParams = {}) =>
-      this.request<LiabilityResponse, any>({
-        path: `/api/liability`,
-        method: "GET",
-        format: "json",
         ...params,
       }),
   };

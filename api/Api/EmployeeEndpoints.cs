@@ -21,9 +21,8 @@ public static class EmployeeEndpoints
 
                 var schedules = (await service.GetSchedulesAsync(userId)).Select(s => new ScheduleResponse(
                     s.StartDate, s.Monday, s.Tuesday, s.Wednesday, s.Thursday, s.Friday));
-                var salaries = (await service.GetSalariesAsync(userId)).Select(s => new SalaryResponse(s.StartDate, s.Monthly));
                 return Results.Ok(new EmployeeDetailsResponse(
-                    userId, employee.Name, employee.StartDate, employee.EndDate, schedules.ToList(), salaries.ToList()));
+                    userId, employee.Name, employee.StartDate, employee.EndDate, schedules.ToList()));
             })
             .Produces<EmployeeDetailsResponse>()
             .Produces(StatusCodes.Status403Forbidden)
@@ -69,30 +68,16 @@ public static class EmployeeEndpoints
             })
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem();
-
-        accounting.MapPost("/{userId:guid}/salaries", async (Guid userId, SalaryRequest request, EmployeeService service) =>
-            {
-                var error = await service.AddSalaryAsync(userId, request.StartDate, request.Monthly);
-                if (error != null)
-                    return Errors.BadRequest(error);
-
-                return Results.NoContent();
-            })
-            .Produces(StatusCodes.Status204NoContent)
-            .ProducesValidationProblem();
     }
 }
 
 public record EmployeeResponse(Guid UserId, string Email, string? Name, DateOnly? StartDate, DateOnly? EndDate);
 
 public record EmployeeDetailsResponse(
-    Guid UserId, string Name, DateOnly StartDate, DateOnly? EndDate,
-    List<ScheduleResponse> Schedules, List<SalaryResponse> Salaries);
+    Guid UserId, string Name, DateOnly StartDate, DateOnly? EndDate, List<ScheduleResponse> Schedules);
 
 public record ScheduleResponse(
     DateOnly StartDate, decimal Monday, decimal Tuesday, decimal Wednesday, decimal Thursday, decimal Friday);
-
-public record SalaryResponse(DateOnly StartDate, decimal Monthly);
 
 public record EmployeeRequest([Required] string Name, DateOnly StartDate, DateOnly? EndDate);
 
@@ -104,6 +89,3 @@ public record ScheduleRequest(
     [Range(0, 24)] decimal Wednesday,
     [Range(0, 24)] decimal Thursday,
     [Range(0, 24)] decimal Friday);
-
-// Monthly salary in DKK.
-public record SalaryRequest(DateOnly StartDate, [Range(1, 10_000_000)] decimal Monthly);

@@ -47,7 +47,7 @@ Every user has one role. Login sets a cookie. Not logged in gives `401`, wrong r
 | Role | Can |
 |---|---|
 | **Employee** | Change own password, see "My profile" and own holiday balances, make and withdraw own holiday requests |
-| **Accounting** | Same as Employee, plus: see all employees and register their start date, work schedule and salary, see everyone's balances, add opening balances and corrections, approve or reject holiday requests, see everyone's holiday in a month overview, see the holiday liability in DKK |
+| **Accounting** | Same as Employee, plus: see all employees and register their start date and work schedule, see everyone's balances, add opening balances and corrections, approve or reject holiday requests, see everyone's holiday in a month overview |
 | **Admin** | Same as Accounting, plus: manage users, see the holiday rules and manage company days off |
 
 Deactivated users are logged out and can't log in. Users whose role or email changes must log in again. An admin can't deactivate themselves or remove their own admin role. Nobody can approve or reject their own holiday request.
@@ -58,7 +58,7 @@ Deactivated users are logged out and can't log in. Users whose role or email cha
 |---|---|
 | Home, My requests, My profile, Change password | Everyone logged in |
 | Users, Rules, Calendar | Admin |
-| Employees, Balances, Pending requests, Holiday overview, Holiday liability | Accounting, Admin |
+| Employees, Balances, Pending requests, Holiday overview | Accounting, Admin |
 
 ### API endpoints
 
@@ -77,13 +77,12 @@ Deactivated users are logged out and can't log in. Users whose role or email cha
 | `POST /api/calendar/company-days`, `DELETE /api/calendar/company-days/{id}` | Admin |
 | `GET /api/employees/{userId}` | Accounting, Admin, or the user themselves |
 | `GET /api/employees`, `PUT /api/employees/{userId}` | Accounting, Admin |
-| `POST /api/employees/{userId}/schedules`, `POST /api/employees/{userId}/salaries` | Accounting, Admin |
+| `POST /api/employees/{userId}/schedules` | Accounting, Admin |
 | `GET /api/balances/{userId}` | Accounting, Admin, or the user themselves |
 | `GET /api/balances`, `POST /api/balances/{userId}/entries` | Accounting, Admin |
 | `POST /api/requests/check`, `POST /api/requests`, `GET /api/requests/mine` | Logged in |
 | `POST /api/requests/{id}/withdraw` | The user who made the request |
 | `GET /api/requests?from=&to=`, `GET /api/requests/pending`, `POST /api/requests/{id}/approve`, `POST /api/requests/{id}/reject` | Accounting, Admin (not their own request) |
-| `GET /api/liability` | Accounting, Admin |
 | Everything else | Logged in |
 
 A test checks that only health and login are open to everyone (`SecurityTests`).
@@ -104,13 +103,13 @@ Version `v0.7.0`. Milestones M0–M7 are done. More work from the case clarifica
 - Admin: create, edit and deactivate users
 - Everyone: change their own password
 - Admin: see the holiday rules, and add or remove company days off. Danish public holidays are calculated for any year
-- Accounting: register employees with start date, work schedule (hours Monday–Friday) and salary. Changing the start or end date, or adding a schedule that starts in the past, calculates the earned holiday again
+- Accounting: register employees with start date, work schedule (hours Monday–Friday). Changing the start or end date, or adding a schedule that starts in the past, calculates the earned holiday again
 - Employees: see their own details on "My profile"
 - Holiday balances: holiday is earned each month, shown in hours per account and holiday year. Everyone sees their own on the home page, accounting sees everyone's on "Balances"
 - Accounting: add opening balances and corrections
 - Holiday requests: everyone checks, sends and withdraws their own on "My requests". Accounting approves or rejects them on "Pending requests"
 - Holiday overview: accounting sees everyone's pending and approved holiday in a month view
-- Holiday liability: accounting sees what everyone's remaining holiday is worth in DKK (weeks 1–5, supplement, week 6) and the company total
+- No money: the system only keeps track of time. Salaries and holiday pay are handled by the payroll system (the DKK holiday liability from `v0.6.0` was removed)
 
 ### Not built yet
 
@@ -124,7 +123,7 @@ Approved holiday keeps the hours it cost when it was approved. A company day off
 
 We use **TDD** (test-driven development): write a failing test first, then the code that makes it pass.
 
-We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests (about 22, 18 and 3). We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
+We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests (about 21, 18 and 3). We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
 
 | Test | What it checks | Where | Run |
 |---|---|---|---|

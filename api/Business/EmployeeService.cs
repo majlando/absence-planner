@@ -21,8 +21,6 @@ public class EmployeeService(IEmployeeRepository employees, IUserRepository user
 
     public Task<List<WorkSchedule>> GetSchedulesAsync(Guid userId) => employees.GetSchedulesAsync(userId);
 
-    public Task<List<Salary>> GetSalariesAsync(Guid userId) => employees.GetSalariesAsync(userId);
-
     // Adds or changes the employment details. A new employee gets the default work schedule.
     public async Task<string?> SaveAsync(Guid userId, string name, DateOnly startDate, DateOnly? endDate)
     {
@@ -65,18 +63,6 @@ public class EmployeeService(IEmployeeRepository employees, IUserRepository user
 
         // A schedule can start in the past, so the holiday earned from then is calculated again.
         await entries.DeleteEarnedFromAsync(schedule.UserId, FirstOfMonth(schedule.StartDate));
-        return null;
-    }
-
-    public async Task<string?> AddSalaryAsync(Guid userId, DateOnly startDate, decimal monthly)
-    {
-        if (await employees.GetAsync(userId) is null)
-            return "The user has no employment details";
-
-        if ((await employees.GetSalariesAsync(userId)).Any(s => s.StartDate == startDate))
-            return "There is already a salary with this start date";
-
-        await employees.AddSalaryAsync(new Salary { Id = Guid.NewGuid(), UserId = userId, StartDate = startDate, Monthly = monthly });
         return null;
     }
 

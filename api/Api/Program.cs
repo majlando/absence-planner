@@ -97,7 +97,6 @@ app.MapCalendarEndpoints();
 app.MapEmployeeEndpoints();
 app.MapBalanceEndpoints();
 app.MapRequestEndpoints();
-app.MapLiabilityEndpoints();
 
 app.Run();
 
