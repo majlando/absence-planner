@@ -6,11 +6,23 @@ body {
   line-height: 1.5;
 }
 
+/* Top line: app name on the left, email and Log out on the right */
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+header span {
+  margin-left: auto;
+}
+
 /* Menu */
 nav {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 1rem;
   padding-bottom: 0.5rem;
   border-bottom: 1px solid #ccc;
@@ -20,8 +32,10 @@ nav a.active {
   font-weight: bold;
 }
 
-nav span {
-  margin-left: auto;
+/* Previous and next links, e.g. "← Previous month" */
+.pager {
+  display: flex;
+  gap: 1rem;
 }
 
 /* Forms: one field per line, label above the field */
@@ -45,7 +59,7 @@ button {
 }
 
 /* A form with only a button (Log out, Remove) */
-nav form,
+header form,
 td form {
   display: inline;
 }
@@ -62,6 +76,11 @@ td {
   padding: 0.4rem;
   text-align: left;
   border-bottom: 1px solid #ccc;
+}
+
+/* Dates and values that shouldn't break over two lines */
+.nowrap {
+  white-space: nowrap;
 }
 
 /* Messages */

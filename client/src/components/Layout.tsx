@@ -23,16 +23,19 @@ export function Layout() {
 
   return (
     <>
+      <header>
+        <strong>Absence Planner</strong>
+        <span>{me.email}</span>
+        <Form method="post" action="/logout">
+          <button type="submit">Log out</button>
+        </Form>
+      </header>
       <nav>
         {menuFor(me.role).map((item) => (
           <NavLink key={item.to} to={item.to} end>
             {item.label}
           </NavLink>
         ))}
-        <span>{me.email}</span>
-        <Form method="post" action="/logout">
-          <button type="submit">Log out</button>
-        </Form>
       </nav>
       <main>
         <Outlet />

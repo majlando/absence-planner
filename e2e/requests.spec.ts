@@ -31,7 +31,7 @@ test('an employee requests holiday, accounting approves it, and the balance goes
   await expect(page.getByRole('link', { name: employee })).toBeVisible()
 
   await page.getByRole('link', { name: 'Employees', exact: true }).click()
-  await page.getByRole('link', { name: employee }).click()
+  await page.getByRole('row', { name: employee }).getByRole('link', { name: 'Register employment' }).click()
   const details = page.getByRole('form', { name: 'Employment details' })
   await details.getByLabel('Name').fill(name)
   await details.getByLabel('Start date').fill(dateText(new Date()))

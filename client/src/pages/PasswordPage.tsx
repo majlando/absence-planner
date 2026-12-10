@@ -1,4 +1,4 @@
-import { Form, useActionData, type ActionFunctionArgs } from 'react-router'
+import { Form, Link, useActionData, type ActionFunctionArgs } from 'react-router'
 import { api, errorMessages } from '../api/index.ts'
 
 export async function passwordAction({ request }: ActionFunctionArgs) {
@@ -20,6 +20,12 @@ export function PasswordPage() {
   return (
     <>
       <h1>Change password</h1>
+      {result?.done && <p role="status">Your password is changed</p>}
+      {result?.errors.map((error) => (
+        <p role="alert" key={error}>
+          {error}
+        </p>
+      ))}
       <Form method="post">
         <label>
           Old password <input name="oldPassword" type="password" required />
@@ -29,12 +35,9 @@ export function PasswordPage() {
         </label>
         <button type="submit">Save</button>
       </Form>
-      {result?.done && <p role="status">Your password is changed</p>}
-      {result?.errors.map((error) => (
-        <p role="alert" key={error}>
-          {error}
-        </p>
-      ))}
+      <p>
+        <Link to="/profile">← My profile</Link>
+      </p>
     </>
   )
 }

@@ -64,7 +64,8 @@ export function EmployeePage() {
 
   return (
     <>
-      <h1>{employee.email}</h1>
+      <h1>{employee.name ?? 'New employee'}</h1>
+      <p>{employee.email}</p>
       {result?.done && <p role="status">Saved</p>}
       {result?.errors.map((error) => (
         <p role="alert" key={error}>
