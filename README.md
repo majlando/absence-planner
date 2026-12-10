@@ -46,8 +46,8 @@ Every user has one role. Login sets a cookie. Not logged in gives `401`, wrong r
 
 | Role | Can |
 |---|---|
-| **Employee** | Change own password, see "My profile" and own holiday balances, make and withdraw own holiday requests |
-| **Accounting** | Same as Employee, plus: see all employees and register their start date and work schedule, see everyone's balances, add opening balances and corrections, approve or reject holiday requests, see everyone's holiday in a month overview |
+| **Employee** | Change own password, see "My profile" and own holiday balances, make and withdraw own holiday requests, see everyone's holiday in a month overview |
+| **Accounting** | Same as Employee, plus: see all employees and register their start date and work schedule, see everyone's balances, add opening balances and corrections, approve or reject holiday requests |
 | **Admin** | Same as Accounting, plus: manage users, see the holiday rules and manage company days off |
 
 Deactivated users are logged out and can't log in. Users whose role or email changes must log in again. An admin can't deactivate themselves or remove their own admin role. Nobody can approve or reject their own holiday request.
@@ -56,9 +56,9 @@ Deactivated users are logged out and can't log in. Users whose role or email cha
 
 | Page | Who |
 |---|---|
-| Home, My requests, My profile, Change password | Everyone logged in |
+| Home, My requests, Holiday overview, My profile, Change password | Everyone logged in |
 | Users, Rules, Calendar | Admin |
-| Employees, Balances, Pending requests, Holiday overview | Accounting, Admin |
+| Employees, Balances, Pending requests | Accounting, Admin |
 
 ### API endpoints
 
@@ -80,9 +80,9 @@ Deactivated users are logged out and can't log in. Users whose role or email cha
 | `POST /api/employees/{userId}/schedules` | Accounting, Admin |
 | `GET /api/balances/{userId}` | Accounting, Admin, or the user themselves |
 | `GET /api/balances`, `POST /api/balances/{userId}/entries` | Accounting, Admin |
-| `POST /api/requests/check`, `POST /api/requests`, `GET /api/requests/mine` | Logged in |
+| `POST /api/requests/check`, `POST /api/requests`, `GET /api/requests/mine`, `GET /api/requests?from=&to=` (overview: names and dates only) | Logged in |
 | `POST /api/requests/{id}/withdraw` | The user who made the request |
-| `GET /api/requests?from=&to=`, `GET /api/requests/pending`, `POST /api/requests/{id}/approve`, `POST /api/requests/{id}/reject` | Accounting, Admin (not their own request) |
+| `GET /api/requests/pending`, `POST /api/requests/{id}/approve`, `POST /api/requests/{id}/reject` | Accounting, Admin (not their own request) |
 | Everything else | Logged in |
 
 A test checks that only health and login are open to everyone (`SecurityTests`).
@@ -108,7 +108,7 @@ Version `v0.7.0`. Milestones M0–M7 are done. More work from the case clarifica
 - Holiday balances: holiday is earned each month, shown in hours per account and holiday year. Everyone sees their own on the home page, accounting sees everyone's on "Balances"
 - Accounting: add opening balances and corrections
 - Holiday requests: everyone checks, sends and withdraws their own on "My requests". Accounting approves or rejects them on "Pending requests"
-- Holiday overview: accounting sees everyone's pending and approved holiday in a month view
+- Holiday overview: everyone sees everyone's pending and approved holiday in a month view (names and dates only)
 - No money: the system only keeps track of time. Salaries and holiday pay are handled by the payroll system (the DKK holiday liability from `v0.6.0` was removed)
 
 ### Not built yet
@@ -123,7 +123,7 @@ Approved holiday keeps the hours it cost when it was approved. A company day off
 
 We use **TDD** (test-driven development): write a failing test first, then the code that makes it pass.
 
-We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests (about 23, 18 and 3). We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
+We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests (about 23, 19 and 3). We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
 
 | Test | What it checks | Where | Run |
 |---|---|---|---|

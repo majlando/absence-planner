@@ -218,6 +218,17 @@ export interface RequestResponse {
   comment?: string | null;
 }
 
+export interface OverviewResponse {
+  /** @format guid */
+  userId: string;
+  name: string;
+  /** @format date */
+  startDate: string;
+  /** @format date */
+  endDate: string;
+  status: string;
+}
+
 export interface DecisionRequest {
   comment?: string | null;
 }
@@ -842,7 +853,7 @@ export class Api<
       },
       params: RequestParams = {},
     ) =>
-      this.request<RequestResponse[], any>({
+      this.request<OverviewResponse[], any>({
         path: `/api/requests`,
         method: "GET",
         query: query,

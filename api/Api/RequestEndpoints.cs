@@ -66,16 +66,18 @@ public static class RequestEndpoints
             .Produces(StatusCodes.Status404NotFound)
             .ProducesValidationProblem();
 
+        // The holiday overview, for everyone: pending and approved requests with at least one day
+        // from "from" to "to", e.g. one month. Only names, dates and status: no hours or comments.
+        requests.MapGet("", async (DateOnly from, DateOnly to, RequestService service) =>
+                (await service.GetBetweenAsync(from, to)).Select(n => new OverviewResponse(
+                    n.Request.UserId, n.Name, n.Request.StartDate, n.Request.EndDate, n.Request.Status)))
+            .Produces<IEnumerable<OverviewResponse>>();
+
         // Only accounting and admins may use the rest.
         var accounting = requests.MapGroup("").RequireAuthorization(policy => policy.RequireRole(Roles.Accounting, Roles.Admin));
 
         accounting.MapGet("/pending", async (RequestService service) =>
                 (await service.GetPendingAsync()).Select(ToResponse))
-            .Produces<IEnumerable<RequestResponse>>();
-
-        // Everyone's pending and approved requests with at least one day from "from" to "to", e.g. one month.
-        accounting.MapGet("", async (DateOnly from, DateOnly to, RequestService service) =>
-                (await service.GetBetweenAsync(from, to)).Select(ToResponse))
             .Produces<IEnumerable<RequestResponse>>();
 
         accounting.MapPost("/{id:guid}/approve", async (Guid id, DecisionRequest decision, RequestService service, ClaimsPrincipal me, TimeProvider clock) =>
@@ -128,6 +130,9 @@ public record RequestCheckResponse(decimal Hours, List<BalanceResponse> Balances
 public record RequestResponse(
     Guid Id, Guid UserId, string Name, string Account, DateOnly StartDate, DateOnly EndDate,
     decimal Hours, string Status, string? Comment);
+
+// One request in the holiday overview.
+public record OverviewResponse(Guid UserId, string Name, DateOnly StartDate, DateOnly EndDate, string Status);
 
 // An optional comment from accounting.
 public record DecisionRequest([MaxLength(500)] string? Comment);
