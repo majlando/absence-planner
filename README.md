@@ -36,7 +36,7 @@ cd client && npm install && npm run dev   # http://localhost:5173
 
 Regenerate the API client: `npm run gen:api` (API must be running).
 
-Database changes: add a new SQL file to `api/Data/Migrations/` with the next number, e.g. `0009_notes.sql`. It runs on startup.
+Database changes: add a new SQL file to `api/Data/Migrations/` with the next number, e.g. `0010_notes.sql`. It runs on startup.
 
 ## Security policies
 
@@ -95,7 +95,7 @@ A test checks that only health and login are open to everyone (`SecurityTests`).
 
 ## Current state
 
-Version `v0.7.0`. Milestones M0–M7 are done. More work from the case clarifications is planned before `v1.0.0`.
+Version `v1.0.0`. Milestones M0–M9 are done. Ideas for later are under [Further work](#further-work).
 
 ### What works
 
@@ -110,10 +110,6 @@ Version `v0.7.0`. Milestones M0–M7 are done. More work from the case clarifica
 - Holiday requests: everyone checks, sends and withdraws their own on "My requests". Accounting approves or rejects them on "Pending requests"
 - Holiday overview: everyone sees everyone's pending and approved holiday in a month view (names and dates only)
 - No money: the system only keeps track of time. Salaries and holiday pay are handled by the payroll system (the DKK holiday liability from `v0.6.0` was removed)
-
-### Not built yet
-
-- Special cases: transfer, payout, illness and leaving
 
 ### Known bugs
 
@@ -153,9 +149,9 @@ Big stories are split into an API issue and a page issue with the same story, e.
 
 ### At the end
 
-> **Placeholder:** screenshot of the board at the end.
+December 2026, after M9 Deployment & Release (`v1.0.0`). All issues are done.
 
-<!-- ![Board at the end](docs/images/board-end.png) -->
+![Board at the end](docs/images/board-end.png)
 
 ## Sustainability
 
@@ -180,3 +176,29 @@ What we changed:
 - **`robots.txt`** in `client/public/`. Before, nginx answered with `index.html`.
 
 Still possible: split the JavaScript per page, so the login page loads less code (Lighthouse estimates 79 KiB).
+
+## Further work
+
+What we didn't build, but would with more time.
+
+From the case clarifications:
+
+- **Holiday debt:** borrow up to 1 week of weeks 1–5 holiday, as long as the balance is 0 or more on 31 August
+- **Balance on a future date:** "how much could I take if I wait until December?"
+- **Cancel approved holiday:** the employee asks, and accounting approves or rejects
+- **Transfer the 5th week:** the employee asks to move up to 1 week to the next holiday year, and accounting approves or rejects
+- **Work schedule as from–to times** (e.g. 08:00–15:30) instead of hours per day
+- **Keep holiday days when the schedule changes:** the hours left change, so the number of days left stays the same
+- **Change rules from the page:** the admin adds a new value from a start date
+- **"People away" count** at the bottom of the holiday overview
+
+Other ideas:
+
+- **UI review:** go through every page as each role, and make them clearer and more alike
+- **Blocks of 5 days:** warn when other holiday isn't taken in blocks of at least 5 days
+- **Cancellation by the employer:** accounting cancels approved holiday and writes down why
+- **Summer holiday warning:** warn when a year has no 15 working days in a row between 1 May and 30 September
+- **Period end and leaving the company:** list the hours that payroll must pay out
+- **Login with the company's own system** (single sign-on)
+- **Limit login attempts**, and **log out other sessions** after a password change
+- **Smaller pages:** split the JavaScript per page, so the login page loads less code
