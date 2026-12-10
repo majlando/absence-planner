@@ -1,9 +1,9 @@
 import { Link, redirect, useLoaderData, type LoaderFunctionArgs } from 'react-router'
 import { api } from '../api/index.ts'
-import type { RequestResponse } from '../api/ApiClient.ts'
+import type { OverviewResponse } from '../api/ApiClient.ts'
 
 // The month comes from the address, e.g. /requests/overview?month=2026-08. Default is this month.
-// Only accounting and admins may see this page. Others are sent to the home page.
+// Everyone logged in may see this page. If the call fails, the user is sent to the home page.
 export async function holidayOverviewLoader({ request }: LoaderFunctionArgs) {
   const fromAddress = new URL(request.url).searchParams.get('month') ?? ''
   const month = /^\d{4}-\d{2}$/.test(fromAddress) ? fromAddress : thisMonth()
@@ -38,7 +38,7 @@ export function daysOf(month: string) {
 
 // "Approved", "Pending" or undefined (no holiday) for one person on one day.
 // yyyy-mm-dd dates can be compared as text.
-export function statusOn(requests: RequestResponse[], userId: string, day: string) {
+export function statusOn(requests: OverviewResponse[], userId: string, day: string) {
   return requests.find((r) => r.userId === userId && r.startDate <= day && day <= r.endDate)?.status
 }
 
@@ -48,7 +48,7 @@ function isWeekend(day: string) {
 }
 
 export function HolidayOverviewPage() {
-  const { month, requests } = useLoaderData() as { month: string; requests: RequestResponse[] }
+  const { month, requests } = useLoaderData() as { month: string; requests: OverviewResponse[] }
   const days = daysOf(month)
   // One row per person with holiday in the month.
   const people = [...new Map(requests.map((r) => [r.userId, r.name]))]

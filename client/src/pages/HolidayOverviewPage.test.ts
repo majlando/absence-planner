@@ -2,15 +2,11 @@ import { expect, test } from 'vitest'
 import { statusOn } from './HolidayOverviewPage.tsx'
 
 const request = {
-  id: '1',
   userId: 'anna',
   name: 'Anna',
-  account: 'Weeks1To5',
   startDate: '2026-08-03',
   endDate: '2026-08-07',
-  hours: 37,
   status: 'Approved',
-  comment: null,
 }
 
 test('a day inside a request has its status', () => {

@@ -44,7 +44,6 @@ public class SecurityTests(FixedDateApiFactory factory) : IClassFixture<FixedDat
             "/api/balances",
             "/api/users",
             "/api/requests/pending",
-            "/api/requests?from=2026-08-01&to=2026-08-31",
         ];
         foreach (var url in forbidden)
         {
@@ -55,6 +54,27 @@ public class SecurityTests(FixedDateApiFactory factory) : IClassFixture<FixedDat
         // Act and assert: "My requests" only has the employee's own requests.
         var mine = await employee.GetFromJsonAsync<List<RequestResponse>>("/api/requests/mine");
         Assert.Empty(mine!);
+    }
+
+    [Fact]
+    public async Task Employee_sees_colleagues_in_the_holiday_overview()
+    {
+        // Arrange
+        var (employee, _) = await EmployeeAsync("s2@example.com");
+        var (other, otherId) = await EmployeeAsync("s2b@example.com");
+        await other.PostAsJsonAsync("/api/requests",
+            new NewRequest(HolidayAccounts.Weeks1To5, new DateOnly(2026, 9, 7), new DateOnly(2026, 9, 11)));
+
+        // Act
+        var response = await employee.GetAsync("/api/requests?from=2026-09-01&to=2026-09-30");
+
+        // Assert: the colleague's holiday is there, with names and dates but no hours or comments.
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var overview = await response.Content.ReadFromJsonAsync<List<OverviewResponse>>();
+        Assert.Contains(overview!, r => r.UserId == otherId && r.StartDate == new DateOnly(2026, 9, 7));
+        var json = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("hours", json);
+        Assert.DoesNotContain("comment", json);
     }
 
     // Creates a full-time employee who started on 1 January 2025, logs in as them and returns the id too.
