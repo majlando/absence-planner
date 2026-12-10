@@ -7,6 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+    <!-- Only to get the fixed version: the JWT packages still ask for an older one with a known security hole. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageReference Include="NSwag.AspNetCore" Version="14.8.0" />
   </ItemGroup>
 

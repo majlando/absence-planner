@@ -1,8 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using Business;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 public static class AuthEndpoints
 {
@@ -10,34 +9,19 @@ public static class AuthEndpoints
     {
         var auth = app.MapGroup("/api/auth");
 
-        // Checks email and password and sets the login cookie.
-        auth.MapPost("/login", async (LoginRequest request, UserService users, HttpContext http) =>
+        // Checks email and password and returns a login token (JWT).
+        // There is no logout endpoint: the client logs out by forgetting the token.
+        auth.MapPost("/login", async (LoginRequest request, UserService users, Tokens tokens) =>
             {
                 var user = await users.LoginAsync(request.Email, request.Password);
                 if (user is null)
                     return Results.Unauthorized();
 
-                var identity = new ClaimsIdentity(
-                [
-                    new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                    new Claim(ClaimTypes.Email, user.Email),
-                    new Claim(ClaimTypes.Role, user.Role),
-                ], CookieAuthenticationDefaults.AuthenticationScheme);
-                await http.SignInAsync(new ClaimsPrincipal(identity));
-
-                return Results.Ok(new MeResponse(user.Id, user.Email, user.Role));
+                return Results.Ok(new LoginResponse(tokens.Create(user)));
             })
             .AllowAnonymous()
-            .Produces<MeResponse>()
+            .Produces<LoginResponse>()
             .Produces(StatusCodes.Status401Unauthorized);
-
-        // Removes the login cookie.
-        auth.MapPost("/logout", async (HttpContext http) =>
-            {
-                await http.SignOutAsync();
-                return Results.NoContent();
-            })
-            .Produces(StatusCodes.Status204NoContent);
 
         // Returns the logged-in user.
         auth.MapGet("/me", (ClaimsPrincipal user) =>
@@ -61,31 +45,30 @@ public static class AuthEndpoints
             .ProducesValidationProblem();
     }
 
-    // The id of the logged-in user, saved in the cookie at login.
+    // The id of the logged-in user, saved in the token at login.
     public static Guid UserId(this ClaimsPrincipal user) =>
         Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-    // Runs on every request with a cookie. Deactivated users, and users with a new role or email, must log in again.
-    public static async Task CheckUserAsync(CookieValidatePrincipalContext context)
+    // Runs on every request with a token. Deactivated users, and users with a new role or email, must log in again.
+    public static async Task CheckUserAsync(TokenValidatedContext context)
     {
         var me = context.Principal!;
         var users = context.HttpContext.RequestServices.GetRequiredService<UserService>();
         var user = await users.GetAsync(me.UserId());
 
-        // The cookie still has the role and email from the login.
+        // The token still has the role and email from the login.
         var mustLogInAgain = user == null
             || !user.Active
             || user.Role != me.FindFirstValue(ClaimTypes.Role)
             || user.Email != me.FindFirstValue(ClaimTypes.Email);
         if (mustLogInAgain)
-        {
-            context.RejectPrincipal();
-            await context.HttpContext.SignOutAsync();
-        }
+            context.Fail("Log in again");
     }
 }
 
 public record LoginRequest([Required] string Email, [Required] string Password);
+
+public record LoginResponse(string Token);
 
 public record ChangePasswordRequest([Required] string OldPassword, [Required, MinLength(8)] string NewPassword);
 

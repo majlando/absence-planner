@@ -14,16 +14,20 @@ export interface HealthResponse {
   database: boolean;
 }
 
-export interface MeResponse {
-  /** @format guid */
-  id: string;
-  email: string;
-  role: string;
+export interface LoginResponse {
+  token: string;
 }
 
 export interface LoginRequest {
   email: string;
   password: string;
+}
+
+export interface MeResponse {
+  /** @format guid */
+  id: string;
+  email: string;
+  role: string;
 }
 
 export type HttpValidationProblemDetails = ProblemDetails & {
@@ -502,11 +506,13 @@ export class Api<
      *
      * @name GetApiHealth
      * @request GET:/api/health
+     * @secure
      */
     getApiHealth: (params: RequestParams = {}) =>
       this.request<HealthResponse, HealthResponse>({
         path: `/api/health`,
         method: "GET",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -516,12 +522,14 @@ export class Api<
      *
      * @name PostApiAuthLogin
      * @request POST:/api/auth/login
+     * @secure
      */
     postApiAuthLogin: (data: LoginRequest, params: RequestParams = {}) =>
-      this.request<MeResponse, void>({
+      this.request<LoginResponse, void>({
         path: `/api/auth/login`,
         method: "POST",
         body: data,
+        secure: true,
         type: ContentType.Json,
         format: "json",
         ...params,
@@ -530,26 +538,15 @@ export class Api<
     /**
      * No description
      *
-     * @name PostApiAuthLogout
-     * @request POST:/api/auth/logout
-     */
-    postApiAuthLogout: (params: RequestParams = {}) =>
-      this.request<void, any>({
-        path: `/api/auth/logout`,
-        method: "POST",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
      * @name GetApiAuthMe
      * @request GET:/api/auth/me
+     * @secure
      */
     getApiAuthMe: (params: RequestParams = {}) =>
       this.request<MeResponse, any>({
         path: `/api/auth/me`,
         method: "GET",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -559,6 +556,7 @@ export class Api<
      *
      * @name PostApiAuthPassword
      * @request POST:/api/auth/password
+     * @secure
      */
     postApiAuthPassword: (
       data: ChangePasswordRequest,
@@ -568,6 +566,7 @@ export class Api<
         path: `/api/auth/password`,
         method: "POST",
         body: data,
+        secure: true,
         type: ContentType.Json,
         ...params,
       }),
@@ -577,11 +576,13 @@ export class Api<
      *
      * @name GetApiUsersAll
      * @request GET:/api/users
+     * @secure
      */
     getApiUsersAll: (params: RequestParams = {}) =>
       this.request<UserResponse[], any>({
         path: `/api/users`,
         method: "GET",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -591,12 +592,14 @@ export class Api<
      *
      * @name PostApiUsers
      * @request POST:/api/users
+     * @secure
      */
     postApiUsers: (data: CreateUserRequest, params: RequestParams = {}) =>
       this.request<void, HttpValidationProblemDetails>({
         path: `/api/users`,
         method: "POST",
         body: data,
+        secure: true,
         type: ContentType.Json,
         ...params,
       }),
@@ -606,11 +609,13 @@ export class Api<
      *
      * @name GetApiUsers
      * @request GET:/api/users/{id}
+     * @secure
      */
     getApiUsers: (id: string, params: RequestParams = {}) =>
       this.request<UserResponse, void>({
         path: `/api/users/${id}`,
         method: "GET",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -620,6 +625,7 @@ export class Api<
      *
      * @name PutApiUsers
      * @request PUT:/api/users/{id}
+     * @secure
      */
     putApiUsers: (
       id: string,
@@ -630,6 +636,7 @@ export class Api<
         path: `/api/users/${id}`,
         method: "PUT",
         body: data,
+        secure: true,
         type: ContentType.Json,
         ...params,
       }),
@@ -639,11 +646,13 @@ export class Api<
      *
      * @name GetApiRules
      * @request GET:/api/rules
+     * @secure
      */
     getApiRules: (params: RequestParams = {}) =>
       this.request<RuleResponse[], any>({
         path: `/api/rules`,
         method: "GET",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -653,11 +662,13 @@ export class Api<
      *
      * @name GetApiCalendar
      * @request GET:/api/calendar/{year}
+     * @secure
      */
     getApiCalendar: (year: number, params: RequestParams = {}) =>
       this.request<DayOffResponse[], HttpValidationProblemDetails>({
         path: `/api/calendar/${year}`,
         method: "GET",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -667,6 +678,7 @@ export class Api<
      *
      * @name PostApiCalendarCompanyDays
      * @request POST:/api/calendar/company-days
+     * @secure
      */
     postApiCalendarCompanyDays: (
       data: CompanyDayRequest,
@@ -676,6 +688,7 @@ export class Api<
         path: `/api/calendar/company-days`,
         method: "POST",
         body: data,
+        secure: true,
         type: ContentType.Json,
         ...params,
       }),
@@ -685,11 +698,13 @@ export class Api<
      *
      * @name DeleteApiCalendarCompanyDays
      * @request DELETE:/api/calendar/company-days/{id}
+     * @secure
      */
     deleteApiCalendarCompanyDays: (id: string, params: RequestParams = {}) =>
       this.request<void, void>({
         path: `/api/calendar/company-days/${id}`,
         method: "DELETE",
+        secure: true,
         ...params,
       }),
 
@@ -698,11 +713,13 @@ export class Api<
      *
      * @name GetApiEmployees
      * @request GET:/api/employees/{userId}
+     * @secure
      */
     getApiEmployees: (userId: string, params: RequestParams = {}) =>
       this.request<EmployeeDetailsResponse, void>({
         path: `/api/employees/${userId}`,
         method: "GET",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -712,6 +729,7 @@ export class Api<
      *
      * @name PutApiEmployees
      * @request PUT:/api/employees/{userId}
+     * @secure
      */
     putApiEmployees: (
       userId: string,
@@ -722,6 +740,7 @@ export class Api<
         path: `/api/employees/${userId}`,
         method: "PUT",
         body: data,
+        secure: true,
         type: ContentType.Json,
         ...params,
       }),
@@ -731,11 +750,13 @@ export class Api<
      *
      * @name GetApiEmployeesAll
      * @request GET:/api/employees
+     * @secure
      */
     getApiEmployeesAll: (params: RequestParams = {}) =>
       this.request<EmployeeResponse[], any>({
         path: `/api/employees`,
         method: "GET",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -745,6 +766,7 @@ export class Api<
      *
      * @name PostApiEmployeesSchedules
      * @request POST:/api/employees/{userId}/schedules
+     * @secure
      */
     postApiEmployeesSchedules: (
       userId: string,
@@ -755,6 +777,7 @@ export class Api<
         path: `/api/employees/${userId}/schedules`,
         method: "POST",
         body: data,
+        secure: true,
         type: ContentType.Json,
         ...params,
       }),
@@ -764,11 +787,13 @@ export class Api<
      *
      * @name GetApiBalances
      * @request GET:/api/balances/{userId}
+     * @secure
      */
     getApiBalances: (userId: string, params: RequestParams = {}) =>
       this.request<BalanceResponse[], void>({
         path: `/api/balances/${userId}`,
         method: "GET",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -778,11 +803,13 @@ export class Api<
      *
      * @name GetApiBalances2
      * @request GET:/api/balances
+     * @secure
      */
     getApiBalances2: (params: RequestParams = {}) =>
       this.request<EmployeeBalancesResponse[], any>({
         path: `/api/balances`,
         method: "GET",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -792,6 +819,7 @@ export class Api<
      *
      * @name PostApiBalancesEntries
      * @request POST:/api/balances/{userId}/entries
+     * @secure
      */
     postApiBalancesEntries: (
       userId: string,
@@ -802,6 +830,7 @@ export class Api<
         path: `/api/balances/${userId}/entries`,
         method: "POST",
         body: data,
+        secure: true,
         type: ContentType.Json,
         ...params,
       }),
@@ -811,12 +840,14 @@ export class Api<
      *
      * @name PostApiRequestsCheck
      * @request POST:/api/requests/check
+     * @secure
      */
     postApiRequestsCheck: (data: NewRequest, params: RequestParams = {}) =>
       this.request<RequestCheckResponse, void>({
         path: `/api/requests/check`,
         method: "POST",
         body: data,
+        secure: true,
         type: ContentType.Json,
         format: "json",
         ...params,
@@ -827,12 +858,14 @@ export class Api<
      *
      * @name PostApiRequests
      * @request POST:/api/requests
+     * @secure
      */
     postApiRequests: (data: NewRequest, params: RequestParams = {}) =>
       this.request<RequestResponse, HttpValidationProblemDetails | void>({
         path: `/api/requests`,
         method: "POST",
         body: data,
+        secure: true,
         type: ContentType.Json,
         format: "json",
         ...params,
@@ -843,6 +876,7 @@ export class Api<
      *
      * @name GetApiRequests
      * @request GET:/api/requests
+     * @secure
      */
     getApiRequests: (
       query: {
@@ -857,6 +891,7 @@ export class Api<
         path: `/api/requests`,
         method: "GET",
         query: query,
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -866,11 +901,13 @@ export class Api<
      *
      * @name GetApiRequestsMine
      * @request GET:/api/requests/mine
+     * @secure
      */
     getApiRequestsMine: (params: RequestParams = {}) =>
       this.request<RequestResponse[], any>({
         path: `/api/requests/mine`,
         method: "GET",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -880,11 +917,13 @@ export class Api<
      *
      * @name PostApiRequestsWithdraw
      * @request POST:/api/requests/{id}/withdraw
+     * @secure
      */
     postApiRequestsWithdraw: (id: string, params: RequestParams = {}) =>
       this.request<void, HttpValidationProblemDetails | void>({
         path: `/api/requests/${id}/withdraw`,
         method: "POST",
+        secure: true,
         ...params,
       }),
 
@@ -893,11 +932,13 @@ export class Api<
      *
      * @name GetApiRequestsPending
      * @request GET:/api/requests/pending
+     * @secure
      */
     getApiRequestsPending: (params: RequestParams = {}) =>
       this.request<RequestResponse[], any>({
         path: `/api/requests/pending`,
         method: "GET",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -907,6 +948,7 @@ export class Api<
      *
      * @name PostApiRequestsApprove
      * @request POST:/api/requests/{id}/approve
+     * @secure
      */
     postApiRequestsApprove: (
       id: string,
@@ -917,6 +959,7 @@ export class Api<
         path: `/api/requests/${id}/approve`,
         method: "POST",
         body: data,
+        secure: true,
         type: ContentType.Json,
         ...params,
       }),
@@ -926,6 +969,7 @@ export class Api<
      *
      * @name PostApiRequestsReject
      * @request POST:/api/requests/{id}/reject
+     * @secure
      */
     postApiRequestsReject: (
       id: string,
@@ -936,6 +980,7 @@ export class Api<
         path: `/api/requests/${id}/reject`,
         method: "POST",
         body: data,
+        secure: true,
         type: ContentType.Json,
         ...params,
       }),

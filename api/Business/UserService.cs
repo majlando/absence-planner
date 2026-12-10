@@ -28,6 +28,13 @@ public class UserService(IUserRepository users)
         if (user is null || !user.Active || !Passwords.Verify(user.PasswordHash, password))
             return null;
 
+        // An old hash gets an Argon2id hash now, while we know the password.
+        if (Passwords.IsOld(user.PasswordHash))
+        {
+            user.PasswordHash = Passwords.Hash(password);
+            await users.UpdateAsync(user);
+        }
+
         return user;
     }
 

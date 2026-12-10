@@ -60,10 +60,10 @@ A distributed application made of **2 independent applications**: a client and a
 | Requirement | How we do it |
 |---|---|
 | The system has users | `users` table, managed by the admin |
-| Users can log in | Email and password, with a cookie |
-| Passwords are handled safely | Hashed with ASP.NET Core's `PasswordHasher` |
+| Users can log in | Email and password. The API gives a JWT, valid for 8 hours, sent as `Authorization: Bearer ...` |
+| Passwords are handled safely | Hashed with Argon2id and a random salt (`Konscious.Security.Cryptography.Argon2`) |
 | Authorization policies decide who can access what | A role on each endpoint, listed in the README |
-| No secrets for the deployed system in git | Secrets live in `.env`, which is git-ignored. `.env.example` has placeholders |
+| No secrets for the deployed system in git | Secrets (including `JWT_SECRET`) live in `.env`, which is git-ignored. `.env.example` has placeholders |
 
 ## README
 

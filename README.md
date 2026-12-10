@@ -40,7 +40,11 @@ Database changes: add a new SQL file to `api/Data/Migrations/` with the next num
 
 ## Security policies
 
-Every user has one role. Login sets a cookie. Not logged in gives `401`, wrong role gives `403`.
+Every user has one role. Login gives a token (JWT) that works for 8 hours (a work day). The client keeps it in `sessionStorage` and sends it as `Authorization: Bearer ...`, so closing the tab logs you out. Not logged in gives `401`, wrong role gives `403`.
+
+The API checks the user in the database on every request, so a deactivated user, or a user with a new role or email, is stopped at once. Passwords are hashed with Argon2id. Older hashes still work and get an Argon2id hash at the next login.
+
+In Swagger, log in with `POST /api/auth/login`, then paste the token in **Authorize**.
 
 ### Roles
 
@@ -67,7 +71,6 @@ Deactivated users are logged out and can't log in. Users whose role or email cha
 | `GET /api/health` | Anyone |
 | `/swagger` (API docs) | Anyone |
 | `POST /api/auth/login` | Anyone |
-| `POST /api/auth/logout` | Logged in |
 | `GET /api/auth/me` | Logged in |
 | `POST /api/auth/password` (own password) | Logged in |
 | `GET /api/users`, `GET /api/users/{id}` | Admin |
@@ -92,6 +95,7 @@ A test checks that only health and login are open to everyone (`SecurityTests`).
 - No secrets in git. Passwords live in `.env`, which git ignores. `.env.example` only has placeholders.
 - CI makes new random passwords for every run.
 - Demo users get `DEMO_PASSWORD` from `.env`. Use a strong one, or keep `SEED_DEMO_DATA` off, on a real system.
+- `JWT_SECRET` in `.env` signs the login tokens. It must be at least 32 random characters (`openssl rand -hex 32`).
 
 ## Current state
 
