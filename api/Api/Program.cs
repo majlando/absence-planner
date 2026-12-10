@@ -1,9 +1,11 @@
+using System.Text;
 using Business;
 using Data;
-using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.DataProtection;
+using Microsoft.IdentityModel.Tokens;
 using NJsonSchema;
+using NSwag;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,31 +17,27 @@ builder.Services.AddValidation();
 // The clock. Tests can replace it to get a fixed date.
 builder.Services.AddSingleton(TimeProvider.System);
 
-// The keys that protect the login cookie. Saved in a folder (a Docker volume), so users stay logged in after a redeploy.
-var keysPath = builder.Configuration["KEYS_PATH"];
-if (!string.IsNullOrEmpty(keysPath))
-    builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+// The secret that signs the login tokens (JWT). HS256 needs at least 32 characters.
+var jwtSecret = builder.Configuration["JWT_SECRET"];
+if (jwtSecret is null || jwtSecret.Length < 32)
+    throw new InvalidOperationException("JWT_SECRET must be at least 32 characters");
+var jwtKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret));
+builder.Services.AddSingleton(new Tokens(jwtKey));
 
-// Login with a cookie. The API answers 401/403 instead of redirecting to a login page.
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(options =>
+// Login with a JWT in the header "Authorization: Bearer <token>".
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
     {
-        options.Cookie.Name = "auth";
-        // The browser only sends the cookie from our own site.
-        options.Cookie.SameSite = SameSiteMode.Strict;
-        // The browser only sends the cookie over HTTPS (and to http://localhost when testing).
-        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-        options.Events.OnValidatePrincipal = AuthEndpoints.CheckUserAsync;
-        options.Events.OnRedirectToLogin = context =>
+        options.TokenValidationParameters = new TokenValidationParameters
         {
-            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-            return Task.CompletedTask;
+            IssuerSigningKey = jwtKey,
+            // Only this API makes and reads the tokens, so there is no issuer or audience to check.
+            ValidateIssuer = false,
+            ValidateAudience = false,
+            // The token stops working exactly when it runs out (after 8 hours).
+            ClockSkew = TimeSpan.Zero,
         };
-        options.Events.OnRedirectToAccessDenied = context =>
-        {
-            context.Response.StatusCode = StatusCodes.Status403Forbidden;
-            return Task.CompletedTask;
-        };
+        options.Events = new JwtBearerEvents { OnTokenValidated = AuthEndpoints.CheckUserAsync };
     });
 
 // Every endpoint needs login, unless it says AllowAnonymous.
@@ -49,6 +47,13 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddOpenApiDocument(doc =>
 {
     doc.Title = "Absence Planner API";
+    // Gives Swagger an Authorize button. Paste the token from /api/auth/login there.
+    doc.AddSecurity("Bearer", [], new OpenApiSecurityScheme
+    {
+        Type = OpenApiSecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+    });
     // Without this, the generated TypeScript client marks every field as optional (e.g. "name?: string").
     // Here every field that can't be null is marked as required.
     doc.PostProcess = d =>

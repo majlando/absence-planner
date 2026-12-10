@@ -1,5 +1,5 @@
 import { Form, NavLink, Outlet, redirect, useLoaderData } from 'react-router'
-import { api } from '../api/index.ts'
+import { api, removeToken } from '../api/index.ts'
 import type { MeResponse } from '../api/ApiClient.ts'
 import { menuFor } from './menu.ts'
 
@@ -13,8 +13,9 @@ export async function layoutLoader() {
   }
 }
 
-export async function logoutAction() {
-  await api.api.postApiAuthLogout()
+// Logging out = forgetting the token.
+export function logoutAction() {
+  removeToken()
   return redirect('/login')
 }
 

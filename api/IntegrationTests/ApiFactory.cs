@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -17,18 +18,17 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public Task InitializeAsync() => _db.StartAsync();
 
-    // A client that keeps cookies, like a browser. HTTPS, because the login cookie is only sent over HTTPS.
-    public HttpClient NewClient() => CreateClient(new WebApplicationFactoryClientOptions
-    {
-        HandleCookies = true,
-        BaseAddress = new Uri("https://localhost"),
-    });
+    public HttpClient NewClient() => CreateClient();
 
+    // Logs in and returns a client that sends the token with every request.
     public async Task<HttpClient> LoginAsync(string email, string password)
     {
         var client = NewClient();
         var response = await client.PostAsJsonAsync("/api/auth/login", new LoginRequest(email, password));
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var login = await response.Content.ReadFromJsonAsync<LoginResponse>();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login!.Token);
         return client;
     }
 
@@ -37,7 +37,8 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     protected override void ConfigureWebHost(IWebHostBuilder builder) => builder
         .UseSetting("ConnectionStrings:Default", ConnectionString)
         .UseSetting("ADMIN_EMAIL", AdminEmail)
-        .UseSetting("ADMIN_PASSWORD", AdminPassword);
+        .UseSetting("ADMIN_PASSWORD", AdminPassword)
+        .UseSetting("JWT_SECRET", "a-test-secret-that-is-at-least-32-characters");
 
     public new async Task DisposeAsync()
     {
