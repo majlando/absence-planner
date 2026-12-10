@@ -149,9 +149,9 @@ Big stories are split into an API issue and a page issue with the same story, e.
 
 ### At the end
 
-December 2026, after M9 Deployment & Release (`v1.0.0`). All issues are done.
+> **Placeholder:** screenshot of the board at the end (after M10 Polish).
 
-![Board at the end](docs/images/board-end.png)
+<!-- ![Board at the end](docs/images/board-end.png) -->
 
 ## Sustainability
 
