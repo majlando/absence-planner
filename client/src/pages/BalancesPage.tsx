@@ -29,7 +29,6 @@ export function BalancesPage() {
             <th>Holiday year</th>
             <th>Hours left</th>
             <th>Expires</th>
-            <th></th>
           </tr>
         </thead>
         <tbody>
@@ -39,7 +38,7 @@ export function BalancesPage() {
                 <td>
                   <Link to={`/employees/${employee.userId}`}>{employee.name}</Link>
                 </td>
-                <td colSpan={5}>No holiday earned yet</td>
+                <td colSpan={4}>No holiday earned yet</td>
               </tr>
             ) : (
               employee.balances.map((b) => (
@@ -50,8 +49,10 @@ export function BalancesPage() {
                   <td>{accountLabel(b.account)}</td>
                   <td>{b.periodStart}</td>
                   <td>{b.remaining.toFixed(2)}</td>
-                  <td>{b.expires}</td>
-                  <td>{expiresSoon(b, today()) && <strong>Expires soon</strong>}</td>
+                  <td>
+                    {/* e.g. "2026-12-31 (soon)": holiday left that expires within 3 months */}
+                    {b.expires} {expiresSoon(b, today()) && <strong>(soon)</strong>}
+                  </td>
                 </tr>
               ))
             ),

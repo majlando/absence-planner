@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { statusOn } from './HolidayOverviewPage.tsx'
+import { monthName, statusOn } from './HolidayOverviewPage.tsx'
 
 const request = {
   userId: 'anna',
@@ -12,4 +12,8 @@ const request = {
 test('a day inside a request has its status', () => {
   expect(statusOn([request], 'anna', '2026-08-03')).toBe('Approved')
   expect(statusOn([request], 'anna', '2026-08-08')).toBeUndefined() // the day after
+})
+
+test('the month is shown in words', () => {
+  expect(monthName('2027-02')).toBe('February 2027')
 })

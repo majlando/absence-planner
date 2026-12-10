@@ -3,6 +3,7 @@ import { BalancesPage, balancesLoader } from './pages/BalancesPage.tsx'
 import { CalendarPage, calendarAction, calendarLoader } from './pages/CalendarPage.tsx'
 import { EmployeePage, employeeAction, employeeLoader } from './pages/EmployeePage.tsx'
 import { EmployeesPage, employeesLoader } from './pages/EmployeesPage.tsx'
+import { ErrorPage } from './pages/ErrorPage.tsx'
 import { HolidayOverviewPage, holidayOverviewLoader } from './pages/HolidayOverviewPage.tsx'
 import { HomePage, homeLoader } from './pages/HomePage.tsx'
 import { MyRequestsPage, myRequestsAction, myRequestsLoader } from './pages/MyRequestsPage.tsx'
@@ -23,6 +24,8 @@ export const routes: RouteObject[] = [
     path: '/',
     element: <Layout />,
     loader: layoutLoader,
+    // An unknown address or a failing page shows the error page.
+    errorElement: <ErrorPage />,
     children: [
       { index: true, element: <HomePage />, loader: homeLoader },
       { path: 'users', element: <UsersPage />, loader: usersLoader },

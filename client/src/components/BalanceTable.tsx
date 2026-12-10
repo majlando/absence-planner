@@ -37,7 +37,6 @@ export function BalanceTable({ balances }: { balances: BalanceResponse[] }) {
           <th>Hours left</th>
           <th>Usable from</th>
           <th>Expires</th>
-          <th></th>
         </tr>
       </thead>
       <tbody>
@@ -49,8 +48,10 @@ export function BalanceTable({ balances }: { balances: BalanceResponse[] }) {
             <td>{b.used.toFixed(2)}</td>
             <td>{b.remaining.toFixed(2)}</td>
             <td>{b.usableFrom}</td>
-            <td>{b.expires}</td>
-            <td>{expiresSoon(b, today()) && <strong>Expires soon</strong>}</td>
+            <td>
+              {/* e.g. "2026-12-31 (soon)": holiday left that expires within 3 months */}
+              {b.expires} {expiresSoon(b, today()) && <strong>(soon)</strong>}
+            </td>
           </tr>
         ))}
       </tbody>

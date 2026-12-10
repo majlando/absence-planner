@@ -21,6 +21,9 @@ export function LoginPage() {
 
   return (
     <main>
+      <header>
+        <strong>Absence Planner</strong>
+      </header>
       <h1>Log in</h1>
       <Form method="post">
         <label>

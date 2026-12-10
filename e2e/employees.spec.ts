@@ -30,7 +30,7 @@ test('accounting registers an employee, who sees it on My profile', async ({ pag
   // Accounting adds employment details and a part-time schedule.
   await logIn(page, accounting, 'first-password')
   await page.getByRole('link', { name: 'Employees' }).click()
-  await page.getByRole('link', { name: employee }).click()
+  await page.getByRole('row', { name: employee }).getByRole('link', { name: 'Register employment' }).click()
 
   const details = page.getByRole('form', { name: 'Employment details' })
   await details.getByLabel('Name').fill('Test Person')

@@ -39,7 +39,10 @@ export function CalendarPage() {
   return (
     <>
       <h1>Calendar {year}</h1>
-      <Link to={`/calendar?year=${year - 1}`}>Previous year</Link> <Link to={`/calendar?year=${year + 1}`}>Next year</Link>
+      <p className="pager">
+        <Link to={`/calendar?year=${year - 1}`}>← Previous year</Link>
+        <Link to={`/calendar?year=${year + 1}`}>Next year →</Link>
+      </p>
       <table>
         <thead>
           <tr>

@@ -119,7 +119,7 @@ Approved holiday keeps the hours it cost when it was approved. A company day off
 
 We use **TDD** (test-driven development): write a failing test first, then the code that makes it pass.
 
-We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests (about 23, 19 and 3). We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
+We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests (about 24, 19 and 3). We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
 
 | Test | What it checks | Where | Run |
 |---|---|---|---|
@@ -194,7 +194,6 @@ From the case clarifications:
 
 Other ideas:
 
-- **UI review:** go through every page as each role, and make them clearer and more alike
 - **Blocks of 5 days:** warn when other holiday isn't taken in blocks of at least 5 days
 - **Cancellation by the employer:** accounting cancels approved holiday and writes down why
 - **Summer holiday warning:** warn when a year has no 15 working days in a row between 1 May and 30 September

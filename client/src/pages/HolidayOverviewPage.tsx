@@ -29,6 +29,12 @@ export function addMonths(month: string, step: number) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
 }
 
+// The month in words, e.g. monthName('2027-02') = 'February 2027'.
+export function monthName(month: string) {
+  const [year, monthNumber] = month.split('-').map(Number)
+  return new Date(year, monthNumber - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+}
+
 // All days in the month as yyyy-mm-dd.
 export function daysOf(month: string) {
   const [year, monthNumber] = month.split('-').map(Number)
@@ -55,9 +61,11 @@ export function HolidayOverviewPage() {
 
   return (
     <>
-      <h1>Holiday overview {month}</h1>
-      <Link to={`/requests/overview?month=${addMonths(month, -1)}`}>Previous month</Link>{' '}
-      <Link to={`/requests/overview?month=${addMonths(month, 1)}`}>Next month</Link>
+      <h1>Holiday overview {monthName(month)}</h1>
+      <p className="pager">
+        <Link to={`/requests/overview?month=${addMonths(month, -1)}`}>← Previous month</Link>
+        <Link to={`/requests/overview?month=${addMonths(month, 1)}`}>Next month →</Link>
+      </p>
       <p>
         <span className="approved">A</span> Approved <span className="pending">P</span> Pending{' '}
         <span className="weekend">&nbsp;&nbsp;</span> Weekend

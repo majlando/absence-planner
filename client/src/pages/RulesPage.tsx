@@ -37,7 +37,7 @@ export function RulesPage() {
           <tr>
             <th>Rule</th>
             <th>Value</th>
-            <th>Start date</th>
+            <th className="nowrap">Start date</th>
             <th>Current</th>
             <th>What it means</th>
           </tr>
@@ -46,11 +46,11 @@ export function RulesPage() {
           {sortRules(rules, today).map((rule) => (
             <tr key={rule.id}>
               <td>{rule.label}</td>
-              <td>
+              <td className="nowrap">
                 {/* "1 month", not "1 months" */}
                 {rule.value} {rule.value === 1 ? rule.unit.replace(/s$/, '') : rule.unit}
               </td>
-              <td>{rule.startDate}</td>
+              <td className="nowrap">{rule.startDate}</td>
               <td>{rule.current ? 'Yes' : ''}</td>
               <td>{rule.explanation}</td>
             </tr>

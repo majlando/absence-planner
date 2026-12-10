@@ -1,4 +1,4 @@
-import { redirect, useLoaderData } from 'react-router'
+import { Link, redirect, useLoaderData } from 'react-router'
 import { api } from '../api/index.ts'
 import type { EmployeeDetailsResponse } from '../api/ApiClient.ts'
 import { EmploymentDetails } from '../components/EmploymentDetails.tsx'
@@ -23,6 +23,9 @@ export function ProfilePage() {
     <>
       <h1>My profile</h1>
       {details ? <EmploymentDetails details={details} /> : <p>No employment registered</p>}
+      <p>
+        <Link to="/password">Change password</Link>
+      </p>
     </>
   )
 }

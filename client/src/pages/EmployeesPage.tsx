@@ -12,7 +12,7 @@ export async function employeesLoader() {
   }
 }
 
-// All users. Users without employment details have an empty name.
+// All users. Users without employment details get a link to register them.
 export function EmployeesPage() {
   const employees = useLoaderData() as EmployeeResponse[]
 
@@ -22,8 +22,8 @@ export function EmployeesPage() {
       <table>
         <thead>
           <tr>
-            <th>Email</th>
             <th>Name</th>
+            <th>Email</th>
             <th>Start date</th>
             <th>End date</th>
           </tr>
@@ -32,9 +32,9 @@ export function EmployeesPage() {
           {employees.map((employee) => (
             <tr key={employee.userId}>
               <td>
-                <Link to={`/employees/${employee.userId}`}>{employee.email}</Link>
+                <Link to={`/employees/${employee.userId}`}>{employee.name ?? 'Register employment'}</Link>
               </td>
-              <td>{employee.name ?? 'No employment registered'}</td>
+              <td>{employee.email}</td>
               <td>{employee.startDate}</td>
               <td>{employee.endDate}</td>
             </tr>
