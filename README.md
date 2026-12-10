@@ -102,7 +102,7 @@ Version `v0.7.0`. Milestones M0–M7 are done. More work from the case clarifica
 - Log in and log out, with three roles: Employee, Accounting and Admin
 - Admin: create, edit and deactivate users
 - Everyone: change their own password
-- Admin: see the holiday rules, and add or remove company days off. Danish public holidays are calculated for any year
+- Admin: see the holiday rules in plain words (holiday earned per month, what counts as summer holiday, the notice for requests), and add or remove company days off. Danish public holidays are calculated for any year
 - Accounting: register employees with start date, work schedule (hours Monday–Friday). Changing the start or end date, or adding a schedule that starts in the past, calculates the earned holiday again
 - Employees: see their own details on "My profile"
 - Holiday balances: holiday is earned each month, shown in hours per account and holiday year. Everyone sees their own on the home page, accounting sees everyone's on "Balances"
@@ -123,7 +123,7 @@ Approved holiday keeps the hours it cost when it was approved. A company day off
 
 We use **TDD** (test-driven development): write a failing test first, then the code that makes it pass.
 
-We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests (about 21, 18 and 3). We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
+We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests (about 23, 18 and 3). We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
 
 | Test | What it checks | Where | Run |
 |---|---|---|---|

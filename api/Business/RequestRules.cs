@@ -12,7 +12,7 @@ public record RequestCheck(decimal Hours, List<HoursTaken> Taken, List<string> E
 public static class RequestRules
 {
     public static RequestCheck Check(string account, DateOnly from, DateOnly to,
-        List<WorkSchedule> schedules, List<DateOnly> daysOff, List<Balance> balances, DateOnly today)
+        List<WorkSchedule> schedules, List<DateOnly> daysOff, List<Balance> balances, List<Rule> rules, DateOnly today)
     {
         if (to < from)
             return new RequestCheck(0, [], ["The end date is before the start date"], []);
@@ -68,17 +68,25 @@ public static class RequestRules
         else if (notEnough)
             errors.Add("Not enough holiday left that can be used on those days");
 
-        // Summer holiday (15 working days or more between 1 May and 30 September) needs 3 months' notice.
-        // Other holiday needs 1 month.
+        // Summer holiday (e.g. 15 working days or more between 1 May and 30 September) needs more notice
+        // than other holiday. The numbers come from the rules that are valid today.
+        var summerHolidayDays = RuleService.ValueOn(rules, RuleNames.MainHolidayDays, today);
+        var summerNotice = (int)RuleService.ValueOn(rules, RuleNames.NoticeMonthsMainHoliday, today);
+        var otherNotice = (int)RuleService.ValueOn(rules, RuleNames.NoticeMonthsOtherHoliday, today);
+
         var warnings = new List<string>();
-        if (summerDays >= 15 && from < today.AddMonths(3))
-            warnings.Add("Summer holiday should be requested 3 months ahead");
-        else if (summerDays < 15 && from < today.AddMonths(1))
-            warnings.Add("Holiday should be requested 1 month ahead");
+        var isSummerHoliday = summerDays >= summerHolidayDays;
+        if (isSummerHoliday && from < today.AddMonths(summerNotice))
+            warnings.Add($"Summer holiday should be requested {Months(summerNotice)} ahead");
+        else if (!isSummerHoliday && from < today.AddMonths(otherNotice))
+            warnings.Add($"Holiday should be requested {Months(otherNotice)} ahead");
 
         var takenList = taken.OrderBy(t => t.Key).Select(t => new HoursTaken(t.Key, t.Value)).ToList();
         return new RequestCheck(hours, takenList, errors, warnings);
     }
+
+    // "1 month" or "3 months".
+    private static string Months(int months) => months == 1 ? "1 month" : $"{months} months";
 
     // Weekdays only: weekends never count as holiday days.
     private static decimal HoursOn(WorkSchedule s, DateOnly day) => day.DayOfWeek switch

@@ -23,4 +23,17 @@ public class RuleServiceTests
         Assert.Equal(2.08m, before);
         Assert.Equal(2.5m, from);
     }
+
+    [Fact]
+    public void Every_rule_has_a_plain_name()
+    {
+        // Arrange: all the names in RuleNames (the const strings).
+        var names = typeof(RuleNames).GetFields()
+            .Where(f => f.IsLiteral)
+            .Select(f => (string)f.GetValue(null)!);
+
+        // Assert
+        foreach (var name in names)
+            Assert.True(RuleNames.Texts.ContainsKey(name), $"{name} has no plain name");
+    }
 }

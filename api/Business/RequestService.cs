@@ -15,7 +15,8 @@ public class RequestService(
     IEmployeeRepository employees,
     IHolidayEntryRepository entries,
     BalanceService balanceService,
-    CalendarService calendar)
+    CalendarService calendar,
+    IRuleRepository rules)
 {
     private const string OnlyPending = "Only pending requests can be changed";
 
@@ -137,7 +138,8 @@ public class RequestService(
         return request.Status == RequestStatuses.Pending ? null : OnlyPending;
     }
 
-    // The rules, with the public holidays and company days off in the years of the request.
+    // The request rules, with the public holidays and company days off in the years of the request,
+    // and the holiday rules (e.g. the notice).
     private async Task<RequestCheck> RunRulesAsync(string account, DateOnly from, DateOnly to,
         List<WorkSchedule> schedules, List<Balance> balances, DateOnly today)
     {
@@ -146,7 +148,7 @@ public class RequestService(
         for (var year = from.Year; year <= to.Year && year <= from.Year + 1; year++)
             daysOff.AddRange((await calendar.GetDaysOffAsync(year)).Select(d => d.Date));
 
-        return RequestRules.Check(account, from, to, schedules, daysOff, balances, today);
+        return RequestRules.Check(account, from, to, schedules, daysOff, balances, await rules.GetAllAsync(), today);
     }
 
     // The balances after the hours are taken.
