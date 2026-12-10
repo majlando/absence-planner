@@ -9,6 +9,7 @@ body {
 /* Top line: app name on the left, email and Log out on the right */
 header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
   margin-bottom: 0.5rem;

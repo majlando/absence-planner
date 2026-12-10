@@ -25,6 +25,7 @@ export function LoginPage() {
         <strong>Absence Planner</strong>
       </header>
       <h1>Log in</h1>
+      {result && <p role="alert">{result.error}</p>}
       <Form method="post">
         <label>
           Email <input name="email" type="email" required />
@@ -34,7 +35,6 @@ export function LoginPage() {
         </label>
         <button type="submit">Log in</button>
       </Form>
-      {result && <p role="alert">{result.error}</p>}
     </main>
   )
 }

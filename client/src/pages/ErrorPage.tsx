@@ -7,6 +7,9 @@ export function ErrorPage() {
 
   return (
     <main>
+      <header>
+        <strong>Absence Planner</strong>
+      </header>
       <h1>{notFound ? 'Page not found' : 'Something went wrong'}</h1>
       <p>
         <Link to="/">Go to the home page</Link>
