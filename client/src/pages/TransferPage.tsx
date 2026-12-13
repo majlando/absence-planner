@@ -82,7 +82,7 @@ export function TransferPage() {
           <thead>
             <tr>
               <th>From holiday year</th>
-              <th>Hours</th>
+              <th className="num">Hours</th>
               <th>Status</th>
               <th>Comment</th>
             </tr>
@@ -91,7 +91,7 @@ export function TransferPage() {
             {transfers.map((t) => (
               <tr key={t.id}>
                 <td>{holidayYearLabel('Weeks1To5', t.periodStart)}</td>
-                <td>{t.hours.toFixed(2)}</td>
+                <td className="num">{t.hours.toFixed(2)}</td>
                 <td>
                   <StatusLabel status={t.status} />
                 </td>

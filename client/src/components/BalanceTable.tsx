@@ -46,9 +46,9 @@ export function BalanceTable({ balances }: { balances: BalanceResponse[] }) {
         <tr>
           <th>Account</th>
           <th>Holiday year</th>
-          <th>Earned hours</th>
-          <th>Used hours</th>
-          <th>Hours left</th>
+          <th className="num">Earned hours</th>
+          <th className="num">Used hours</th>
+          <th className="num">Hours left</th>
           <th>Usable from</th>
           <th>Expires</th>
         </tr>
@@ -58,9 +58,9 @@ export function BalanceTable({ balances }: { balances: BalanceResponse[] }) {
           <tr key={b.account + b.periodStart}>
             <td>{accountLabel(b.account)}</td>
             <td>{holidayYearLabel(b.account, b.periodStart)}</td>
-            <td>{b.earned.toFixed(2)}</td>
-            <td>{b.used.toFixed(2)}</td>
-            <td>{b.remaining.toFixed(2)}</td>
+            <td className="num">{b.earned.toFixed(2)}</td>
+            <td className="num">{b.used.toFixed(2)}</td>
+            <td className="num">{b.remaining.toFixed(2)}</td>
             <td>{b.usableFrom}</td>
             <td>
               {/* e.g. "2026-12-31 (soon)": holiday left that expires within 3 months */}

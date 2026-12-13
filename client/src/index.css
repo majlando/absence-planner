@@ -9,6 +9,14 @@
   --light-beige: #f3ede2;
   --ochre: #bb8c54;
   --grey: #c8cdd2;
+  /* The lighter stripe of pending holiday */
+  --light-ochre: #dcc39f;
+
+  /* Type sizes: each step is 1.25 times the one before */
+  --step-1: 1.25rem;
+  --step-2: 1.563rem;
+  --step-3: 1.953rem;
+  --step-4: 2.441rem;
 }
 
 body {
@@ -25,7 +33,21 @@ h1,
 h2,
 h3 {
   color: var(--navy);
-  font-weight: 900;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+h1 {
+  font-size: var(--step-4);
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: var(--step-2);
+}
+
+h3 {
+  font-size: var(--step-1);
 }
 
 a {
@@ -55,6 +77,14 @@ header span {
   margin-left: auto;
 }
 
+/* The app's calendar mark (the same as the browser tab icon) and its name */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--step-1);
+}
+
 /* Menu: the page you are on gets a terracotta line, like on businessesbjerg.com */
 nav {
   display: flex;
@@ -79,7 +109,7 @@ nav a.active {
   padding: 0.6rem 1rem;
   border-radius: 0.5rem;
   background: var(--beige);
-  font-size: 1.1rem;
+  font-size: var(--step-1);
 }
 
 /* Previous and next links, e.g. "← Previous month" */
@@ -170,6 +200,26 @@ button:disabled {
   opacity: 0.6;
 }
 
+/* Terracotta is only for the main action. Other buttons (Check, Withdraw, Reject, Log out …) are navy outlines. */
+button.secondary {
+  background: transparent;
+  color: var(--navy);
+  box-shadow: inset 0 0 0 2px var(--navy);
+}
+
+button.secondary:hover {
+  background: var(--light-beige);
+}
+
+header button.secondary {
+  color: #fff;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+
+header button.secondary:hover {
+  background: rgb(255 255 255 / 0.15);
+}
+
 /* A form with only a button (Log out, Remove) */
 header form,
 td form {
@@ -182,6 +232,8 @@ table {
   border-collapse: collapse;
   margin: 1rem 0;
   background: #fff;
+  /* All digits the same width, so columns of hours and dates line up */
+  font-variant-numeric: tabular-nums;
 }
 
 th,
@@ -191,9 +243,16 @@ td {
   border-bottom: 1px solid var(--beige);
 }
 
+/* Quiet table heads: the holiday bars in the calendar and overview are the loud part */
 th {
-  background: var(--navy);
-  color: #fff;
+  background: var(--beige);
+  color: var(--navy);
+}
+
+/* Hours: right-aligned, so the decimals line up */
+.num {
+  padding-right: 1.5rem;
+  text-align: right;
 }
 
 /* Wide tables (overview, calendar) scroll sideways on small screens */
@@ -240,6 +299,45 @@ th {
   background: var(--light-beige);
 }
 
+/* Today's date in the overview */
+.overview th.today {
+  background: var(--terracotta);
+  color: #fff;
+}
+
+/* Holiday as bars, like a Gantt chart: days in a row join up, with round ends where a bar starts and stops */
+.overview td.bar {
+  padding: 0.25rem 0;
+  border-left-style: hidden;
+  border-right-style: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 1.5rem;
+  font-size: 0.8rem;
+  font-weight: bold;
+  line-height: 1.5rem;
+}
+
+.bar .start {
+  margin-left: 3px;
+  border-top-left-radius: 0.75rem;
+  border-bottom-left-radius: 0.75rem;
+}
+
+.bar .end {
+  margin-right: 3px;
+  border-top-right-radius: 0.75rem;
+  border-bottom-right-radius: 0.75rem;
+}
+
+/* The small examples in the overview's explanation */
+.legend span {
+  padding: 0 0.4rem;
+  border-radius: 0.3rem;
+}
+
 /* My calendar on the home page: one box per day, Monday to Sunday */
 .calendar th {
   text-align: center;
@@ -259,13 +357,16 @@ th {
   text-decoration: none;
 }
 
-.calendar td span {
+/* A holiday day fills the whole box; the word under the date says which kind */
+.calendar td small {
   display: block;
-  width: 2.5rem;
-  margin: 0.2rem auto;
-  border-radius: 0.5rem;
-  line-height: 2.5rem;
-  text-align: center;
+  margin-top: 0.5rem;
+  font-weight: bold;
+}
+
+/* Today gets a terracotta ring */
+.calendar td.today {
+  box-shadow: inset 0 0 0 3px var(--terracotta);
 }
 
 /* Holiday days: A = approved, P = pending. Weekends and days off are grey. */
@@ -275,8 +376,9 @@ th {
   font-weight: bold;
 }
 
+/* Pending holiday is striped, so it differs from approved by pattern too, not only by colour */
 .pending {
-  background: var(--ochre);
+  background: repeating-linear-gradient(135deg, var(--ochre) 0 6px, var(--light-ochre) 6px 12px);
   color: var(--text);
   font-weight: bold;
 }
@@ -304,4 +406,29 @@ th {
   right: 0;
   height: 4px;
   background: var(--terracotta);
+}
+
+/* Printing the overview for accounting: landscape, only the content, colours kept */
+@media print {
+  @page {
+    size: landscape;
+  }
+
+  header,
+  nav,
+  .pager,
+  .months,
+  button,
+  .loading {
+    display: none;
+  }
+
+  body {
+    max-width: none;
+    background: #fff;
+  }
+
+  * {
+    print-color-adjust: exact;
+  }
 }

@@ -8,7 +8,10 @@ export function ErrorPage() {
   return (
     <main>
       <header>
-        <strong>Absence Planner · Business Esbjerg</strong>
+        <strong className="brand">
+          <img src="/favicon.svg" alt="" width="24" height="24" />
+          Absence Planner
+        </strong>
       </header>
       <h1>{notFound ? 'Page not found' : 'Something went wrong'}</h1>
       <p>

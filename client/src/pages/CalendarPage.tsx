@@ -67,6 +67,7 @@ export function CalendarPage() {
                       type="submit"
                       name="intent"
                       value="remove"
+                      className="secondary"
                       aria-label={`Remove ${day.name}`}
                       onClick={confirmFirst(`Remove ${day.name}?`)}
                     >

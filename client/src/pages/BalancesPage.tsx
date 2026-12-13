@@ -1,7 +1,7 @@
 import { Link, redirect, useLoaderData } from 'react-router'
 import { api } from '../api/index.ts'
 import type { EmployeeBalancesResponse } from '../api/ApiClient.ts'
-import { accountLabel, expiresSoon, today } from '../components/BalanceTable.tsx'
+import { accountLabel, expiresSoon, holidayYearLabel, today } from '../components/BalanceTable.tsx'
 
 // Only accounting and admins may see this page. Others are sent to the home page.
 export async function balancesLoader() {
@@ -27,7 +27,7 @@ export function BalancesPage() {
             <th>Name</th>
             <th>Account</th>
             <th>Holiday year</th>
-            <th>Hours left</th>
+            <th className="num">Hours left</th>
             <th>Expires</th>
           </tr>
         </thead>
@@ -47,8 +47,8 @@ export function BalancesPage() {
                     <Link to={`/employees/${employee.userId}`}>{employee.name}</Link>
                   </td>
                   <td>{accountLabel(b.account)}</td>
-                  <td>{b.periodStart}</td>
-                  <td>{b.remaining.toFixed(2)}</td>
+                  <td>{holidayYearLabel(b.account, b.periodStart)}</td>
+                  <td className="num">{b.remaining.toFixed(2)}</td>
                   <td>
                     {/* e.g. "2026-12-31 (soon)": holiday left that expires within 3 months */}
                     {b.expires} {expiresSoon(b, today()) && <strong>(soon)</strong>}

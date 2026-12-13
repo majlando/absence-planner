@@ -50,7 +50,7 @@ function Decision({ id, kind, what }: { id: string; kind: 'request' | 'transfer'
       <button type="submit" name="intent" value="approve">
         Approve
       </button>{' '}
-      <button type="submit" name="intent" value="reject" onClick={confirmFirst(`Reject: ${what}?`)}>
+      <button type="submit" name="intent" value="reject" className="secondary" onClick={confirmFirst(`Reject: ${what}?`)}>
         Reject
       </button>
     </Form>
@@ -83,7 +83,7 @@ export function PendingRequestsPage() {
               <th>Account</th>
               <th>Start date</th>
               <th>End date</th>
-              <th>Hours</th>
+              <th className="num">Hours</th>
               <th>Decision</th>
             </tr>
           </thead>
@@ -95,7 +95,7 @@ export function PendingRequestsPage() {
                 <td>{accountLabel(r.account)}</td>
                 <td>{r.startDate}</td>
                 <td>{r.endDate}</td>
-                <td>{r.hours.toFixed(2)}</td>
+                <td className="num">{r.hours.toFixed(2)}</td>
                 <td>
                   <Decision id={r.id} kind="request" what={`${r.name}, ${r.startDate} – ${r.endDate}`} />
                 </td>
@@ -114,7 +114,7 @@ export function PendingRequestsPage() {
             <tr>
               <th>Name</th>
               <th>From holiday year</th>
-              <th>Hours</th>
+              <th className="num">Hours</th>
               <th>Decision</th>
             </tr>
           </thead>
@@ -123,7 +123,7 @@ export function PendingRequestsPage() {
               <tr key={t.id}>
                 <td>{t.name}</td>
                 <td>{holidayYearLabel('Weeks1To5', t.periodStart)}</td>
-                <td>{t.hours.toFixed(2)}</td>
+                <td className="num">{t.hours.toFixed(2)}</td>
                 <td>
                   <Decision id={t.id} kind="transfer" what={`${t.name}, transfer of ${t.hours.toFixed(2)} hours`} />
                 </td>

@@ -1,4 +1,5 @@
 import { Link, redirect, useLoaderData, type LoaderFunctionArgs } from 'react-router'
+import { today } from '../components/BalanceTable.tsx'
 import { api } from '../api/index.ts'
 import type { OverviewPerson, OverviewResponse } from '../api/ApiClient.ts'
 import {
@@ -44,6 +45,8 @@ export function HolidayOverviewPage() {
   const days = daysOf(month)
   // Weekends, public holidays and company days off cost no holiday, so they are just shown in grey.
   const isOff = (day: string) => isWeekend(day) || dayOffName(daysOff, day) !== undefined
+  // Holiday on a work day, or undefined.
+  const holidayOn = (userId: string, day: string | undefined) => (day && !isOff(day) ? statusOn(requests, userId, day) : undefined)
 
   return (
     <>
@@ -60,7 +63,7 @@ export function HolidayOverviewPage() {
           </Link>
         ))}
       </p>
-      <p>
+      <p className="legend">
         <span className="approved">A</span> Approved <span className="pending">P</span> Pending{' '}
         <span className="off">&nbsp;&nbsp;</span> Weekend or day off. The last row shows how many are away (approved)
         each day.
@@ -76,7 +79,9 @@ export function HolidayOverviewPage() {
               <tr>
                 <th>Name</th>
                 {days.map((day) => (
-                  <th key={day}>{Number(day.slice(8))}</th>
+                  <th key={day} className={day === today() ? 'today' : undefined}>
+                    {Number(day.slice(8))}
+                  </th>
                 ))}
               </tr>
             </thead>
@@ -84,13 +89,21 @@ export function HolidayOverviewPage() {
               {people.map(({ userId, name }) => (
                 <tr key={userId}>
                   <td>{name}</td>
-                  {days.map((day) => {
+                  {days.map((day, i) => {
                     if (isOff(day)) return <td key={day} className="off" title={dayOffName(daysOff, day)}></td>
 
-                    const status = statusOn(requests, userId, day)
-                    if (status === 'Approved') return <td key={day} className="approved" title={`${name} ${day}: Approved`}>A</td>
-                    if (status === 'Pending') return <td key={day} className="pending" title={`${name} ${day}: Pending`}>P</td>
-                    return <td key={day}></td>
+                    const status = holidayOn(userId, day)
+                    if (status !== 'Approved' && status !== 'Pending') return <td key={day}></td>
+
+                    // Days in a row join into one bar, like a Gantt chart. The letter is shown where the bar starts.
+                    const start = holidayOn(userId, days[i - 1]) !== status
+                    const end = holidayOn(userId, days[i + 1]) !== status
+                    const className = [status.toLowerCase(), start && 'start', end && 'end'].filter(Boolean).join(' ')
+                    return (
+                      <td key={day} className="bar" title={`${name} ${day}: ${status}`}>
+                        <span className={className}>{start ? status[0] : ''}</span>
+                      </td>
+                    )
                   })}
                 </tr>
               ))}

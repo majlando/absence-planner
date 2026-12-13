@@ -94,7 +94,7 @@ export function MyRequestsPage() {
         <label>
           End date <input name="endDate" type="date" required defaultValue={date} />
         </label>
-        <button type="submit" name="intent" value="check" disabled={busy}>
+        <button type="submit" name="intent" value="check" disabled={busy} className="secondary">
           Check
         </button>{' '}
         <button type="submit" name="intent" value="send" disabled={busy}>
@@ -131,7 +131,7 @@ export function MyRequestsPage() {
               <th>Account</th>
               <th>Start date</th>
               <th>End date</th>
-              <th>Hours</th>
+              <th className="num">Hours</th>
               <th>Status</th>
               <th>Comment</th>
               <th></th>
@@ -143,7 +143,7 @@ export function MyRequestsPage() {
                 <td>{accountLabel(r.account)}</td>
                 <td>{r.startDate}</td>
                 <td>{r.endDate}</td>
-                <td>{r.hours.toFixed(2)}</td>
+                <td className="num">{r.hours.toFixed(2)}</td>
                 <td>
                   <StatusLabel status={r.status} />
                 </td>
@@ -157,6 +157,7 @@ export function MyRequestsPage() {
                         name="intent"
                         value="withdraw"
                         disabled={busy}
+                        className="secondary"
                         onClick={confirmFirst('Withdraw this request?')}
                       >
                         Withdraw
@@ -172,6 +173,7 @@ export function MyRequestsPage() {
                         name="intent"
                         value="cancel"
                         disabled={busy}
+                        className="secondary"
                         onClick={confirmFirst('Ask accounting to cancel this holiday?')}
                       >
                         Cancel

@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import type { RequestResponse } from '../api/ApiClient.ts'
+import { today } from './BalanceTable.tsx'
 import { addMonths, dayOffName, isWeekend, monthName, statusOn, weeksOf, type DayOff } from './calendar.ts'
 
 type Props = { month: string; userId: string; requests: RequestResponse[]; daysOff: DayOff[] }
@@ -36,8 +37,17 @@ export function MonthCalendar({ month, userId, requests, daysOff }: Props) {
                   const status = isOff(day) ? undefined : statusOn(requests, userId, day)
                   // A work day without holiday: click it to request holiday from that day.
                   const canRequest = !isOff(day) && !status
+                  // A holiday day fills the whole box: navy when approved, striped when pending. Today has a ring.
+                  const className = [
+                    isOff(day) && 'off',
+                    status === 'Approved' && 'approved',
+                    status === 'Pending' && 'pending',
+                    day === today() && 'today',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')
                   return (
-                    <td key={day} className={isOff(day) ? 'off' : undefined} title={dayOffName(daysOff, day)}>
+                    <td key={day} className={className || undefined} title={status ? `${day}: ${status}` : dayOffName(daysOff, day)}>
                       {canRequest ? (
                         <Link to={`/requests?date=${day}`} title={`Request holiday on ${day}`}>
                           {Number(day.slice(8))}
@@ -45,8 +55,8 @@ export function MonthCalendar({ month, userId, requests, daysOff }: Props) {
                       ) : (
                         Number(day.slice(8))
                       )}
-                      {status === 'Approved' && <span className="approved" title={`${day}: Approved`}>A</span>}
-                      {status === 'Pending' && <span className="pending" title={`${day}: Pending`}>P</span>}
+                      {status === 'Approved' && <small>Holiday</small>}
+                      {status === 'Pending' && <small>Pending</small>}
                     </td>
                   )
                 })}

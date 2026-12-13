@@ -28,10 +28,15 @@ export function Layout() {
     <>
       {loading && <div className="loading" role="progressbar" aria-label="Loading" />}
       <header>
-        <strong>Absence Planner · Business Esbjerg</strong>
+        <strong className="brand">
+          <img src="/favicon.svg" alt="" width="24" height="24" />
+          Absence Planner
+        </strong>
         <span>{me.email}</span>
         <Form method="post" action="/logout">
-          <button type="submit">Log out</button>
+          <button type="submit" className="secondary">
+            Log out
+          </button>
         </Form>
       </header>
       <nav>

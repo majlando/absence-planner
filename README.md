@@ -139,6 +139,7 @@ Version `v1.0.0`. Milestones M0–M9 are done. Ideas for later are under [Furthe
 - Easy to read: the home page starts with "You can use now: x hours", holiday years are shown as "Sep 2025 – Aug 2026", the account choice shows the hours left, and statuses are coloured labels
 - Safe to click: Withdraw, Cancel, Reject and Remove ask "Are you sure?" first, Approve and Reject show what was done, and a thin line at the top shows that a page is loading
 - The look follows Business Esbjerg's own site (businessesbjerg.com): navy, terracotta and cream. The layout of the calendar and the overview follows the old system
+- Holiday is shown as bars, like a Gantt chart: approved holiday is a navy bar, pending holiday an ochre striped bar, and today is marked in terracotta. The overview can be printed (landscape)
 - No money: the system only keeps track of time. Salaries and holiday pay are handled by the payroll system (the DKK holiday liability from `v0.6.0` was removed)
 
 ### Known bugs

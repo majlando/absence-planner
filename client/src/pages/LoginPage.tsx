@@ -25,7 +25,10 @@ export function LoginPage() {
   return (
     <main>
       <header>
-        <strong>Absence Planner · Business Esbjerg</strong>
+        <strong className="brand">
+          <img src="/favicon.svg" alt="" width="24" height="24" />
+          Absence Planner
+        </strong>
       </header>
       <h1>Log in</h1>
       {result && <p role="alert">{result.error}</p>}
