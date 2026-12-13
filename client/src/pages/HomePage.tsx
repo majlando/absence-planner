@@ -64,11 +64,15 @@ export function HomePage() {
   return (
     <>
       <h1>My holiday</h1>
-      {/* The short answer first: how much holiday can I take today? */}
-      <p className="summary">
-        You can use now: <strong>{usableNow(balances, 'Weeks1To5', today()).toFixed(2)} hours</strong> (weeks 1–5) and{' '}
-        <strong>{usableNow(balances, 'Week6', today()).toFixed(2)} hours</strong> (week 6)
-      </p>
+      {/* The short answer first: how much holiday can I take today? Tiles like on businessesbjerg.com. */}
+      <div className="tiles">
+        <p className="tile">
+          <strong>{usableNow(balances, 'Weeks1To5', today()).toFixed(2)}</strong> hours you can use now, weeks 1–5
+        </p>
+        <p className="tile week6">
+          <strong>{usableNow(balances, 'Week6', today()).toFixed(2)}</strong> hours you can use now, week 6
+        </p>
+      </div>
       <BalanceTable balances={balances} />
       <MonthCalendar month={month} userId={userId} requests={requests} daysOff={daysOff} />
     </>

@@ -49,6 +49,12 @@ export function Layout() {
       <main>
         <Outlet />
       </main>
+      {/* A navy band at the bottom, like on businessesbjerg.com */}
+      <footer>
+        <p>
+          Absence Planner for <a href="https://www.businessesbjerg.com/">Business Esbjerg</a>
+        </p>
+      </footer>
     </>
   )
 }

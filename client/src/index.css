@@ -3,7 +3,6 @@
   --navy: #023459;
   --text: #051e35;
   --terracotta: #bc5334;
-  --terracotta-dark: #a3472b;
   --cream: #fffaf0;
   --beige: #e9e1d6;
   --light-beige: #f3ede2;
@@ -11,6 +10,8 @@
   --grey: #c8cdd2;
   /* The lighter stripe of pending holiday */
   --light-ochre: #dcc39f;
+  /* Their grey-teal accent: dark enough for the edge of a form field */
+  --grey-teal: #70888a;
 
   /* Type sizes: each step is 1.25 times the one before */
   --step-1: 1.25rem;
@@ -29,25 +30,40 @@ body {
   line-height: 1.5;
 }
 
+/* Very heavy navy headings, like on businessesbjerg.com. h1 is a bit smaller than theirs, so long titles fit. */
 h1,
 h2,
 h3 {
   color: var(--navy);
-  font-weight: 800;
-  line-height: 1.15;
+  font-weight: 900;
+  line-height: 1.3;
 }
 
 h1 {
-  font-size: var(--step-4);
-  letter-spacing: -0.02em;
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.01em;
 }
 
 h2 {
-  font-size: var(--step-2);
+  font-size: 1.875rem;
 }
 
 h3 {
-  font-size: var(--step-1);
+  font-size: 1.375rem;
+}
+
+/* Thin rings in the top right corner that fade out: our own take on the line pattern on businessesbjerg.com */
+body::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: -1;
+  width: min(36rem, 100%);
+  height: 26rem;
+  background: repeating-radial-gradient(circle at 100% 0, transparent 0 1.4rem, rgb(188 83 52 / 0.22) 1.4rem calc(1.4rem + 1px));
+  mask-image: radial-gradient(circle at 100% 0, #000, transparent 70%);
+  pointer-events: none;
 }
 
 a {
@@ -60,17 +76,13 @@ a {
   outline-offset: 2px;
 }
 
-/* Top line: app name on the left, email and Log out on the right */
+/* Top line on the page itself, like on businessesbjerg.com: app name on the left, email and Log out on the right */
 header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
-  margin-bottom: 0.5rem;
-  padding: 0.6rem 1rem;
-  border-radius: 0.5rem;
-  background: var(--navy);
-  color: #fff;
+  padding: 0.75rem 0;
 }
 
 header span {
@@ -82,7 +94,9 @@ header span {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  color: var(--navy);
   font-size: var(--step-1);
+  font-weight: 900;
 }
 
 /* Menu: the page you are on gets a terracotta line, like on businessesbjerg.com */
@@ -104,12 +118,36 @@ nav a.active {
   font-weight: bold;
 }
 
-/* "You can use now" on the home page, in a beige box */
-.summary {
-  padding: 0.6rem 1rem;
+/* "You can use now" on the home page: tiles like on businessesbjerg.com, with a thick coloured edge at the bottom */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--beige);
+  border-bottom: 0.75rem solid var(--navy);
   border-radius: 0.5rem;
-  background: var(--beige);
-  font-size: var(--step-1);
+  background: #fff;
+  color: var(--navy);
+  font-weight: bold;
+}
+
+.tile strong {
+  font-size: var(--step-4);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.tile.week6 {
+  border-bottom-color: var(--ochre);
 }
 
 /* Previous and next links, e.g. "← Previous month" */
@@ -125,14 +163,17 @@ nav a.active {
   gap: 0.4rem;
 }
 
+/* Boxes like the buttons in the top right of businessesbjerg.com */
 .months a {
-  padding: 0.3rem 0.7rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--beige);
   border-radius: 0.5rem;
-  background: var(--beige);
+  background: var(--cream);
   text-decoration: none;
 }
 
 .months a.current {
+  border-color: var(--navy);
   background: var(--navy);
   color: #fff;
   font-weight: bold;
@@ -149,8 +190,8 @@ input,
 select {
   display: block;
   margin-top: 0.2rem;
-  padding: 0.35rem 0.5rem;
-  border: 1px solid var(--ochre);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--grey-teal);
   border-radius: 0.5rem;
   background: #fff;
   color: var(--text);
@@ -181,43 +222,47 @@ input[type='checkbox'] {
   width: auto;
 }
 
+/* Buttons like on businessesbjerg.com: the main action is terracotta and turns into an outline on hover */
 button {
-  padding: 0.4rem 1rem;
-  border: 0;
+  min-height: 2.75rem;
+  padding: 0 1.5rem;
+  border: 1px solid var(--terracotta);
   border-radius: 0.5rem;
   background: var(--terracotta);
   color: #fff;
   font: inherit;
   font-weight: bold;
   cursor: pointer;
+  transition:
+    background-color 0.2s ease-out,
+    color 0.2s ease-out;
 }
 
 button:hover {
-  background: var(--terracotta-dark);
+  background: transparent;
+  color: var(--terracotta);
 }
 
 button:disabled {
   opacity: 0.6;
 }
 
-/* Terracotta is only for the main action. Other buttons (Check, Withdraw, Reject, Log out …) are navy outlines. */
+/* Other buttons (Check, Withdraw, Reject, Log out …) are navy outlines that fill on hover */
 button.secondary {
+  border-color: var(--navy);
   background: transparent;
   color: var(--navy);
-  box-shadow: inset 0 0 0 2px var(--navy);
 }
 
 button.secondary:hover {
-  background: var(--light-beige);
-}
-
-header button.secondary {
+  background: var(--navy);
   color: #fff;
-  box-shadow: inset 0 0 0 2px #fff;
 }
 
-header button.secondary:hover {
-  background: rgb(255 255 255 / 0.15);
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
 }
 
 /* A form with only a button (Log out, Remove) */
@@ -241,6 +286,20 @@ td {
   padding: 0.4rem;
   text-align: left;
   border-bottom: 1px solid var(--beige);
+}
+
+/* Normal tables are white boxes with a sand edge and round corners, like the boxes on businessesbjerg.com.
+   The overview and the calendar are grids, so they keep their lines. */
+table:not(.overview, .calendar) {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--beige);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+table:not(.overview, .calendar) tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 /* Quiet table heads: the holiday bars in the calendar and overview are the loud part */
@@ -408,6 +467,23 @@ th {
   background: var(--terracotta);
 }
 
+/* The navy band at the bottom, like on businessesbjerg.com */
+footer {
+  margin-top: 4rem;
+  padding: 1.5rem 2rem;
+  border-radius: 0.5rem;
+  background: var(--navy);
+  color: #fff;
+}
+
+footer p {
+  margin: 0;
+}
+
+footer a {
+  color: #fff;
+}
+
 /* Printing the overview for accounting: landscape, only the content, colours kept */
 @media print {
   @page {
@@ -416,6 +492,8 @@ th {
 
   header,
   nav,
+  footer,
+  body::before,
   .pager,
   .months,
   button,
