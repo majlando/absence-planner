@@ -32,8 +32,11 @@ public static class BalanceEndpoints
                     e.Employee.UserId, e.Employee.Name, e.Balances.Select(ToResponse).ToList())))
             .Produces<IEnumerable<EmployeeBalancesResponse>>();
 
-        accounting.MapPost("/{userId:guid}/entries", async (Guid userId, EntryRequest request, BalanceService service) =>
+        accounting.MapPost("/{userId:guid}/entries", async (Guid userId, EntryRequest request, BalanceService service, ClaimsPrincipal me) =>
             {
+                if (userId == me.UserId())
+                    return Errors.BadRequest(Errors.NotYourOwn);
+
                 var error = await service.AddEntryAsync(userId, request.Account, request.Type, request.Date, request.Hours);
                 if (error != null)
                     return Errors.BadRequest(error);

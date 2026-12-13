@@ -38,8 +38,11 @@ public static class EmployeeEndpoints
             .Produces<IEnumerable<EmployeeResponse>>();
 
         // Adds or changes a user's employment details.
-        accounting.MapPut("/{userId:guid}", async (Guid userId, EmployeeRequest request, EmployeeService service) =>
+        accounting.MapPut("/{userId:guid}", async (Guid userId, EmployeeRequest request, EmployeeService service, ClaimsPrincipal me) =>
             {
+                if (userId == me.UserId())
+                    return Errors.BadRequest(Errors.NotYourOwn);
+
                 var error = await service.SaveAsync(userId, request.Name, request.StartDate, request.EndDate);
                 if (error != null)
                     return Errors.BadRequest(error);
@@ -49,8 +52,11 @@ public static class EmployeeEndpoints
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem();
 
-        accounting.MapPost("/{userId:guid}/schedules", async (Guid userId, ScheduleRequest request, EmployeeService service) =>
+        accounting.MapPost("/{userId:guid}/schedules", async (Guid userId, ScheduleRequest request, EmployeeService service, ClaimsPrincipal me) =>
             {
+                if (userId == me.UserId())
+                    return Errors.BadRequest(Errors.NotYourOwn);
+
                 var error = await service.AddScheduleAsync(new WorkSchedule
                 {
                     UserId = userId,

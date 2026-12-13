@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using Business;
+using Data;
+using LinqToDB;
 
 namespace IntegrationTests;
 
@@ -49,6 +51,36 @@ public class RequestTests(FixedDateApiFactory factory) : IClassFixture<FixedDate
         var mine = (await MineAsync(employee)).Single();
         Assert.Equal(RequestStatuses.Approved, mine.Status);
         Assert.Equal("Have a nice trip", mine.Comment);
+    }
+
+    [Fact]
+    public async Task Overlapping_requests_cant_both_be_approved()
+    {
+        // Arrange: A double-click on "Send" can save the same request twice.
+        // The copy is saved straight in the database, because the API stops it when there is time to check.
+        var accounting = await LoginNewUserAsync("r15acc@example.com", Roles.Accounting);
+        var (employee, _) = await EmployeeAsync("r15@example.com");
+        var first = await (await employee.PostAsJsonAsync("/api/requests", OneWeek)).Content.ReadFromJsonAsync<RequestResponse>();
+        var copy = new HolidayRequest
+        {
+            Id = Guid.NewGuid(),
+            UserId = first!.UserId,
+            Account = first.Account,
+            StartDate = first.StartDate,
+            EndDate = first.EndDate,
+            Hours = first.Hours,
+            Status = RequestStatuses.Pending,
+        };
+        await using (var db = new AppDataConnection(factory.ConnectionString))
+            await db.InsertAsync(copy);
+
+        // Act
+        var approveFirst = await accounting.PostAsJsonAsync($"/api/requests/{first.Id}/approve", new DecisionRequest(null));
+        var approveCopy = await accounting.PostAsJsonAsync($"/api/requests/{copy.Id}/approve", new DecisionRequest(null));
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, approveFirst.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, approveCopy.StatusCode);
     }
 
     [Fact]

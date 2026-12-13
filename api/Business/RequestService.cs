@@ -87,6 +87,12 @@ public class RequestService(
         if (error != null)
             return error;
 
+        // A day can only be holiday once. Two requests for the same days can be sent by a double-click.
+        var approved = (await requests.GetForUserAsync(request.UserId))
+            .Where(r => r.Status == RequestStatuses.Approved);
+        if (approved.Any(r => r.StartDate <= request.EndDate && r.EndDate >= request.StartDate))
+            return "The employee already has approved holiday on some of these days";
+
         // Check again: the balance may have changed since the request was made.
         var balances = (await balanceService.GetAsync(request.UserId, today))!;
         var schedules = await employees.GetSchedulesAsync(request.UserId);

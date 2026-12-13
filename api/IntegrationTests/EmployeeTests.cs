@@ -46,6 +46,28 @@ public class EmployeeTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.BadRequest, schedule.StatusCode);
     }
 
+    [Fact]
+    public async Task Nobody_changes_their_own_employment_or_balance()
+    {
+        // Arrange: An accounting user who is also an employee. The admin registers them.
+        var accounting = await CreateUserAsync("acc9@example.com", Roles.Accounting);
+        var id = await IdOfAsync("acc9@example.com", Roles.Accounting);
+        var admin = await factory.LoginAsAdminAsync();
+        await admin.PutAsJsonAsync($"/api/employees/{id}", new EmployeeRequest("Dorte", Start, null));
+
+        // Act
+        var details = await accounting.PutAsJsonAsync($"/api/employees/{id}", new EmployeeRequest("Dorte", new DateOnly(2020, 1, 1), null));
+        var schedule = await accounting.PostAsJsonAsync($"/api/employees/{id}/schedules",
+            new ScheduleRequest(new DateOnly(2026, 1, 1), 10, 10, 10, 10, 10));
+        var entry = await accounting.PostAsJsonAsync($"/api/balances/{id}/entries",
+            new EntryRequest(HolidayAccounts.Weeks1To5, EntryTypes.Correction, new DateOnly(2026, 1, 1), 100));
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, details.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, schedule.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, entry.StatusCode);
+    }
+
     // Creates a user with the password "secret123" and logs in as them.
     private async Task<HttpClient> CreateUserAsync(string email, string role)
     {
