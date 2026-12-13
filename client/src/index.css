@@ -127,6 +127,17 @@ label select {
   box-sizing: border-box;
 }
 
+/* Monday to Friday in one row (new work schedule). Wraps on small screens. */
+.weekdays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.weekdays input {
+  width: 6rem;
+}
+
 input[type='checkbox'] {
   display: inline;
   width: auto;
