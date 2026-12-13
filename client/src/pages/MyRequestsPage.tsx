@@ -1,4 +1,4 @@
-import { Form, redirect, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs } from 'react-router'
+import { Form, redirect, useActionData, useLoaderData, useNavigation, useSearchParams, type ActionFunctionArgs } from 'react-router'
 import { api, errorMessages } from '../api/index.ts'
 import type { RequestCheckResponse, RequestResponse } from '../api/ApiClient.ts'
 import { accountLabel, accounts, BalanceTable, today } from '../components/BalanceTable.tsx'
@@ -59,6 +59,8 @@ export function MyRequestsPage() {
   const check = result?.check
   // True while a form is being sent, so a double-click can't send it twice.
   const busy = useNavigation().state === 'submitting'
+  // A day clicked in My calendar on the home page (?date=yyyy-mm-dd) fills in both dates.
+  const date = useSearchParams()[0].get('date') ?? undefined
 
   return (
     <>
@@ -84,10 +86,10 @@ export function MyRequestsPage() {
           </select>
         </label>
         <label>
-          Start date <input name="startDate" type="date" required />
+          Start date <input name="startDate" type="date" required defaultValue={date} />
         </label>
         <label>
-          End date <input name="endDate" type="date" required />
+          End date <input name="endDate" type="date" required defaultValue={date} />
         </label>
         <button type="submit" name="intent" value="check" disabled={busy}>
           Check

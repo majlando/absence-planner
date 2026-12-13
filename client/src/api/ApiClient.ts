@@ -233,6 +233,12 @@ export interface OverviewResponse {
   status: string;
 }
 
+export interface OverviewPerson {
+  /** @format guid */
+  userId: string;
+  name: string;
+}
+
 export interface DecisionRequest {
   comment?: string | null;
 }
@@ -960,6 +966,31 @@ export class Api<
         path: `/api/requests/${id}/cancel`,
         method: "POST",
         secure: true,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name GetApiRequestsPeople
+     * @request GET:/api/requests/people
+     * @secure
+     */
+    getApiRequestsPeople: (
+      query: {
+        /** @format date */
+        from: string;
+        /** @format date */
+        to: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<OverviewPerson[], any>({
+        path: `/api/requests/people`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
         ...params,
       }),
 

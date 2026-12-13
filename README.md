@@ -100,7 +100,7 @@ Deactivated users are logged out and can't log in. Users whose role or email cha
 | `GET /api/balances/{userId}` | Accounting, Admin, or the user themselves |
 | `GET /api/balances` | Accounting, Admin |
 | `POST /api/balances/{userId}/entries` | Accounting, Admin (not their own) |
-| `POST /api/requests/check`, `POST /api/requests`, `GET /api/requests/mine`, `GET /api/requests?from=&to=` (overview: names and dates only) | Logged in |
+| `POST /api/requests/check`, `POST /api/requests`, `GET /api/requests/mine`, `GET /api/requests?from=&to=`, `GET /api/requests/people?from=&to=` (overview: names and dates only) | Logged in |
 | `POST /api/requests/{id}/withdraw`, `POST /api/requests/{id}/cancel` | The user who made the request |
 | `POST /api/transfers`, `GET /api/transfers/mine` | Logged in |
 | `GET /api/transfers/pending`, `POST /api/transfers/{id}/approve`, `POST /api/transfers/{id}/reject` | Accounting, Admin (not their own transfer) |
@@ -129,11 +129,14 @@ Version `v1.0.0`. Milestones M0–M9 are done. Ideas for later are under [Furthe
 - Accounting: register employees with start date, work schedule (hours Monday–Friday). Changing the start or end date, or adding a schedule that starts in the past, calculates the earned holiday again
 - Employees: see their own details on "My profile"
 - Holiday balances: holiday is earned each month, shown in hours per account and holiday year. Everyone sees their own on the home page, accounting sees everyone's on "Balances"
+- My calendar: on the home page, the employee's own holiday in a month calendar (Monday–Sunday), like the old system's "Fraværsregistrering". Clicking a free day opens "My requests" with that date filled in
 - Accounting: add opening balances and corrections
 - Holiday requests: everyone checks, sends and withdraws their own on "My requests". Accounting approves or rejects them on "Pending requests"
 - Cancel approved holiday: the employee asks on "My requests" (only before the holiday starts), and accounting approves or rejects it on "Pending requests". Approving gives the hours back. This also covers illness before a holiday
 - Transfer the 5th week: the employee asks on "Transfer holiday" to move up to 1 week of weeks 1–5 holiday to the next holiday year, and accounting approves or rejects it on "Pending requests". Business Esbjerg doesn't allow this today, but it is built for the future, as the clarifications ask
-- Holiday overview: everyone sees everyone's pending and approved holiday in a month view (names and dates only), and how many are away each day
+- Holiday overview: everyone sees every employee's pending and approved holiday in a month view (names and dates only), and how many are away each day, like the old system's "Månedsoversigt". A button for each month of the holiday year (September–August)
+- Weekends, public holidays and company days off are grey in the calendar and the overview
+- The look follows the old system: blue headers, green buttons and white and light-green rows
 - No money: the system only keeps track of time. Salaries and holiday pay are handled by the payroll system (the DKK holiday liability from `v0.6.0` was removed)
 
 ### Known bugs
@@ -144,7 +147,7 @@ Approved holiday keeps the hours it cost when it was approved. A company day off
 
 We use **TDD** (test-driven development): write a failing test first, then the code that makes it pass.
 
-We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests: 27 unit tests (19 in the API, 8 in the client), 26 integration tests and 3 E2E tests. We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
+We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests: 29 unit tests (19 in the API, 10 in the client), 27 integration tests and 3 E2E tests. We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
 
 | Test | What it checks | Where | Run |
 |---|---|---|---|
@@ -222,6 +225,11 @@ From the case clarifications:
 - **Keep holiday days when the schedule changes:** the hours left change, so the number of days left stays the same
 - **Change rules from the page:** the admin adds a new value from a start date
 - **Exactly one accountant login and one system owner login:** the demo data follows this, but the system doesn't stop an admin from making more
+
+From the old system:
+
+- **Departments:** group the overview by department, like the old system
+- **Other absence:** sick days, courses, parental leave and so on. We only handle holiday
 
 Other ideas:
 

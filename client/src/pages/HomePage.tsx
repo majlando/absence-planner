@@ -1,29 +1,45 @@
-import { redirect, useLoaderData } from 'react-router'
+import { redirect, useLoaderData, type LoaderFunctionArgs } from 'react-router'
 import { api } from '../api/index.ts'
-import type { BalanceResponse } from '../api/ApiClient.ts'
+import type { BalanceResponse, RequestResponse } from '../api/ApiClient.ts'
 import { BalanceTable } from '../components/BalanceTable.tsx'
+import { daysOffIn, monthFrom } from '../components/calendar.ts'
+import { MonthCalendar } from '../components/MonthCalendar.tsx'
 
 // balances is null when no employment details are registered.
-type HomeData = { role: string; balances: BalanceResponse[] | null }
+type HomeData = {
+  role: string
+  userId: string
+  balances: BalanceResponse[] | null
+  month: string
+  requests: RequestResponse[]
+  daysOff: string[]
+}
 
-// The logged-in user's own holiday balances.
-export async function homeLoader(): Promise<HomeData | Response> {
+// The logged-in user's own holiday balances, and their own holiday in a month (?month=yyyy-mm).
+export async function homeLoader({ request }: LoaderFunctionArgs): Promise<HomeData | Response> {
+  const month = monthFrom(request.url)
   try {
     const me = await api.api.getApiAuthMe()
+    const data = { role: me.data.role, userId: me.data.id, balances: null, month, requests: [], daysOff: [] }
     // The accountant and system owner logins have no holiday of their own.
-    if (me.data.role !== 'Employee') return { role: me.data.role, balances: null }
+    if (me.data.role !== 'Employee') return data
 
-    const response = await api.api.getApiBalances(me.data.id)
-    return { role: me.data.role, balances: response.data }
-  } catch (failed) {
-    // 404 means no employment details are registered yet.
-    if (failed instanceof Response && failed.status === 404) return { role: 'Employee', balances: null }
+    try {
+      const balances = await api.api.getApiBalances(me.data.id)
+      const requests = await api.api.getApiRequestsMine()
+      return { ...data, balances: balances.data, requests: requests.data, daysOff: await daysOffIn(month) }
+    } catch (failed) {
+      // 404 means no employment details are registered yet.
+      if (failed instanceof Response && failed.status === 404) return data
+      throw failed
+    }
+  } catch {
     return redirect('/login')
   }
 }
 
 export function HomePage() {
-  const { role, balances } = useLoaderData() as HomeData
+  const { role, userId, balances, month, requests, daysOff } = useLoaderData() as HomeData
 
   if (role !== 'Employee') {
     return (
@@ -36,10 +52,20 @@ export function HomePage() {
     )
   }
 
+  if (!balances) {
+    return (
+      <>
+        <h1>My holiday</h1>
+        <p>No employment registered</p>
+      </>
+    )
+  }
+
   return (
     <>
       <h1>My holiday</h1>
-      {balances ? <BalanceTable balances={balances} /> : <p>No employment registered</p>}
+      <BalanceTable balances={balances} />
+      <MonthCalendar month={month} userId={userId} requests={requests} daysOff={daysOff} />
     </>
   )
 }
