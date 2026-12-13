@@ -63,8 +63,8 @@ In Swagger, log in with `POST /api/auth/login`, then paste the token in **Author
 | Role | Can |
 |---|---|
 | **Employee** | Change own password, see "My profile" and own holiday balances, make and withdraw own holiday requests, see everyone's holiday in a month overview |
-| **Accounting** | Same as Employee, plus: see all employees and register their start date and work schedule, see everyone's balances, add opening balances and corrections, approve or reject holiday requests |
-| **Admin** | Same as Accounting, plus: manage users, see the holiday rules and manage company days off |
+| **Accounting** | The accountant login. Change own password and see everyone's holiday in a month overview, plus: see all employees and register their start date and work schedule, see everyone's balances, add opening balances and corrections, approve or reject holiday requests |
+| **Admin** | The system owner login. Same as Accounting, plus: manage users, see the holiday rules and manage company days off |
 
 Deactivated users are logged out and can't log in. Users whose role or email changes must log in again. An admin can't deactivate themselves or remove their own admin role. Nobody can approve or reject their own holiday request, or change their own employment details, work schedule or holiday balance.
 
@@ -72,7 +72,8 @@ Deactivated users are logged out and can't log in. Users whose role or email cha
 
 | Page | Who |
 |---|---|
-| Home, My requests, Holiday overview, My profile, Change password | Everyone logged in |
+| Home, Holiday overview, My profile, Change password | Everyone logged in |
+| My requests | Employee |
 | Users, Rules, Calendar | Admin |
 | Employees, Balances, Pending requests | Accounting, Admin |
 
@@ -137,7 +138,7 @@ Approved holiday keeps the hours it cost when it was approved. A company day off
 
 We use **TDD** (test-driven development): write a failing test first, then the code that makes it pass.
 
-We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests: 25 unit tests (19 in the API, 6 in the client), 23 integration tests and 3 E2E tests. We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
+We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests: 26 unit tests (19 in the API, 7 in the client), 23 integration tests and 3 E2E tests. We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
 
 | Test | What it checks | Where | Run |
 |---|---|---|---|
