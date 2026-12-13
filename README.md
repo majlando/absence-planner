@@ -138,7 +138,7 @@ Approved holiday keeps the hours it cost when it was approved. A company day off
 
 We use **TDD** (test-driven development): write a failing test first, then the code that makes it pass.
 
-We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests: 26 unit tests (19 in the API, 7 in the client), 23 integration tests and 3 E2E tests. We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
+We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests: 26 unit tests (19 in the API, 7 in the client), 24 integration tests and 3 E2E tests. We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
 
 | Test | What it checks | Where | Run |
 |---|---|---|---|

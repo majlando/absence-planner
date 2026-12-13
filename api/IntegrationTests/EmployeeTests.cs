@@ -47,6 +47,21 @@ public class EmployeeTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task The_employee_list_has_only_employee_logins()
+    {
+        // Arrange
+        var accounting = await CreateUserAsync("acc10@example.com", Roles.Accounting);
+        await IdOfAsync("emp10@example.com", Roles.Employee);
+
+        // Act
+        var list = await accounting.GetFromJsonAsync<List<EmployeeResponse>>("/api/employees");
+
+        // Assert
+        Assert.Contains(list!, e => e.Email == "emp10@example.com");
+        Assert.DoesNotContain(list!, e => e.Email == "acc10@example.com" || e.Email == ApiFactory.AdminEmail);
+    }
+
+    [Fact]
     public async Task Nobody_changes_their_own_employment_or_balance()
     {
         // Arrange: An accounting user who is also an employee. The admin registers them.

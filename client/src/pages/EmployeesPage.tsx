@@ -12,7 +12,7 @@ export async function employeesLoader() {
   }
 }
 
-// All users. Users without employment details get a link to register them.
+// All employee logins. Those without employment details get a link to register them.
 export function EmployeesPage() {
   const employees = useLoaderData() as EmployeeResponse[]
 

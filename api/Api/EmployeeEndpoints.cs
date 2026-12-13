@@ -31,7 +31,7 @@ public static class EmployeeEndpoints
         // Only accounting and admins may use the rest.
         var accounting = employees.MapGroup("").RequireAuthorization(policy => policy.RequireRole(Roles.Accounting, Roles.Admin));
 
-        // All users. Name and dates are empty for users without employment details.
+        // All employee logins. Name and dates are empty for users without employment details.
         accounting.MapGet("", async (EmployeeService service) =>
                 (await service.GetAllAsync()).Select(u => new EmployeeResponse(
                     u.User.Id, u.User.Email, u.Employee?.Name, u.Employee?.StartDate, u.Employee?.EndDate)))
