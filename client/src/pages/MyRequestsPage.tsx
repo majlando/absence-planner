@@ -59,8 +59,9 @@ export function MyRequestsPage() {
   const check = result?.check
   // True while a form is being sent, so a double-click can't send it twice.
   const busy = useNavigation().state === 'submitting'
-  // A day clicked in My calendar on the home page (?date=yyyy-mm-dd) fills in both dates.
-  const date = useSearchParams()[0].get('date') ?? undefined
+  // A day clicked in My calendar on the home page (?date=yyyy-mm-dd) fills in both dates, until the request is sent.
+  const clicked = useSearchParams()[0].get('date') ?? undefined
+  const date = result?.sent ? undefined : clicked
 
   return (
     <>

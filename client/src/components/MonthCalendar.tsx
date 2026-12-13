@@ -18,41 +18,43 @@ export function MonthCalendar({ month, userId, requests, daysOff }: Props) {
         <Link to={`/?month=${addMonths(month, -1)}`}>← Previous month</Link>
         <Link to={`/?month=${addMonths(month, 1)}`}>Next month →</Link>
       </p>
-      <table className="calendar">
-        <thead>
-          <tr>
-            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((name) => (
-              <th key={name}>{name}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {weeks.map((week) => (
-            <tr key={week.find((day) => day)}>
-              {week.map((day, i) => {
-                if (!day) return <td key={i} className="off"></td>
-
-                const status = isOff(day) ? undefined : statusOn(requests, userId, day)
-                // A work day without holiday: click it to request holiday from that day.
-                const canRequest = !isOff(day) && !status
-                return (
-                  <td key={day} className={isOff(day) ? 'off' : undefined}>
-                    {canRequest ? (
-                      <Link to={`/requests?date=${day}`} title={`Request holiday on ${day}`}>
-                        {Number(day.slice(8))}
-                      </Link>
-                    ) : (
-                      Number(day.slice(8))
-                    )}
-                    {status === 'Approved' && <span className="approved" title={`${day}: Approved`}>A</span>}
-                    {status === 'Pending' && <span className="pending" title={`${day}: Pending`}>P</span>}
-                  </td>
-                )
-              })}
+      <div className="scroll">
+        <table className="calendar">
+          <thead>
+            <tr>
+              {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((name) => (
+                <th key={name}>{name}</th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {weeks.map((week) => (
+              <tr key={week.find((day) => day)}>
+                {week.map((day, i) => {
+                  if (!day) return <td key={i} className="off"></td>
+
+                  const status = isOff(day) ? undefined : statusOn(requests, userId, day)
+                  // A work day without holiday: click it to request holiday from that day.
+                  const canRequest = !isOff(day) && !status
+                  return (
+                    <td key={day} className={isOff(day) ? 'off' : undefined}>
+                      {canRequest ? (
+                        <Link to={`/requests?date=${day}`} title={`Request holiday on ${day}`}>
+                          {Number(day.slice(8))}
+                        </Link>
+                      ) : (
+                        Number(day.slice(8))
+                      )}
+                      {status === 'Approved' && <span className="approved" title={`${day}: Approved`}>A</span>}
+                      {status === 'Pending' && <span className="pending" title={`${day}: Pending`}>P</span>}
+                    </td>
+                  )
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p>Holiday this month: {holidayDays.length} days. Click a day to request holiday from it.</p>
     </>
   )

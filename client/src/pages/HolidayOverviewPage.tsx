@@ -67,39 +67,42 @@ export function HolidayOverviewPage() {
       {people.length === 0 ? (
         <p>No employees this month</p>
       ) : (
-        <table className="overview">
-          <thead>
-            <tr>
-              <th>Name</th>
-              {days.map((day) => (
-                <th key={day}>{Number(day.slice(8))}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {people.map(({ userId, name }) => (
-              <tr key={userId}>
-                <td>{name}</td>
-                {days.map((day) => {
-                  if (isOff(day)) return <td key={day} className="off"></td>
-
-                  const status = statusOn(requests, userId, day)
-                  if (status === 'Approved') return <td key={day} className="approved" title={`${name} ${day}: Approved`}>A</td>
-                  if (status === 'Pending') return <td key={day} className="pending" title={`${name} ${day}: Pending`}>P</td>
-                  return <td key={day}></td>
-                })}
+        // A wrapper, so the 31 day columns can scroll sideways on a phone.
+        <div className="scroll">
+          <table className="overview">
+            <thead>
+              <tr>
+                <th>Name</th>
+                {days.map((day) => (
+                  <th key={day}>{Number(day.slice(8))}</th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr>
-              <th>Away</th>
-              {days.map((day) => (
-                <th key={day}>{isOff(day) ? '' : awayOn(requests, day) || ''}</th>
+            </thead>
+            <tbody>
+              {people.map(({ userId, name }) => (
+                <tr key={userId}>
+                  <td>{name}</td>
+                  {days.map((day) => {
+                    if (isOff(day)) return <td key={day} className="off"></td>
+
+                    const status = statusOn(requests, userId, day)
+                    if (status === 'Approved') return <td key={day} className="approved" title={`${name} ${day}: Approved`}>A</td>
+                    if (status === 'Pending') return <td key={day} className="pending" title={`${name} ${day}: Pending`}>P</td>
+                    return <td key={day}></td>
+                  })}
+                </tr>
               ))}
-            </tr>
-          </tfoot>
-        </table>
+            </tbody>
+            <tfoot>
+              <tr>
+                <th>Away</th>
+                {days.map((day) => (
+                  <th key={day}>{isOff(day) ? '' : awayOn(requests, day) || ''}</th>
+                ))}
+              </tr>
+            </tfoot>
+          </table>
+        </div>
       )}
     </>
   )

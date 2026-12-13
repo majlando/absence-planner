@@ -25,7 +25,7 @@ export function Layout() {
   return (
     <>
       <header>
-        <strong>Absence Planner</strong>
+        <strong>Absence Planner · Business Esbjerg</strong>
         <span>{me.email}</span>
         <Form method="post" action="/logout">
           <button type="submit">Log out</button>

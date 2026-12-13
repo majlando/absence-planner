@@ -8,7 +8,7 @@ export function ErrorPage() {
   return (
     <main>
       <header>
-        <strong>Absence Planner</strong>
+        <strong>Absence Planner · Business Esbjerg</strong>
       </header>
       <h1>{notFound ? 'Page not found' : 'Something went wrong'}</h1>
       <p>

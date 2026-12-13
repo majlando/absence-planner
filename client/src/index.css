@@ -1,18 +1,41 @@
-/* The old system's colours: blue, green and grey. A bit darker, so white text is easy to read. */
+/* Business Esbjerg's colours, from businessesbjerg.com. Their font is a paid font, so we use the system font. */
 :root {
-  --blue: #1f5fa8;
-  --green: #1e7e34;
-  --light-green: #d4f5d4;
-  --teal: #2f7f8f;
-  --grey: #bdbdbd;
+  --navy: #023459;
+  --text: #051e35;
+  --terracotta: #bc5334;
+  --terracotta-dark: #a3472b;
+  --cream: #fffaf0;
+  --beige: #e9e1d6;
+  --light-beige: #f3ede2;
+  --ochre: #bb8c54;
+  --grey: #c8cdd2;
 }
 
 body {
-  max-width: 60rem;
+  max-width: 72rem;
   margin: 0 auto;
   padding: 1rem;
+  background: var(--cream);
+  color: var(--text);
   font-family: system-ui, sans-serif;
   line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--navy);
+  font-weight: 900;
+}
+
+a {
+  color: var(--navy);
+}
+
+/* Keyboard users can always see where they are */
+:focus-visible {
+  outline: 3px solid var(--terracotta);
+  outline-offset: 2px;
 }
 
 /* Top line: app name on the left, email and Log out on the right */
@@ -22,33 +45,32 @@ header {
   align-items: center;
   gap: 1rem;
   margin-bottom: 0.5rem;
-  padding: 0.5rem 1rem;
-  background: var(--blue);
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--navy);
   color: #fff;
-}
-
-h1 {
-  font-weight: 800;
 }
 
 header span {
   margin-left: auto;
 }
 
-a {
-  color: var(--blue);
-}
-
-/* Menu */
+/* Menu: the page you are on gets a terracotta line, like on businessesbjerg.com */
 nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 1.25rem;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid #ccc;
+  border-bottom: 1px solid var(--beige);
+}
+
+nav a {
+  padding-bottom: 0.2rem;
+  text-decoration: none;
 }
 
 nav a.active {
+  border-bottom: 3px solid var(--terracotta);
   font-weight: bold;
 }
 
@@ -58,7 +80,7 @@ nav a.active {
   gap: 1rem;
 }
 
-/* Month buttons in the holiday overview, like the old system. The shown month is darker. */
+/* Month buttons in the holiday overview, like the old system. The shown month is navy. */
 .months {
   display: flex;
   flex-wrap: wrap;
@@ -67,14 +89,14 @@ nav a.active {
 
 .months a {
   padding: 0.3rem 0.7rem;
-  border-radius: 4px;
-  background: var(--green);
-  color: #fff;
+  border-radius: 0.5rem;
+  background: var(--beige);
   text-decoration: none;
 }
 
 .months a.current {
-  background: var(--blue);
+  background: var(--navy);
+  color: #fff;
   font-weight: bold;
 }
 
@@ -82,26 +104,47 @@ nav a.active {
 label {
   display: block;
   margin-bottom: 0.75rem;
+  font-weight: 600;
 }
 
 input,
 select {
   display: block;
+  margin-top: 0.2rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--ochre);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--text);
   font: inherit;
+  font-weight: normal;
+}
+
+/* Fields in a form are wide enough for a full email address, but never wider than the screen */
+label input,
+label select {
+  width: min(100%, 22rem);
+  box-sizing: border-box;
 }
 
 input[type='checkbox'] {
   display: inline;
+  width: auto;
 }
 
 button {
-  font: inherit;
-  padding: 0.3rem 0.8rem;
+  padding: 0.4rem 1rem;
   border: 0;
-  border-radius: 4px;
-  background: var(--green);
+  border-radius: 0.5rem;
+  background: var(--terracotta);
   color: #fff;
+  font: inherit;
+  font-weight: bold;
   cursor: pointer;
+}
+
+button:hover {
+  background: var(--terracotta-dark);
 }
 
 button:disabled {
@@ -119,18 +162,24 @@ table {
   width: 100%;
   border-collapse: collapse;
   margin: 1rem 0;
+  background: #fff;
 }
 
 th,
 td {
   padding: 0.4rem;
   text-align: left;
-  border-bottom: 1px solid #ccc;
+  border-bottom: 1px solid var(--beige);
 }
 
 th {
-  background: var(--blue);
+  background: var(--navy);
   color: #fff;
+}
+
+/* Wide tables (overview, calendar) scroll sideways on small screens */
+.scroll {
+  overflow-x: auto;
 }
 
 /* Dates and values that shouldn't break over two lines */
@@ -138,21 +187,29 @@ th {
   white-space: nowrap;
 }
 
-/* Messages */
+/* Messages: errors in a light red box, "Saved" and "Sent" in a light green box */
+[role='alert'],
+[role='status'] {
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.5rem;
+}
+
 [role='alert'] {
-  color: #b00020;
+  background: #fbe4e4;
+  color: #9b1c1c;
 }
 
 [role='status'] {
-  color: #1b7f3b;
+  background: #e3f1e6;
+  color: #1d5e2c;
 }
 
-/* Holiday overview: one small column per day, rows white and light green like the old system */
+/* Holiday overview: one small column per day, rows white and light beige like the old system's stripes */
 .overview th,
 .overview td {
   padding: 0.2rem;
   text-align: center;
-  border: 1px solid #999;
+  border: 1px solid var(--beige);
 }
 
 .overview td:first-child {
@@ -161,7 +218,7 @@ th {
 }
 
 .overview tbody tr:nth-child(even) {
-  background: var(--light-green);
+  background: var(--light-beige);
 }
 
 /* My calendar on the home page: one box per day, Monday to Sunday */
@@ -173,7 +230,7 @@ th {
   width: 14%;
   height: 4.5rem;
   vertical-align: top;
-  border: 1px solid #999;
+  border: 1px solid var(--beige);
 }
 
 /* A free work day is a link to request holiday: the whole box can be clicked. */
@@ -187,20 +244,21 @@ th {
   display: block;
   width: 2.5rem;
   margin: 0.2rem auto;
-  border-radius: 6px;
+  border-radius: 0.5rem;
   line-height: 2.5rem;
   text-align: center;
 }
 
 /* Holiday days: A = approved, P = pending. Weekends and days off are grey. */
 .approved {
-  background: var(--teal);
+  background: var(--navy);
   color: #fff;
   font-weight: bold;
 }
 
 .pending {
-  background: #ffe08a;
+  background: var(--ochre);
+  color: var(--text);
   font-weight: bold;
 }
 

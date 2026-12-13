@@ -136,7 +136,7 @@ Version `v1.0.0`. Milestones M0–M9 are done. Ideas for later are under [Furthe
 - Transfer the 5th week: the employee asks on "Transfer holiday" to move up to 1 week of weeks 1–5 holiday to the next holiday year, and accounting approves or rejects it on "Pending requests". Business Esbjerg doesn't allow this today, but it is built for the future, as the clarifications ask
 - Holiday overview: everyone sees every employee's pending and approved holiday in a month view (names and dates only), and how many are away each day, like the old system's "Månedsoversigt". A button for each month of the holiday year (September–August)
 - Weekends, public holidays and company days off are grey in the calendar and the overview
-- The look follows the old system: blue headers, green buttons and white and light-green rows
+- The look follows Business Esbjerg's own site (businessesbjerg.com): navy, terracotta and cream. The layout of the calendar and the overview follows the old system
 - No money: the system only keeps track of time. Salaries and holiday pay are handled by the payroll system (the DKK holiday liability from `v0.6.0` was removed)
 
 ### Known bugs
