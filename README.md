@@ -21,9 +21,11 @@ Demo data: set `SEED_DEMO_DATA=true` in `.env`. It adds `accounting@example.com`
 
 ## Deployed system
 
-Client: https://157-180-25-21.sslip.io · Swagger: https://157-180-25-21.sslip.io/swagger
+Client: https://optaget.dk · Swagger: https://optaget.dk/swagger
 
 It runs on a Hetzner server in the EU, with the same Docker Compose setup as above. Caddy in front of it handles HTTPS. Only ports 22, 80 and 443 are open.
+
+The PostgreSQL database runs on the same server, in its own Docker container. It can't be reached from the internet.
 
 To update the server: `git pull`, then `docker compose up --build -d`.
 
@@ -54,7 +56,7 @@ In Swagger, log in with `POST /api/auth/login`, then paste the token in **Author
 | **Accounting** | Same as Employee, plus: see all employees and register their start date and work schedule, see everyone's balances, add opening balances and corrections, approve or reject holiday requests |
 | **Admin** | Same as Accounting, plus: manage users, see the holiday rules and manage company days off |
 
-Deactivated users are logged out and can't log in. Users whose role or email changes must log in again. An admin can't deactivate themselves or remove their own admin role. Nobody can approve or reject their own holiday request.
+Deactivated users are logged out and can't log in. Users whose role or email changes must log in again. An admin can't deactivate themselves or remove their own admin role. Nobody can approve or reject their own holiday request, or change their own employment details, work schedule or holiday balance.
 
 ### Pages
 
@@ -79,10 +81,12 @@ Deactivated users are logged out and can't log in. Users whose role or email cha
 | `GET /api/calendar/{year}` (days off) | Logged in |
 | `POST /api/calendar/company-days`, `DELETE /api/calendar/company-days/{id}` | Admin |
 | `GET /api/employees/{userId}` | Accounting, Admin, or the user themselves |
-| `GET /api/employees`, `PUT /api/employees/{userId}` | Accounting, Admin |
-| `POST /api/employees/{userId}/schedules` | Accounting, Admin |
+| `GET /api/employees` | Accounting, Admin |
+| `PUT /api/employees/{userId}` | Accounting, Admin (not their own) |
+| `POST /api/employees/{userId}/schedules` | Accounting, Admin (not their own) |
 | `GET /api/balances/{userId}` | Accounting, Admin, or the user themselves |
-| `GET /api/balances`, `POST /api/balances/{userId}/entries` | Accounting, Admin |
+| `GET /api/balances` | Accounting, Admin |
+| `POST /api/balances/{userId}/entries` | Accounting, Admin (not their own) |
 | `POST /api/requests/check`, `POST /api/requests`, `GET /api/requests/mine`, `GET /api/requests?from=&to=` (overview: names and dates only) | Logged in |
 | `POST /api/requests/{id}/withdraw` | The user who made the request |
 | `GET /api/requests/pending`, `POST /api/requests/{id}/approve`, `POST /api/requests/{id}/reject` | Accounting, Admin (not their own request) |
@@ -123,7 +127,7 @@ Approved holiday keeps the hours it cost when it was approved. A company day off
 
 We use **TDD** (test-driven development): write a failing test first, then the code that makes it pass.
 
-We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests (about 24, 19 and 3). We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
+We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests: 25 unit tests (19 in the API, 6 in the client), 23 integration tests and 3 E2E tests. We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
 
 | Test | What it checks | Where | Run |
 |---|---|---|---|
@@ -132,6 +136,14 @@ We follow the **testing pyramid**: many fast unit tests, fewer integration tests
 | E2E | Main flows in a real browser: log in, register an employee, request and approve holiday | `e2e` | `docker compose up -d --build` → `cd e2e` → `npm test` |
 
 All tests run on every pull request (GitHub Actions). A pull request can't be merged until they pass.
+
+## Code reviews
+
+Every change goes into `main` through a pull request. Nobody can push straight to `main`.
+
+We work alone, so we review our own pull requests. Before merging, we read the **Files changed** tab and fix anything that looks wrong. The tests must also pass first (see above).
+
+One pull request was also approved by someone else: [#52 Add holiday requests API](../../pull/52).
 
 ## GitHub Project board
 

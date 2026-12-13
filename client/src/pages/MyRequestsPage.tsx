@@ -1,4 +1,4 @@
-import { Form, redirect, useActionData, useLoaderData, type ActionFunctionArgs } from 'react-router'
+import { Form, redirect, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs } from 'react-router'
 import { api, errorMessages } from '../api/index.ts'
 import type { RequestCheckResponse, RequestResponse } from '../api/ApiClient.ts'
 import { accountLabel, accounts, BalanceTable } from '../components/BalanceTable.tsx'
@@ -48,6 +48,8 @@ export function MyRequestsPage() {
   const requests = useLoaderData() as RequestResponse[]
   const result = useActionData() as ActionResult | undefined
   const check = result?.check
+  // True while a form is being sent, so a double-click can't send it twice.
+  const busy = useNavigation().state === 'submitting'
 
   return (
     <>
@@ -78,10 +80,10 @@ export function MyRequestsPage() {
         <label>
           End date <input name="endDate" type="date" required />
         </label>
-        <button type="submit" name="intent" value="check">
+        <button type="submit" name="intent" value="check" disabled={busy}>
           Check
         </button>{' '}
-        <button type="submit" name="intent" value="send">
+        <button type="submit" name="intent" value="send" disabled={busy}>
           Send
         </button>
       </Form>
@@ -134,7 +136,7 @@ export function MyRequestsPage() {
                   {r.status === 'Pending' && (
                     <Form method="post">
                       <input type="hidden" name="id" value={r.id} />
-                      <button type="submit" name="intent" value="withdraw">
+                      <button type="submit" name="intent" value="withdraw" disabled={busy}>
                         Withdraw
                       </button>
                     </Form>

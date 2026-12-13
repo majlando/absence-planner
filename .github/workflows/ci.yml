@@ -30,7 +30,8 @@ jobs:
       - run: npm run build
 
   e2e:
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: Playwright can't install its fonts on Ubuntu 26.04 yet.
+    runs-on: ubuntu-24.04
     needs: [api, client]
     steps:
       - uses: actions/checkout@v4
