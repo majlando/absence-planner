@@ -1,4 +1,5 @@
 import type { EmployeeDetailsResponse, ScheduleResponse } from '../api/ApiClient.ts'
+import { formatDate } from './calendar.ts'
 
 // Shows a user's employment details and work schedules.
 // Used by both the employee page (accounting) and the "My profile" page.
@@ -20,8 +21,8 @@ export function EmploymentDetails({ details }: { details: EmployeeDetailsRespons
   return (
     <>
       <p>Name: {details.name}</p>
-      <p>Start date: {details.startDate}</p>
-      <p>End date: {details.endDate ?? 'None'}</p>
+      <p>Start date: {formatDate(details.startDate)}</p>
+      <p>End date: {details.endDate ? formatDate(details.endDate) : 'None'}</p>
 
       <h2>Work schedules</h2>
       <p>Hours per weekday. A schedule is used from its start date until the next one starts.</p>
@@ -38,7 +39,7 @@ export function EmploymentDetails({ details }: { details: EmployeeDetailsRespons
         <tbody>
           {details.schedules.map((schedule) => (
             <tr key={schedule.startDate}>
-              <td>{schedule.startDate}</td>
+              <td>{formatDate(schedule.startDate)}</td>
               {weekdays.map((day) => (
                 <td key={day.key}>{schedule[day.key]}</td>
               ))}

@@ -1,6 +1,7 @@
 import { Link, redirect, useLoaderData } from 'react-router'
 import { api } from '../api/index.ts'
 import type { EmployeeResponse } from '../api/ApiClient.ts'
+import { formatDate } from '../components/calendar.ts'
 
 // Only accounting and admins may see this page. Others are sent to the home page.
 export async function employeesLoader() {
@@ -35,8 +36,8 @@ export function EmployeesPage() {
                 <Link to={`/employees/${employee.userId}`}>{employee.name ?? 'Register employment'}</Link>
               </td>
               <td>{employee.email}</td>
-              <td>{employee.startDate}</td>
-              <td>{employee.endDate}</td>
+              <td>{formatDate(employee.startDate)}</td>
+              <td>{formatDate(employee.endDate)}</td>
             </tr>
           ))}
         </tbody>

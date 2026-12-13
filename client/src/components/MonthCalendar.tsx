@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import type { RequestResponse } from '../api/ApiClient.ts'
 import { today } from './BalanceTable.tsx'
-import { addMonths, dayOffName, isWeekend, monthName, statusOn, weeksOf, type DayOff } from './calendar.ts'
+import { addMonths, dayOffName, formatDate, isWeekend, monthName, statusOn, weeksOf, type DayOff } from './calendar.ts'
 
 type Props = { month: string; userId: string; requests: RequestResponse[]; daysOff: DayOff[] }
 
@@ -47,9 +47,9 @@ export function MonthCalendar({ month, userId, requests, daysOff }: Props) {
                     .filter(Boolean)
                     .join(' ')
                   return (
-                    <td key={day} className={className || undefined} title={status ? `${day}: ${status}` : dayOffName(daysOff, day)}>
+                    <td key={day} className={className || undefined} title={status ? `${formatDate(day)}: ${status}` : dayOffName(daysOff, day)}>
                       {canRequest ? (
-                        <Link to={`/requests?date=${day}`} title={`Request holiday on ${day}`}>
+                        <Link to={`/requests?date=${day}`} title={`Request holiday on ${formatDate(day)}`}>
                           {Number(day.slice(8))}
                         </Link>
                       ) : (

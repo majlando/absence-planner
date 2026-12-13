@@ -3,6 +3,7 @@ import { api, errorMessages } from '../api/index.ts'
 import type { RequestResponse, TransferResponse } from '../api/ApiClient.ts'
 import { accountLabel, holidayYearLabel } from '../components/BalanceTable.tsx'
 import { ConfirmButton } from '../components/ConfirmButton.tsx'
+import { formatDate } from '../components/calendar.ts'
 
 type PendingData = { requests: RequestResponse[]; transfers: TransferResponse[] }
 
@@ -93,11 +94,11 @@ export function PendingRequestsPage() {
                 <td>{r.name}</td>
                 <td>{r.status === 'CancelRequested' ? 'Cancel holiday' : 'Holiday'}</td>
                 <td>{accountLabel(r.account)}</td>
-                <td>{r.startDate}</td>
-                <td>{r.endDate}</td>
+                <td>{formatDate(r.startDate)}</td>
+                <td>{formatDate(r.endDate)}</td>
                 <td className="num">{r.hours.toFixed(2)}</td>
                 <td>
-                  <Decision id={r.id} kind="request" what={`${r.name}, ${r.startDate} – ${r.endDate}`} />
+                  <Decision id={r.id} kind="request" what={`${r.name}, ${formatDate(r.startDate)} – ${formatDate(r.endDate)}`} />
                 </td>
               </tr>
             ))}

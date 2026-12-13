@@ -1,4 +1,5 @@
 import type { BalanceResponse } from '../api/ApiClient.ts'
+import { formatDate } from './calendar.ts'
 
 // Shows holiday balances in hours. Used by the home page and the employee page.
 
@@ -61,10 +62,10 @@ export function BalanceTable({ balances }: { balances: BalanceResponse[] }) {
             <td className="num">{b.earned.toFixed(2)}</td>
             <td className="num">{b.used.toFixed(2)}</td>
             <td className="num">{b.remaining.toFixed(2)}</td>
-            <td>{b.usableFrom}</td>
+            <td>{formatDate(b.usableFrom)}</td>
             <td>
               {/* e.g. "2026-12-31 (soon)": holiday left that expires within 3 months */}
-              {b.expires} {expiresSoon(b, today()) && <strong>(soon)</strong>}
+              {formatDate(b.expires)} {expiresSoon(b, today()) && <strong>(soon)</strong>}
             </td>
           </tr>
         ))}

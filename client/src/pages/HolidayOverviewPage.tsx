@@ -6,6 +6,7 @@ import {
   addMonths,
   dayOffName,
   daysOf,
+  formatDate,
   daysOffIn,
   holidayYearMonths,
   isWeekend,
@@ -105,7 +106,7 @@ export function HolidayOverviewPage() {
                       <td
                         key={day}
                         className={off ? 'bar off' : 'bar'}
-                        title={off ? dayOffName(daysOff, day) : `${name} ${day}: ${status}`}
+                        title={off ? dayOffName(daysOff, day) : `${name} ${formatDate(day)}: ${status}`}
                       >
                         <span className={className}>{start ? status[0] : ''}</span>
                       </td>

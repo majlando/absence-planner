@@ -3,6 +3,13 @@ import { api } from '../api/index.ts'
 // Month helpers for the holiday overview and the calendar on the home page.
 // A month is written yyyy-mm and a day yyyy-mm-dd. Such dates can be compared as text.
 
+// A date shown the Danish way, day first: formatDate('2027-02-15') = '15-02-2027'. Empty when there is no date.
+export function formatDate(date: string | null | undefined) {
+  if (!date) return ''
+  const [year, month, day] = date.split('-')
+  return `${day}-${month}-${year}`
+}
+
 // The month from the address, e.g. ?month=2026-08. Default is this month.
 export function monthFrom(url: string) {
   const fromAddress = new URL(url).searchParams.get('month') ?? ''

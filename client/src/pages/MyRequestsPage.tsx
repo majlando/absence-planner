@@ -4,6 +4,7 @@ import type { BalanceResponse, RequestCheckResponse, RequestResponse } from '../
 import { accountLabel, accounts, BalanceTable, today, usableNow } from '../components/BalanceTable.tsx'
 import { ConfirmButton } from '../components/ConfirmButton.tsx'
 import { StatusLabel } from '../components/StatusLabel.tsx'
+import { formatDate } from '../components/calendar.ts'
 
 type MyRequestsData = { requests: RequestResponse[]; balances: BalanceResponse[] }
 
@@ -141,8 +142,8 @@ export function MyRequestsPage() {
             {requests.map((r) => (
               <tr key={r.id}>
                 <td>{accountLabel(r.account)}</td>
-                <td>{r.startDate}</td>
-                <td>{r.endDate}</td>
+                <td>{formatDate(r.startDate)}</td>
+                <td>{formatDate(r.endDate)}</td>
                 <td className="num">{r.hours.toFixed(2)}</td>
                 <td>
                   <StatusLabel status={r.status} />

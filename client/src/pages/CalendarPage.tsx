@@ -2,6 +2,7 @@ import { Form, Link, redirect, useActionData, useLoaderData, type ActionFunction
 import { api, errorMessages } from '../api/index.ts'
 import type { DayOffResponse } from '../api/ApiClient.ts'
 import { ConfirmButton } from '../components/ConfirmButton.tsx'
+import { formatDate } from '../components/calendar.ts'
 
 // The year comes from the address, e.g. /calendar?year=2027. Default is this year.
 export async function calendarLoader({ request }: LoaderFunctionArgs) {
@@ -56,7 +57,7 @@ export function CalendarPage() {
         <tbody>
           {days.map((day) => (
             <tr key={day.date}>
-              <td>{day.date}</td>
+              <td>{formatDate(day.date)}</td>
               <td>{day.name}</td>
               <td>{day.companyDayId ? 'Company day off' : 'Public holiday'}</td>
               <td>
