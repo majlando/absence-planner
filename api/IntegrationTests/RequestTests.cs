@@ -104,6 +104,24 @@ public class RequestTests(FixedDateApiFactory factory) : IClassFixture<FixedDate
     }
 
     [Fact]
+    public async Task The_overview_lists_everyone_employed_in_the_month()
+    {
+        // Arrange: One employee without holiday, and one who left before August.
+        var (employee, id) = await EmployeeAsync("r18@example.com");
+        var leftId = await IdOfAsync("r18left@example.com", Roles.Employee);
+        var admin = await factory.LoginAsAdminAsync();
+        await admin.PutAsJsonAsync($"/api/employees/{leftId}",
+            new EmployeeRequest("Left", new DateOnly(2025, 1, 1), new DateOnly(2026, 6, 30)));
+
+        // Act
+        var people = await employee.GetFromJsonAsync<List<OverviewPerson>>("/api/requests/people?from=2026-08-01&to=2026-08-31");
+
+        // Assert
+        Assert.Contains(people!, p => p.UserId == id);
+        Assert.DoesNotContain(people!, p => p.UserId == leftId);
+    }
+
+    [Fact]
     public async Task Overlapping_requests_cant_both_be_approved()
     {
         // Arrange: A double-click on "Send" can save the same request twice.

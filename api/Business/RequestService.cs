@@ -82,6 +82,13 @@ public class RequestService(
         await WithNamesAsync(await requests.GetBetweenAsync(from, to,
             [RequestStatuses.Pending, RequestStatuses.Approved, RequestStatuses.CancelRequested]));
 
+    // Everyone employed at some point from "from" to "to", for the holiday overview.
+    public async Task<List<Employee>> GetPeopleAsync(DateOnly from, DateOnly to) =>
+        (await employees.GetAllAsync())
+            .Where(e => e.StartDate <= to && (e.EndDate is null || e.EndDate >= from))
+            .OrderBy(e => e.Name)
+            .ToList();
+
     public async Task<string?> WithdrawAsync(Guid id) =>
         await requests.ChangeStatusAsync(id, RequestStatuses.Pending, RequestStatuses.Withdrawn, null) ? null : OnlyPending;
 

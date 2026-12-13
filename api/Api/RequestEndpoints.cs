@@ -94,6 +94,11 @@ public static class RequestEndpoints
                     n.Request.UserId, n.Name, n.Request.StartDate, n.Request.EndDate, OverviewStatus(n.Request.Status))))
             .Produces<IEnumerable<OverviewResponse>>();
 
+        // Everyone employed in the period, so the overview also shows who is at work. Only names, like above.
+        requests.MapGet("/people", async (DateOnly from, DateOnly to, RequestService service) =>
+                (await service.GetPeopleAsync(from, to)).Select(e => new OverviewPerson(e.UserId, e.Name)))
+            .Produces<IEnumerable<OverviewPerson>>();
+
         // Only accounting and admins may use the rest. They answer new requests and cancellations.
         var accounting = requests.MapGroup("").RequireAuthorization(policy => policy.RequireRole(Roles.Accounting, Roles.Admin));
 
@@ -155,6 +160,9 @@ public record RequestCheckResponse(decimal Hours, List<BalanceResponse> Balances
 public record RequestResponse(
     Guid Id, Guid UserId, string Name, string Account, DateOnly StartDate, DateOnly EndDate,
     decimal Hours, string Status, string? Comment);
+
+// One row in the holiday overview.
+public record OverviewPerson(Guid UserId, string Name);
 
 // One request in the holiday overview.
 public record OverviewResponse(Guid UserId, string Name, DateOnly StartDate, DateOnly EndDate, string Status);
