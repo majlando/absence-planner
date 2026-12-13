@@ -8,11 +8,13 @@ public record UserWithEmployee(User User, Employee? Employee);
 // The methods that change data return an error message, or null when everything went well.
 public class EmployeeService(IEmployeeRepository employees, IUserRepository users, IHolidayEntryRepository entries)
 {
-    // All users, so accounting can also see who has no employment details yet.
+    // All employee logins, so accounting can also see who has no employment details yet.
+    // The accountant and system owner logins are left out: their own holiday is on their employee login.
     public async Task<List<UserWithEmployee>> GetAllAsync()
     {
         var all = await employees.GetAllAsync();
         return (await users.GetAllAsync())
+            .Where(u => u.Role == Roles.Employee)
             .Select(u => new UserWithEmployee(u, all.FirstOrDefault(e => e.UserId == u.Id)))
             .ToList();
     }

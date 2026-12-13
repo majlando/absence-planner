@@ -10,7 +10,7 @@ function apiAnswers(status: number) {
 
 function logIn() {
   render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/login'] })} />)
-  fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'anna@example.com' } })
+  fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'anne@businessesbjerg.com' } })
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'wrong' } })
   fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
 }
