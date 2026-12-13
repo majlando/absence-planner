@@ -25,6 +25,8 @@ Client: https://optaget.dk · Swagger: https://optaget.dk/swagger
 
 It runs on a Hetzner server in the EU, with the same Docker Compose setup as above. Caddy in front of it handles HTTPS. Only ports 22, 80 and 443 are open.
 
+The PostgreSQL database runs on the same server, in its own Docker container. It can't be reached from the internet.
+
 To update the server: `git pull`, then `docker compose up --build -d`.
 
 ## Development
