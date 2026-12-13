@@ -106,7 +106,7 @@ public class RequestService(
             return error;
 
         if (request.Status == RequestStatuses.CancelRequested)
-            return await ApproveCancelAsync(request, comment);
+            return await ApproveCancelAsync(request, comment, today);
 
         // A day can only be holiday once. Two requests for the same days can be sent by a double-click.
         var approved = (await requests.GetForUserAsync(request.UserId))
@@ -162,8 +162,12 @@ public class RequestService(
     // Gives the hours back: new Used entries with plus hours, because entries are never changed.
     // The request's Used entries are found by its start date. Two approved requests can't overlap,
     // and an earlier cancelled request on the same date adds up to 0.
-    private async Task<string?> ApproveCancelAsync(HolidayRequest request, string? comment)
+    private async Task<string?> ApproveCancelAsync(HolidayRequest request, string? comment, DateOnly today)
     {
+        // By law, holiday that has started can't be cancelled. Accounting can reject the cancellation instead.
+        if (request.StartDate <= today)
+            return "The holiday has started, so it can't be cancelled";
+
         var used = (await entries.GetAsync(request.UserId))
             .Where(e => e.Type == EntryTypes.Used && e.Account == request.Account && e.Date == request.StartDate)
             .GroupBy(e => e.PeriodStart)
