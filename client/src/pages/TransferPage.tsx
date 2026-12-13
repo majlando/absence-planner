@@ -1,0 +1,102 @@
+import { Form, redirect, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs } from 'react-router'
+import { api, errorMessages } from '../api/index.ts'
+import type { BalanceResponse, TransferResponse } from '../api/ApiClient.ts'
+
+type TransferData = { years: BalanceResponse[]; transfers: TransferResponse[] }
+
+// The weeks 1–5 holiday years with hours left, and the user's own transfers.
+export async function transferLoader() {
+  try {
+    const me = await api.api.getApiAuthMe()
+    const balances = await api.api.getApiBalances(me.data.id)
+    const transfers = await api.api.getApiTransfersMine()
+    const years = balances.data.filter((b) => b.account === 'Weeks1To5' && b.remaining > 0)
+    return { years, transfers: transfers.data }
+  } catch (failed) {
+    // 404 means no employment details are registered yet.
+    if (failed instanceof Response && failed.status === 404) return { years: [], transfers: [] }
+    return redirect('/login')
+  }
+}
+
+export async function transferAction({ request }: ActionFunctionArgs) {
+  const form = await request.formData()
+  try {
+    await api.api.postApiTransfers({ periodStart: String(form.get('periodStart')), hours: Number(form.get('hours')) })
+  } catch (failed) {
+    return { errors: await errorMessages(failed) }
+  }
+  return { errors: [], sent: true }
+}
+
+export function TransferPage() {
+  const { years, transfers } = useLoaderData() as TransferData
+  const result = useActionData() as { errors: string[]; sent?: boolean } | undefined
+  // True while the form is being sent, so a double-click can't send it twice.
+  const busy = useNavigation().state === 'submitting'
+
+  return (
+    <>
+      <h1>Transfer holiday</h1>
+      <p>
+        You can ask to move up to 1 week of weeks 1–5 holiday to the next holiday year. Accounting approves or
+        rejects it.
+      </p>
+      {result?.sent && <p role="status">Transfer sent</p>}
+      {result?.errors.map((error) => (
+        <p role="alert" key={error}>
+          {error}
+        </p>
+      ))}
+
+      {years.length === 0 ? (
+        <p>No weeks 1–5 holiday left to transfer</p>
+      ) : (
+        <Form method="post" aria-label="Transfer holiday" key={transfers.length}>
+          <label>
+            From holiday year{' '}
+            <select name="periodStart">
+              {years.map((y) => (
+                <option key={y.periodStart} value={y.periodStart}>
+                  {y.periodStart} ({y.remaining.toFixed(2)} hours left)
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Hours <input name="hours" type="number" step="0.01" min="0.01" required />
+          </label>
+          <button type="submit" disabled={busy}>
+            Ask
+          </button>
+        </Form>
+      )}
+
+      <h2>My transfers</h2>
+      {transfers.length === 0 ? (
+        <p>No transfers yet</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>From holiday year</th>
+              <th>Hours</th>
+              <th>Status</th>
+              <th>Comment</th>
+            </tr>
+          </thead>
+          <tbody>
+            {transfers.map((t) => (
+              <tr key={t.id}>
+                <td>{t.periodStart}</td>
+                <td>{t.hours.toFixed(2)}</td>
+                <td>{t.status}</td>
+                <td>{t.comment}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </>
+  )
+}

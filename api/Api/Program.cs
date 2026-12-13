@@ -102,6 +102,7 @@ app.MapCalendarEndpoints();
 app.MapEmployeeEndpoints();
 app.MapBalanceEndpoints();
 app.MapRequestEndpoints();
+app.MapTransferEndpoints();
 
 app.Run();
 

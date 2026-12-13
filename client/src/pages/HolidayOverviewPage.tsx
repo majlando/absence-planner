@@ -48,6 +48,12 @@ export function statusOn(requests: OverviewResponse[], userId: string, day: stri
   return requests.find((r) => r.userId === userId && r.startDate <= day && day <= r.endDate)?.status
 }
 
+// How many people have approved holiday on the day.
+export function awayOn(requests: OverviewResponse[], day: string) {
+  const away = requests.filter((r) => r.status === 'Approved' && r.startDate <= day && day <= r.endDate)
+  return new Set(away.map((r) => r.userId)).size
+}
+
 function isWeekend(day: string) {
   const weekday = new Date(`${day}T00:00`).getDay()
   return weekday === 0 || weekday === 6
@@ -68,7 +74,7 @@ export function HolidayOverviewPage() {
       </p>
       <p>
         <span className="approved">A</span> Approved <span className="pending">P</span> Pending{' '}
-        <span className="weekend">&nbsp;&nbsp;</span> Weekend
+        <span className="weekend">&nbsp;&nbsp;</span> Weekend. The last row shows how many are away (approved) each day.
       </p>
 
       {people.length === 0 ? (
@@ -99,6 +105,14 @@ export function HolidayOverviewPage() {
               </tr>
             ))}
           </tbody>
+          <tfoot>
+            <tr>
+              <th>Away</th>
+              {days.map((day) => (
+                <th key={day}>{isWeekend(day) ? '' : awayOn(requests, day) || ''}</th>
+              ))}
+            </tr>
+          </tfoot>
         </table>
       )}
     </>

@@ -50,6 +50,7 @@ public static class HolidayCalculator
             ?? throw new InvalidOperationException("The employee has no work schedule");
     }
 
-    private static decimal WeekHours(WorkSchedule s) =>
+    // The hours of one work week, Monday to Friday.
+    public static decimal WeekHours(WorkSchedule s) =>
         s.Monday + s.Tuesday + s.Wednesday + s.Thursday + s.Friday;
 }

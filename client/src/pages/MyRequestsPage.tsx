@@ -1,7 +1,7 @@
 import { Form, redirect, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs } from 'react-router'
 import { api, errorMessages } from '../api/index.ts'
 import type { RequestCheckResponse, RequestResponse } from '../api/ApiClient.ts'
-import { accountLabel, accounts, BalanceTable } from '../components/BalanceTable.tsx'
+import { accountLabel, accounts, BalanceTable, today } from '../components/BalanceTable.tsx'
 
 // The logged-in user's own holiday requests.
 export async function myRequestsLoader() {
@@ -16,7 +16,7 @@ export async function myRequestsLoader() {
 // What the action returns. check is there after "Check", sent after "Send".
 type ActionResult = { errors: string[]; account?: string; check?: RequestCheckResponse; sent?: boolean }
 
-// The page has three buttons: "Check" and "Send" in the request form, and "Withdraw" per row.
+// The page has four buttons: "Check" and "Send" in the request form, and "Withdraw" or "Cancel" per row.
 export async function myRequestsAction({ request }: ActionFunctionArgs): Promise<ActionResult> {
   const form = await request.formData()
   const intent = form.get('intent')
@@ -28,6 +28,10 @@ export async function myRequestsAction({ request }: ActionFunctionArgs): Promise
   try {
     if (intent === 'withdraw') {
       await api.api.postApiRequestsWithdraw(String(form.get('id')))
+      return { errors: [] }
+    }
+    if (intent === 'cancel') {
+      await api.api.postApiRequestsCancel(String(form.get('id')))
       return { errors: [] }
     }
     if (intent === 'send') {
@@ -42,6 +46,11 @@ export async function myRequestsAction({ request }: ActionFunctionArgs): Promise
     if (failed instanceof Response && failed.status === 404) return { errors: ['No employment registered'] }
     return { errors: await errorMessages(failed) }
   }
+}
+
+// "CancelRequested" is shown as "Cancel requested".
+function statusLabel(status: string) {
+  return status === 'CancelRequested' ? 'Cancel requested' : status
 }
 
 export function MyRequestsPage() {
@@ -130,7 +139,7 @@ export function MyRequestsPage() {
                 <td>{r.startDate}</td>
                 <td>{r.endDate}</td>
                 <td>{r.hours.toFixed(2)}</td>
-                <td>{r.status}</td>
+                <td>{statusLabel(r.status)}</td>
                 <td>{r.comment}</td>
                 <td>
                   {r.status === 'Pending' && (
@@ -138,6 +147,15 @@ export function MyRequestsPage() {
                       <input type="hidden" name="id" value={r.id} />
                       <button type="submit" name="intent" value="withdraw" disabled={busy}>
                         Withdraw
+                      </button>
+                    </Form>
+                  )}
+                  {/* Approved holiday that hasn't started: ask accounting to cancel it. */}
+                  {r.status === 'Approved' && r.startDate > today() && (
+                    <Form method="post">
+                      <input type="hidden" name="id" value={r.id} />
+                      <button type="submit" name="intent" value="cancel" disabled={busy}>
+                        Cancel
                       </button>
                     </Form>
                   )}

@@ -1,28 +1,35 @@
 import { Form, redirect, useActionData, useLoaderData, type ActionFunctionArgs } from 'react-router'
 import { api, errorMessages } from '../api/index.ts'
-import type { RequestResponse } from '../api/ApiClient.ts'
+import type { RequestResponse, TransferResponse } from '../api/ApiClient.ts'
 import { accountLabel } from '../components/BalanceTable.tsx'
+
+type PendingData = { requests: RequestResponse[]; transfers: TransferResponse[] }
 
 // Only accounting and admins may see this page. Others are sent to the home page.
 export async function pendingRequestsLoader() {
   try {
-    const response = await api.api.getApiRequestsPending()
-    return response.data
+    const requests = await api.api.getApiRequestsPending()
+    const transfers = await api.api.getApiTransfersPending()
+    return { requests: requests.data, transfers: transfers.data }
   } catch {
     return redirect('/')
   }
 }
 
-// Each row has an "Approve" and a "Reject" button. The "intent" button value says which one was clicked.
+// Each row has an "Approve" and a "Reject" button. The "intent" button value says which one was clicked,
+// and the hidden "kind" field says if the row is a holiday request or a transfer.
 export async function pendingRequestsAction({ request }: ActionFunctionArgs) {
   const form = await request.formData()
   const id = String(form.get('id'))
   const decision = { comment: String(form.get('comment')) || null } // empty field = no comment
+  const approve = form.get('intent') === 'approve'
   try {
-    if (form.get('intent') === 'approve') {
-      await api.api.postApiRequestsApprove(id, decision)
+    if (form.get('kind') === 'transfer') {
+      if (approve) await api.api.postApiTransfersApprove(id, decision)
+      else await api.api.postApiTransfersReject(id, decision)
     } else {
-      await api.api.postApiRequestsReject(id, decision)
+      if (approve) await api.api.postApiRequestsApprove(id, decision)
+      else await api.api.postApiRequestsReject(id, decision)
     }
   } catch (failed) {
     return { errors: await errorMessages(failed) }
@@ -30,8 +37,25 @@ export async function pendingRequestsAction({ request }: ActionFunctionArgs) {
   return { errors: [] }
 }
 
+// The comment field and the two buttons in each row.
+function Decision({ id, kind }: { id: string; kind: 'request' | 'transfer' }) {
+  return (
+    <Form method="post">
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="kind" value={kind} />
+      <input name="comment" aria-label="Comment" placeholder="Comment" maxLength={500} />
+      <button type="submit" name="intent" value="approve">
+        Approve
+      </button>{' '}
+      <button type="submit" name="intent" value="reject">
+        Reject
+      </button>
+    </Form>
+  )
+}
+
 export function PendingRequestsPage() {
-  const requests = useLoaderData() as RequestResponse[]
+  const { requests, transfers } = useLoaderData() as PendingData
   const result = useActionData() as { errors: string[] } | undefined
 
   return (
@@ -43,6 +67,7 @@ export function PendingRequestsPage() {
         </p>
       ))}
 
+      <h2>Holiday</h2>
       {requests.length === 0 ? (
         <p>No pending requests</p>
       ) : (
@@ -50,6 +75,7 @@ export function PendingRequestsPage() {
           <thead>
             <tr>
               <th>Name</th>
+              <th>Asks for</th>
               <th>Account</th>
               <th>Start date</th>
               <th>End date</th>
@@ -61,21 +87,41 @@ export function PendingRequestsPage() {
             {requests.map((r) => (
               <tr key={r.id}>
                 <td>{r.name}</td>
+                <td>{r.status === 'CancelRequested' ? 'Cancel holiday' : 'Holiday'}</td>
                 <td>{accountLabel(r.account)}</td>
                 <td>{r.startDate}</td>
                 <td>{r.endDate}</td>
                 <td>{r.hours.toFixed(2)}</td>
                 <td>
-                  <Form method="post">
-                    <input type="hidden" name="id" value={r.id} />
-                    <input name="comment" aria-label="Comment" placeholder="Comment" maxLength={500} />
-                    <button type="submit" name="intent" value="approve">
-                      Approve
-                    </button>{' '}
-                    <button type="submit" name="intent" value="reject">
-                      Reject
-                    </button>
-                  </Form>
+                  <Decision id={r.id} kind="request" />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      <h2>Transfers to the next holiday year</h2>
+      {transfers.length === 0 ? (
+        <p>No pending transfers</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>From holiday year</th>
+              <th>Hours</th>
+              <th>Decision</th>
+            </tr>
+          </thead>
+          <tbody>
+            {transfers.map((t) => (
+              <tr key={t.id}>
+                <td>{t.name}</td>
+                <td>{t.periodStart}</td>
+                <td>{t.hours.toFixed(2)}</td>
+                <td>
+                  <Decision id={t.id} kind="transfer" />
                 </td>
               </tr>
             ))}

@@ -13,6 +13,7 @@ import { LoginPage, loginAction } from './pages/LoginPage.tsx'
 import { PasswordPage, passwordAction } from './pages/PasswordPage.tsx'
 import { ProfilePage, profileLoader } from './pages/ProfilePage.tsx'
 import { RulesPage, rulesLoader } from './pages/RulesPage.tsx'
+import { TransferPage, transferAction, transferLoader } from './pages/TransferPage.tsx'
 import { UserFormPage, userFormAction, userFormLoader } from './pages/UserFormPage.tsx'
 import { UsersPage, usersLoader } from './pages/UsersPage.tsx'
 
@@ -39,6 +40,7 @@ export const routes: RouteObject[] = [
       { path: 'requests', element: <MyRequestsPage />, loader: myRequestsLoader, action: myRequestsAction },
       { path: 'requests/pending', element: <PendingRequestsPage />, loader: pendingRequestsLoader, action: pendingRequestsAction },
       { path: 'requests/overview', element: <HolidayOverviewPage />, loader: holidayOverviewLoader },
+      { path: 'transfers', element: <TransferPage />, loader: transferLoader, action: transferAction },
       { path: 'profile', element: <ProfilePage />, loader: profileLoader },
       { path: 'password', element: <PasswordPage />, action: passwordAction },
     ],

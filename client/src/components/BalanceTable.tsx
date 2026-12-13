@@ -20,7 +20,8 @@ export function today() {
 export function expiresSoon(balance: BalanceResponse, today: string) {
   const limit = new Date(today + 'T00:00:00Z')
   limit.setUTCMonth(limit.getUTCMonth() + 3)
-  return balance.remaining > 0 && balance.expires <= limit.toISOString().slice(0, 10)
+  // Hours are kept with 4 decimals. Less than 0.005 is shown as 0.00, so it gives no warning.
+  return balance.remaining >= 0.005 && balance.expires <= limit.toISOString().slice(0, 10)
 }
 
 export function BalanceTable({ balances }: { balances: BalanceResponse[] }) {
