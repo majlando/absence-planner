@@ -7,4 +7,6 @@ public static class EntryTypes
     public const string Used = "Used";
     public const string Opening = "Opening";
     public const string Correction = "Correction";
+    // Holiday moved to the next holiday year (TransferService).
+    public const string Transfer = "Transfer";
 }

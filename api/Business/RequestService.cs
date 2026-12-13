@@ -39,9 +39,8 @@ public class RequestService(
 
         var check = await RunRulesAsync(account, from, to, schedules, balances, today);
 
-        // A day can only be holiday once, so it can't be in two pending or approved requests.
-        var overlaps = mine.Any(r => (r.Status == RequestStatuses.Pending || r.Status == RequestStatuses.Approved)
-                                     && r.StartDate <= to && r.EndDate >= from);
+        // A day can only be holiday once, so it can't be in two requests that are pending or approved.
+        var overlaps = mine.Any(r => IsHoliday(r.Status) && r.StartDate <= to && r.EndDate >= from);
         if (overlaps)
             check.Errors.Insert(0, "You already have holiday on some of these days");
 
@@ -70,15 +69,34 @@ public class RequestService(
     public async Task<List<NamedRequest>> GetMineAsync(Guid userId) =>
         await WithNamesAsync(await requests.GetForUserAsync(userId));
 
-    public async Task<List<NamedRequest>> GetPendingAsync() =>
-        await WithNamesAsync(await requests.GetWithStatusAsync(RequestStatuses.Pending));
+    // What accounting must answer: new requests and requests to cancel approved holiday.
+    public async Task<List<NamedRequest>> GetPendingAsync()
+    {
+        var pending = await requests.GetWithStatusAsync(RequestStatuses.Pending);
+        var cancel = await requests.GetWithStatusAsync(RequestStatuses.CancelRequested);
+        return await WithNamesAsync(pending.Concat(cancel).OrderBy(r => r.StartDate).ToList());
+    }
 
     // Pending and approved requests with at least one day from "from" to "to".
     public async Task<List<NamedRequest>> GetBetweenAsync(DateOnly from, DateOnly to) =>
-        await WithNamesAsync(await requests.GetBetweenAsync(from, to, [RequestStatuses.Pending, RequestStatuses.Approved]));
+        await WithNamesAsync(await requests.GetBetweenAsync(from, to,
+            [RequestStatuses.Pending, RequestStatuses.Approved, RequestStatuses.CancelRequested]));
 
     public async Task<string?> WithdrawAsync(Guid id) =>
         await requests.ChangeStatusAsync(id, RequestStatuses.Pending, RequestStatuses.Withdrawn, null) ? null : OnlyPending;
+
+    // The employee asks accounting to cancel approved holiday that hasn't started yet.
+    // It is still holiday until accounting approves the cancellation.
+    public async Task<string?> CancelAsync(HolidayRequest request, DateOnly today)
+    {
+        const string error = "Only approved holiday that hasn't started can be cancelled";
+        if (request.StartDate <= today)
+            return error;
+
+        return await requests.ChangeStatusAsync(request.Id, RequestStatuses.Approved, RequestStatuses.CancelRequested, request.Comment)
+            ? null
+            : error;
+    }
 
     // Takes the hours from the balance: one Used entry per holiday year.
     public async Task<string?> ApproveAsync(HolidayRequest request, Guid me, string? comment, DateOnly today)
@@ -87,9 +105,12 @@ public class RequestService(
         if (error != null)
             return error;
 
+        if (request.Status == RequestStatuses.CancelRequested)
+            return await ApproveCancelAsync(request, comment, today);
+
         // A day can only be holiday once. Two requests for the same days can be sent by a double-click.
         var approved = (await requests.GetForUserAsync(request.UserId))
-            .Where(r => r.Status == RequestStatuses.Approved);
+            .Where(r => r.Status is RequestStatuses.Approved or RequestStatuses.CancelRequested);
         if (approved.Any(r => r.StartDate <= request.EndDate && r.EndDate >= request.StartDate))
             return "The employee already has approved holiday on some of these days";
 
@@ -131,9 +152,50 @@ public class RequestService(
         if (error != null)
             return error;
 
-        return await requests.ChangeStatusAsync(request.Id, RequestStatuses.Pending, RequestStatuses.Rejected, comment)
-            ? null
-            : OnlyPending;
+        // Rejecting a cancellation keeps the holiday.
+        var (from, to) = request.Status == RequestStatuses.CancelRequested
+            ? (RequestStatuses.CancelRequested, RequestStatuses.Approved)
+            : (RequestStatuses.Pending, RequestStatuses.Rejected);
+        return await requests.ChangeStatusAsync(request.Id, from, to, comment) ? null : OnlyPending;
+    }
+
+    // Gives the hours back: new Used entries with plus hours, because entries are never changed.
+    // The request's Used entries are found by its start date. Two approved requests can't overlap,
+    // and an earlier cancelled request on the same date adds up to 0.
+    private async Task<string?> ApproveCancelAsync(HolidayRequest request, string? comment, DateOnly today)
+    {
+        // By law, holiday that has started can't be cancelled. Accounting can reject the cancellation instead.
+        if (request.StartDate <= today)
+            return "The holiday has started, so it can't be cancelled";
+
+        var used = (await entries.GetAsync(request.UserId))
+            .Where(e => e.Type == EntryTypes.Used && e.Account == request.Account && e.Date == request.StartDate)
+            .GroupBy(e => e.PeriodStart)
+            .Select(g => new HoursTaken(g.Key, -g.Sum(e => e.Hours)))
+            .Where(t => t.Hours != 0)
+            .ToList();
+
+        await using var transaction = await db.BeginTransactionAsync();
+
+        if (!await requests.ChangeStatusAsync(request.Id, RequestStatuses.CancelRequested, RequestStatuses.Cancelled, comment))
+            return OnlyPending;
+
+        foreach (var taken in used)
+        {
+            await entries.AddAsync(new HolidayEntry
+            {
+                Id = Guid.NewGuid(),
+                UserId = request.UserId,
+                Account = request.Account,
+                PeriodStart = taken.PeriodStart,
+                Date = request.StartDate,
+                Type = EntryTypes.Used,
+                Hours = taken.Hours,
+            });
+        }
+
+        await transaction.CommitAsync();
+        return null;
     }
 
     private static string? CantDecide(HolidayRequest request, Guid me)
@@ -141,8 +203,12 @@ public class RequestService(
         if (request.UserId == me)
             return "You can't approve or reject your own request";
 
-        return request.Status == RequestStatuses.Pending ? null : OnlyPending;
+        return request.Status is RequestStatuses.Pending or RequestStatuses.CancelRequested ? null : OnlyPending;
     }
+
+    // Pending, approved and waiting to be cancelled: the days are holiday (or will be).
+    private static bool IsHoliday(string status) =>
+        status is RequestStatuses.Pending or RequestStatuses.Approved or RequestStatuses.CancelRequested;
 
     // The request rules, with the public holidays and company days off in the years of the request,
     // and the holiday rules (e.g. the notice).

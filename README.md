@@ -62,9 +62,11 @@ In Swagger, log in with `POST /api/auth/login`, then paste the token in **Author
 
 | Role | Can |
 |---|---|
-| **Employee** | Change own password, see "My profile" and own holiday balances, make and withdraw own holiday requests, see everyone's holiday in a month overview |
+| **Employee** | Change own password, see "My profile" and own holiday balances, make and withdraw own holiday requests, ask to cancel approved holiday, ask to transfer up to 1 week to the next holiday year, see everyone's holiday in a month overview |
 | **Accounting** | The accountant login. Change own password and see everyone's holiday in a month overview, plus: see all employees and register their start date and work schedule, see everyone's balances, add opening balances and corrections, approve or reject holiday requests |
 | **Admin** | The system owner login. Same as Accounting, plus: manage users, see the holiday rules and manage company days off |
+
+The clarifications say the accountant only approves and rejects holiday. Here accounting also registers employees, work schedules and balance corrections, because someone has to, and the clarifications let accounting change schedules.
 
 Deactivated users are logged out and can't log in. Users whose role or email changes must log in again. An admin can't deactivate themselves or remove their own admin role. Nobody can approve or reject their own holiday request, or change their own employment details, work schedule or holiday balance.
 
@@ -73,7 +75,7 @@ Deactivated users are logged out and can't log in. Users whose role or email cha
 | Page | Who |
 |---|---|
 | Home, Holiday overview, My profile, Change password | Everyone logged in |
-| My requests | Employee |
+| My requests, Transfer holiday | Employee |
 | Users, Rules, Calendar | Admin |
 | Employees, Balances, Pending requests | Accounting, Admin |
 
@@ -99,7 +101,9 @@ Deactivated users are logged out and can't log in. Users whose role or email cha
 | `GET /api/balances` | Accounting, Admin |
 | `POST /api/balances/{userId}/entries` | Accounting, Admin (not their own) |
 | `POST /api/requests/check`, `POST /api/requests`, `GET /api/requests/mine`, `GET /api/requests?from=&to=` (overview: names and dates only) | Logged in |
-| `POST /api/requests/{id}/withdraw` | The user who made the request |
+| `POST /api/requests/{id}/withdraw`, `POST /api/requests/{id}/cancel` | The user who made the request |
+| `POST /api/transfers`, `GET /api/transfers/mine` | Logged in |
+| `GET /api/transfers/pending`, `POST /api/transfers/{id}/approve`, `POST /api/transfers/{id}/reject` | Accounting, Admin (not their own transfer) |
 | `GET /api/requests/pending`, `POST /api/requests/{id}/approve`, `POST /api/requests/{id}/reject` | Accounting, Admin (not their own request) |
 | Everything else | Logged in |
 
@@ -127,7 +131,9 @@ Version `v1.0.0`. Milestones M0–M9 are done. Ideas for later are under [Furthe
 - Holiday balances: holiday is earned each month, shown in hours per account and holiday year. Everyone sees their own on the home page, accounting sees everyone's on "Balances"
 - Accounting: add opening balances and corrections
 - Holiday requests: everyone checks, sends and withdraws their own on "My requests". Accounting approves or rejects them on "Pending requests"
-- Holiday overview: everyone sees everyone's pending and approved holiday in a month view (names and dates only)
+- Cancel approved holiday: the employee asks on "My requests" (only before the holiday starts), and accounting approves or rejects it on "Pending requests". Approving gives the hours back. This also covers illness before a holiday
+- Transfer the 5th week: the employee asks on "Transfer holiday" to move up to 1 week of weeks 1–5 holiday to the next holiday year, and accounting approves or rejects it on "Pending requests". Business Esbjerg doesn't allow this today, but it is built for the future, as the clarifications ask
+- Holiday overview: everyone sees everyone's pending and approved holiday in a month view (names and dates only), and how many are away each day
 - No money: the system only keeps track of time. Salaries and holiday pay are handled by the payroll system (the DKK holiday liability from `v0.6.0` was removed)
 
 ### Known bugs
@@ -138,7 +144,7 @@ Approved holiday keeps the hours it cost when it was approved. A company day off
 
 We use **TDD** (test-driven development): write a failing test first, then the code that makes it pass.
 
-We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests: 26 unit tests (19 in the API, 7 in the client), 24 integration tests and 3 E2E tests. We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
+We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests: 27 unit tests (19 in the API, 8 in the client), 26 integration tests and 3 E2E tests. We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
 
 | Test | What it checks | Where | Run |
 |---|---|---|---|
@@ -212,12 +218,10 @@ From the case clarifications:
 
 - **Holiday debt:** borrow up to 1 week of weeks 1–5 holiday, as long as the balance is 0 or more on 31 August
 - **Balance on a future date:** "how much could I take if I wait until December?"
-- **Cancel approved holiday:** the employee asks, and accounting approves or rejects
-- **Transfer the 5th week:** the employee asks to move up to 1 week to the next holiday year, and accounting approves or rejects
 - **Work schedule as from–to times** (e.g. 08:00–15:30) instead of hours per day
 - **Keep holiday days when the schedule changes:** the hours left change, so the number of days left stays the same
 - **Change rules from the page:** the admin adds a new value from a start date
-- **"People away" count** at the bottom of the holiday overview
+- **Exactly one accountant login and one system owner login:** the demo data follows this, but the system doesn't stop an admin from making more
 
 Other ideas:
 

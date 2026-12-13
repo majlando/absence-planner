@@ -2,7 +2,7 @@ using Data;
 
 namespace Business;
 
-// One account in one holiday year. Earned includes the opening balance and corrections.
+// One account in one holiday year. Earned includes the opening balance, corrections and transfers.
 public record Balance(
     string Account, DateOnly PeriodStart, DateOnly UsableFrom, DateOnly Expires,
     decimal Earned, decimal Used, decimal Remaining);

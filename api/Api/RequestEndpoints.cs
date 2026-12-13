@@ -66,14 +66,35 @@ public static class RequestEndpoints
             .Produces(StatusCodes.Status404NotFound)
             .ProducesValidationProblem();
 
+        // Only the employee who made the request may ask to cancel it.
+        requests.MapPost("/{id:guid}/cancel", async (Guid id, RequestService service, ClaimsPrincipal me, TimeProvider clock) =>
+            {
+                var request = await service.GetAsync(id);
+                if (request is null)
+                    return Results.NotFound();
+
+                if (request.UserId != me.UserId())
+                    return Results.Forbid();
+
+                var error = await service.CancelAsync(request, clock.Today());
+                if (error != null)
+                    return Errors.BadRequest(error);
+
+                return Results.NoContent();
+            })
+            .Produces(StatusCodes.Status204NoContent)
+            .Produces(StatusCodes.Status403Forbidden)
+            .Produces(StatusCodes.Status404NotFound)
+            .ProducesValidationProblem();
+
         // The holiday overview, for everyone: pending and approved requests with at least one day
         // from "from" to "to", e.g. one month. Only names, dates and status: no hours or comments.
         requests.MapGet("", async (DateOnly from, DateOnly to, RequestService service) =>
                 (await service.GetBetweenAsync(from, to)).Select(n => new OverviewResponse(
-                    n.Request.UserId, n.Name, n.Request.StartDate, n.Request.EndDate, n.Request.Status)))
+                    n.Request.UserId, n.Name, n.Request.StartDate, n.Request.EndDate, OverviewStatus(n.Request.Status))))
             .Produces<IEnumerable<OverviewResponse>>();
 
-        // Only accounting and admins may use the rest.
+        // Only accounting and admins may use the rest. They answer new requests and cancellations.
         var accounting = requests.MapGroup("").RequireAuthorization(policy => policy.RequireRole(Roles.Accounting, Roles.Admin));
 
         accounting.MapGet("/pending", async (RequestService service) =>
@@ -112,6 +133,10 @@ public static class RequestEndpoints
             .Produces(StatusCodes.Status404NotFound)
             .ProducesValidationProblem();
     }
+
+    // Holiday waiting to be cancelled is still approved holiday.
+    private static string OverviewStatus(string status) =>
+        status == RequestStatuses.CancelRequested ? RequestStatuses.Approved : status;
 
     private static RequestResponse ToResponse(NamedRequest n) => new(
         n.Request.Id, n.Request.UserId, n.Name, n.Request.Account, n.Request.StartDate, n.Request.EndDate,

@@ -4,6 +4,7 @@ export const menu = [
   { to: '/', label: 'Home', roles: ['Employee', 'Accounting', 'Admin'] },
   // The accountant and system owner logins have no employment: their own holiday is on their employee login.
   { to: '/requests', label: 'My requests', roles: ['Employee'] },
+  { to: '/transfers', label: 'Transfer holiday', roles: ['Employee'] },
   { to: '/requests/overview', label: 'Holiday overview', roles: ['Employee', 'Accounting', 'Admin'] },
   { to: '/profile', label: 'My profile', roles: ['Employee', 'Accounting', 'Admin'] },
   // Then accounting's pages, then the admin's.

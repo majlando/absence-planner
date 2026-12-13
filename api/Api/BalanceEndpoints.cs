@@ -51,7 +51,7 @@ public static class BalanceEndpoints
         new(b.Account, b.PeriodStart, b.UsableFrom, b.Expires, b.Earned, b.Used, b.Remaining);
 }
 
-// Hours. Earned includes the opening balance and corrections.
+// Hours. Earned includes the opening balance, corrections and transfers.
 public record BalanceResponse(
     string Account, DateOnly PeriodStart, DateOnly UsableFrom, DateOnly Expires,
     decimal Earned, decimal Used, decimal Remaining);

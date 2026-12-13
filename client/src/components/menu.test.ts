@@ -6,7 +6,7 @@ test('employee does not see the admin or accounting pages', () => {
   const labels = menuFor('Employee').map((item) => item.label)
 
   // Assert
-  expect(labels).toEqual(['Home', 'My requests', 'Holiday overview', 'My profile'])
+  expect(labels).toEqual(['Home', 'My requests', 'Transfer holiday', 'Holiday overview', 'My profile'])
 })
 
 test('the accountant login has no own requests, because it has no employment', () => {

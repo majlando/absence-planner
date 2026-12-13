@@ -8,7 +8,8 @@ namespace Business;
 // There is one accountant login and one system owner login (the admin from .env), separate from the
 // person's own login. Mette Hansen is the accountant, and Lars Nielsen is the system owner.
 public class DemoData(
-    UserService userService, EmployeeService employeeService, RequestService requestService, IUserRepository users, TimeProvider clock)
+    UserService userService, EmployeeService employeeService, RequestService requestService, TransferService transferService,
+    IUserRepository users, TimeProvider clock)
 {
     public const string AccountingEmail = "accounting@businessesbjerg.com";
 
@@ -55,18 +56,28 @@ public class DemoData(
         var inTwoMonths = Monday(today.AddMonths(2));
         var inThreeMonths = Monday(today.AddMonths(3));
         await AddApprovedAsync(anne, HolidayAccounts.Weeks1To5, inTwoMonths, inTwoMonths.AddDays(4), accounting, today);
-        await AddApprovedAsync(lars, HolidayAccounts.Weeks1To5, inTwoMonths, inTwoMonths.AddDays(4), accounting, today);
+        var larsWeek = await AddApprovedAsync(lars, HolidayAccounts.Weeks1To5, inTwoMonths, inTwoMonths.AddDays(4), accounting, today);
         await AddRequestAsync(jens, HolidayAccounts.Weeks1To5, inThreeMonths, inThreeMonths.AddDays(4), today);
         // Monday to Wednesday: a whole week of week 6 costs a little more than a year earns (37 hours).
         await AddRequestAsync(mette, HolidayAccounts.Week6, inThreeMonths, inThreeMonths.AddDays(2), today);
+
+        // Lars asks to cancel his approved week.
+        if (larsWeek != null)
+            await requestService.CancelAsync(larsWeek, today);
+
+        // Jens asks to transfer a day from last holiday year. If that year has expired, from this one.
+        var thisYear = HolidayPeriods.Weeks1To5Start(today);
+        if (await transferService.AskAsync(jens, thisYear.AddYears(-1), 7.5m, today) != null)
+            await transferService.AskAsync(jens, thisYear, 7.5m, today);
     }
 
     // A holiday request that the accountant login has approved.
-    private async Task AddApprovedAsync(Guid userId, string account, DateOnly from, DateOnly to, Guid accounting, DateOnly today)
+    private async Task<HolidayRequest?> AddApprovedAsync(Guid userId, string account, DateOnly from, DateOnly to, Guid accounting, DateOnly today)
     {
         var request = await AddRequestAsync(userId, account, from, to, today);
         if (request != null)
             await requestService.ApproveAsync(request, accounting, null, today);
+        return request;
     }
 
     // A holiday request. Skipped (null) if the rules say no, e.g. not enough holiday left on those days.

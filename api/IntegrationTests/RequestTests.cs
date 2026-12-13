@@ -54,6 +54,56 @@ public class RequestTests(FixedDateApiFactory factory) : IClassFixture<FixedDate
     }
 
     [Fact]
+    public async Task Cancelling_approved_holiday_gives_the_hours_back()
+    {
+        // Arrange: An approved week in August.
+        var accounting = await LoginNewUserAsync("r16acc@example.com", Roles.Accounting);
+        var (employee, id) = await EmployeeAsync("r16@example.com");
+        var created = await (await employee.PostAsJsonAsync("/api/requests", OneWeek)).Content.ReadFromJsonAsync<RequestResponse>();
+        await accounting.PostAsJsonAsync($"/api/requests/{created!.Id}/approve", new DecisionRequest(null));
+
+        // Act: The employee asks to cancel it, and accounting approves the cancellation.
+        var cancel = await employee.PostAsync($"/api/requests/{created.Id}/cancel", null);
+        var pending = await accounting.GetFromJsonAsync<List<RequestResponse>>("/api/requests/pending");
+        var approve = await accounting.PostAsJsonAsync($"/api/requests/{created.Id}/approve", new DecisionRequest(null));
+        var balances = await employee.GetFromJsonAsync<List<BalanceResponse>>($"/api/balances/{id}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, cancel.StatusCode);
+        Assert.Contains(pending!, r => r.Id == created.Id && r.Status == RequestStatuses.CancelRequested);
+        Assert.Equal(HttpStatusCode.NoContent, approve.StatusCode);
+        var weeks1To5 = balances!.Single(b => b.Account == HolidayAccounts.Weeks1To5);
+        Assert.Equal(0m, weeks1To5.Used);
+        Assert.Equal(138.528m, weeks1To5.Remaining);
+        Assert.Equal(RequestStatuses.Cancelled, (await MineAsync(employee)).Single().Status);
+    }
+
+    [Fact]
+    public async Task Transferring_the_5th_week_moves_the_hours_to_the_next_holiday_year()
+    {
+        // Arrange: 138.528 hours in the holiday year from 1 September 2025. A full-time week is 37 hours.
+        var accounting = await LoginNewUserAsync("r17acc@example.com", Roles.Accounting);
+        var (employee, id) = await EmployeeAsync("r17@example.com");
+        var thisYear = new DateOnly(2025, 9, 1);
+
+        // Act
+        var tooMuch = await employee.PostAsJsonAsync("/api/transfers", new NewTransfer(thisYear, 40));
+        var asked = await employee.PostAsJsonAsync("/api/transfers", new NewTransfer(thisYear, 30));
+        var pending = await accounting.GetFromJsonAsync<List<TransferResponse>>("/api/transfers/pending");
+        var transfer = pending!.Single(t => t.UserId == id);
+        var approve = await accounting.PostAsJsonAsync($"/api/transfers/{transfer.Id}/approve", new DecisionRequest(null));
+        var balances = await employee.GetFromJsonAsync<List<BalanceResponse>>($"/api/balances/{id}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, tooMuch.StatusCode); // more than 1 week
+        Assert.Equal(HttpStatusCode.NoContent, asked.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, approve.StatusCode);
+        var weeks1To5 = balances!.Where(b => b.Account == HolidayAccounts.Weeks1To5).ToList();
+        Assert.Equal(138.528m - 30m, weeks1To5.Single(b => b.PeriodStart == thisYear).Remaining);
+        Assert.Equal(30m, weeks1To5.Single(b => b.PeriodStart == thisYear.AddYears(1)).Remaining);
+    }
+
+    [Fact]
     public async Task Overlapping_requests_cant_both_be_approved()
     {
         // Arrange: A double-click on "Send" can save the same request twice.

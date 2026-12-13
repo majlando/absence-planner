@@ -237,6 +237,27 @@ export interface DecisionRequest {
   comment?: string | null;
 }
 
+export interface NewTransfer {
+  /** @format date */
+  periodStart: string;
+  /** @format decimal */
+  hours: number;
+}
+
+export interface TransferResponse {
+  /** @format guid */
+  id: string;
+  /** @format guid */
+  userId: string;
+  name: string;
+  /** @format date */
+  periodStart: string;
+  /** @format decimal */
+  hours: number;
+  status: string;
+  comment?: string | null;
+}
+
 export type QueryParamsType = Record<string | number, any>;
 export type ResponseFormat = keyof Omit<Body, "body" | "bodyUsed">;
 
@@ -930,6 +951,21 @@ export class Api<
     /**
      * No description
      *
+     * @name PostApiRequestsCancel
+     * @request POST:/api/requests/{id}/cancel
+     * @secure
+     */
+    postApiRequestsCancel: (id: string, params: RequestParams = {}) =>
+      this.request<void, HttpValidationProblemDetails | void>({
+        path: `/api/requests/${id}/cancel`,
+        method: "POST",
+        secure: true,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @name GetApiRequestsPending
      * @request GET:/api/requests/pending
      * @secure
@@ -978,6 +1014,97 @@ export class Api<
     ) =>
       this.request<void, HttpValidationProblemDetails | void>({
         path: `/api/requests/${id}/reject`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name PostApiTransfers
+     * @request POST:/api/transfers
+     * @secure
+     */
+    postApiTransfers: (data: NewTransfer, params: RequestParams = {}) =>
+      this.request<void, HttpValidationProblemDetails>({
+        path: `/api/transfers`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name GetApiTransfersMine
+     * @request GET:/api/transfers/mine
+     * @secure
+     */
+    getApiTransfersMine: (params: RequestParams = {}) =>
+      this.request<TransferResponse[], any>({
+        path: `/api/transfers/mine`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name GetApiTransfersPending
+     * @request GET:/api/transfers/pending
+     * @secure
+     */
+    getApiTransfersPending: (params: RequestParams = {}) =>
+      this.request<TransferResponse[], any>({
+        path: `/api/transfers/pending`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name PostApiTransfersApprove
+     * @request POST:/api/transfers/{id}/approve
+     * @secure
+     */
+    postApiTransfersApprove: (
+      id: string,
+      data: DecisionRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, HttpValidationProblemDetails | void>({
+        path: `/api/transfers/${id}/approve`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name PostApiTransfersReject
+     * @request POST:/api/transfers/{id}/reject
+     * @secure
+     */
+    postApiTransfersReject: (
+      id: string,
+      data: DecisionRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, HttpValidationProblemDetails | void>({
+        path: `/api/transfers/${id}/reject`,
         method: "POST",
         body: data,
         secure: true,
