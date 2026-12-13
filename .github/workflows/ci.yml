@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" >> .env
-          echo "ADMIN_EMAIL=admin@example.com" >> .env
+          echo "ADMIN_EMAIL=admin@businessesbjerg.com" >> .env
           echo "ADMIN_PASSWORD=$(openssl rand -hex 16)" >> .env
           echo "SEED_DEMO_DATA=true" >> .env
           echo "DEMO_PASSWORD=$(openssl rand -hex 16)" >> .env

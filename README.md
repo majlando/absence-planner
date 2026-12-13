@@ -17,7 +17,17 @@ Client: http://localhost:8080 · Swagger: http://localhost:5000/swagger
 
 Log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`.
 
-Demo data: set `SEED_DEMO_DATA=true` in `.env`. It adds `accounting@example.com`, `anna@example.com` and `bo@example.com`, all with the password from `DEMO_PASSWORD` in `.env`.
+Demo data: set `SEED_DEMO_DATA=true` in `.env`. All demo users get the password from `DEMO_PASSWORD` in `.env`. Like at Business Esbjerg, every person logs in with their own email, and the accountant and the system owner have a separate login for that role:
+
+| Login | Who |
+|---|---|
+| `mette@businessesbjerg.com` | Mette Hansen, the accountant |
+| `lars@businessesbjerg.com` | Lars Nielsen, the system owner |
+| `anne@businessesbjerg.com` | Anne Jensen |
+| `jens@businessesbjerg.com` | Jens Pedersen, part time |
+| `peter@businessesbjerg.com` | Peter Christensen, has left the company |
+| `accounting@businessesbjerg.com` | The accountant login (Accounting) |
+| `ADMIN_EMAIL` from `.env` | The system owner login (Admin) |
 
 ## Deployed system
 
