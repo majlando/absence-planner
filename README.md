@@ -21,7 +21,7 @@ Demo data: set `SEED_DEMO_DATA=true` in `.env`. It adds `accounting@example.com`
 
 ## Deployed system
 
-Client: https://157-180-25-21.sslip.io · Swagger: https://157-180-25-21.sslip.io/swagger
+Client: https://optaget.dk · Swagger: https://optaget.dk/swagger
 
 It runs on a Hetzner server in the EU, with the same Docker Compose setup as above. Caddy in front of it handles HTTPS. Only ports 22, 80 and 443 are open.
 
@@ -123,7 +123,7 @@ Approved holiday keeps the hours it cost when it was approved. A company day off
 
 We use **TDD** (test-driven development): write a failing test first, then the code that makes it pass.
 
-We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests (about 24, 19 and 3). We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
+We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests: 25 unit tests (19 in the API, 6 in the client), 21 integration tests and 3 E2E tests. We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
 
 | Test | What it checks | Where | Run |
 |---|---|---|---|
@@ -132,6 +132,14 @@ We follow the **testing pyramid**: many fast unit tests, fewer integration tests
 | E2E | Main flows in a real browser: log in, register an employee, request and approve holiday | `e2e` | `docker compose up -d --build` → `cd e2e` → `npm test` |
 
 All tests run on every pull request (GitHub Actions). A pull request can't be merged until they pass.
+
+## Code reviews
+
+Every change goes into `main` through a pull request. Nobody can push straight to `main`.
+
+We work alone, so we review our own pull requests. Before merging, we read the **Files changed** tab and fix anything that looks wrong. The tests must also pass first (see above).
+
+One pull request was also approved by someone else: [#52 Add holiday requests API](../../pull/52).
 
 ## GitHub Project board
 
