@@ -58,6 +58,26 @@ nav a.active {
   gap: 1rem;
 }
 
+/* Month buttons in the holiday overview, like the old system. The shown month is darker. */
+.months {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.months a {
+  padding: 0.3rem 0.7rem;
+  border-radius: 4px;
+  background: var(--green);
+  color: #fff;
+  text-decoration: none;
+}
+
+.months a.current {
+  background: var(--blue);
+  font-weight: bold;
+}
+
 /* Forms: one field per line, label above the field */
 label {
   display: block;
@@ -154,6 +174,13 @@ th {
   height: 4.5rem;
   vertical-align: top;
   border: 1px solid #999;
+}
+
+/* A free work day is a link to request holiday: the whole box can be clicked. */
+.calendar td a {
+  display: block;
+  min-height: 4rem;
+  text-decoration: none;
 }
 
 .calendar td span {

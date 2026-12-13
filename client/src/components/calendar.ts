@@ -27,6 +27,19 @@ export function monthName(month: string) {
   return new Date(year, monthNumber - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
 }
 
+// The 12 months of the weeks 1–5 holiday year the month is in: September to August.
+export function holidayYearMonths(month: string) {
+  const [year, monthNumber] = month.split('-').map(Number)
+  const september = `${monthNumber >= 9 ? year : year - 1}-09`
+  return Array.from({ length: 12 }, (_, i) => addMonths(september, i))
+}
+
+// The month without the year, e.g. monthWithoutYear('2027-02') = 'February'.
+export function monthWithoutYear(month: string) {
+  const [year, monthNumber] = month.split('-').map(Number)
+  return new Date(year, monthNumber - 1, 1).toLocaleDateString('en-GB', { month: 'long' })
+}
+
 // All days in the month.
 export function daysOf(month: string) {
   const [year, monthNumber] = month.split('-').map(Number)

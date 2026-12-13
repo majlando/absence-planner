@@ -1,7 +1,17 @@
 import { Link, redirect, useLoaderData, type LoaderFunctionArgs } from 'react-router'
 import { api } from '../api/index.ts'
 import type { OverviewPerson, OverviewResponse } from '../api/ApiClient.ts'
-import { addMonths, daysOf, daysOffIn, isWeekend, monthFrom, monthName, statusOn } from '../components/calendar.ts'
+import {
+  addMonths,
+  daysOf,
+  daysOffIn,
+  holidayYearMonths,
+  isWeekend,
+  monthFrom,
+  monthName,
+  monthWithoutYear,
+  statusOn,
+} from '../components/calendar.ts'
 
 type OverviewData = { month: string; people: OverviewPerson[]; requests: OverviewResponse[]; daysOff: string[] }
 
@@ -39,6 +49,14 @@ export function HolidayOverviewPage() {
       <p className="pager">
         <Link to={`/requests/overview?month=${addMonths(month, -1)}`}>← Previous month</Link>
         <Link to={`/requests/overview?month=${addMonths(month, 1)}`}>Next month →</Link>
+      </p>
+      {/* Like the old system: a button for each month of the holiday year. */}
+      <p className="months">
+        {holidayYearMonths(month).map((m) => (
+          <Link key={m} to={`/requests/overview?month=${m}`} className={m === month ? 'current' : undefined}>
+            {monthWithoutYear(m)}
+          </Link>
+        ))}
       </p>
       <p>
         <span className="approved">A</span> Approved <span className="pending">P</span> Pending{' '}

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { monthName, statusOn, weeksOf } from './calendar.ts'
+import { holidayYearMonths, monthName, statusOn, weeksOf } from './calendar.ts'
 
 const request = {
   userId: 'anna',
@@ -29,4 +29,14 @@ test('a month is split into weeks from Monday to Sunday', () => {
   expect(december[4]).toEqual(['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '', '', ''])
   expect(february[0][0]).toBe('2027-02-01')
   expect(february).toHaveLength(4)
+})
+
+test('the holiday year runs from September to August', () => {
+  // Act: February 2027 is in the holiday year that starts in September 2026.
+  const months = holidayYearMonths('2027-02')
+
+  // Assert
+  expect(months).toHaveLength(12)
+  expect(months[0]).toBe('2026-09')
+  expect(months[11]).toBe('2027-08')
 })
