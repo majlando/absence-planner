@@ -2,7 +2,7 @@ import { Form, redirect, useActionData, useLoaderData, useNavigation, useSearchP
 import { api, errorMessages } from '../api/index.ts'
 import type { BalanceResponse, RequestCheckResponse, RequestResponse } from '../api/ApiClient.ts'
 import { accountLabel, accounts, BalanceTable, today, usableNow } from '../components/BalanceTable.tsx'
-import { confirmFirst } from '../components/confirm.ts'
+import { ConfirmButton } from '../components/ConfirmButton.tsx'
 import { StatusLabel } from '../components/StatusLabel.tsx'
 
 type MyRequestsData = { requests: RequestResponse[]; balances: BalanceResponse[] }
@@ -152,32 +152,31 @@ export function MyRequestsPage() {
                   {r.status === 'Pending' && (
                     <Form method="post">
                       <input type="hidden" name="id" value={r.id} />
-                      <button
-                        type="submit"
+                      <ConfirmButton
+                        question="Withdraw this request?"
                         name="intent"
                         value="withdraw"
                         disabled={busy}
                         className="secondary"
-                        onClick={confirmFirst('Withdraw this request?')}
                       >
                         Withdraw
-                      </button>
+                      </ConfirmButton>
                     </Form>
                   )}
                   {/* Approved holiday that hasn't started: ask accounting to cancel it. */}
                   {r.status === 'Approved' && r.startDate > today() && (
                     <Form method="post">
                       <input type="hidden" name="id" value={r.id} />
-                      <button
-                        type="submit"
+                      <ConfirmButton
+                        question="Ask accounting to cancel this holiday?"
+                        confirmLabel="Ask to cancel"
                         name="intent"
                         value="cancel"
                         disabled={busy}
                         className="secondary"
-                        onClick={confirmFirst('Ask accounting to cancel this holiday?')}
                       >
                         Cancel
-                      </button>
+                      </ConfirmButton>
                     </Form>
                   )}
                 </td>

@@ -391,6 +391,11 @@ th {
   border-bottom-right-radius: 0.75rem;
 }
 
+/* A weekend or day off inside a holiday: the bar carries on, lighter, because the day costs no holiday */
+.bar .free {
+  opacity: 0.45;
+}
+
 /* The small examples in the overview's explanation */
 .legend span {
   padding: 0 0.4rem;
@@ -444,6 +449,35 @@ th {
 
 .off {
   background: var(--grey);
+}
+
+/* The "Are you sure?" box (ConfirmButton): a white box on a dimmed page, buttons on the right */
+dialog {
+  max-width: 26rem;
+  padding: 1.5rem;
+  border: 1px solid var(--beige);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--text);
+  text-align: left;
+}
+
+dialog::backdrop {
+  background: rgb(5 30 53 / 0.5);
+}
+
+dialog p {
+  margin-top: 0;
+  color: var(--navy);
+  font-size: 1.125rem;
+  font-weight: bold;
+}
+
+.dialog-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
 }
 
 /* Status labels in My requests and Transfer holiday. Rejected, Withdrawn and Cancelled are grey. */

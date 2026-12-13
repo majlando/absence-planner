@@ -137,9 +137,9 @@ Version `v1.0.0`. Milestones M0–M9 are done. Ideas for later are under [Furthe
 - Holiday overview: everyone sees every employee's pending and approved holiday in a month view (names and dates only), and how many are away each day, like the old system's "Månedsoversigt". A button for each month of the holiday year (September–August)
 - Weekends, public holidays and company days off are grey in the calendar and the overview (hover for the name)
 - Easy to read: the home page starts with "You can use now: x hours", holiday years are shown as "Sep 2025 – Aug 2026", the account choice shows the hours left, and statuses are coloured labels
-- Safe to click: Withdraw, Cancel, Reject and Remove ask "Are you sure?" first, Approve and Reject show what was done, and a thin line at the top shows that a page is loading
+- Safe to click: Withdraw, Cancel, Reject and Remove ask "Are you sure?" first, in a box in the app's own style, Approve and Reject show what was done, and a thin line at the top shows that a page is loading
 - The look follows Business Esbjerg's own site (businessesbjerg.com): navy, terracotta and cream, the header on the page, their buttons, their tiles with a thick coloured edge, and a navy footer. The layout of the calendar and the overview follows the old system
-- Holiday is shown as bars, like a Gantt chart: approved holiday is a navy bar, pending holiday an ochre striped bar, and today is marked in terracotta. The overview can be printed (landscape)
+- Holiday is shown as bars, like a Gantt chart: approved holiday is a navy bar, pending holiday an ochre striped bar, a bar carries on (lighter) over weekends and days off inside the holiday, and today is marked in terracotta. The overview can be printed (landscape)
 - No money: the system only keeps track of time. Salaries and holiday pay are handled by the payroll system (the DKK holiday liability from `v0.6.0` was removed)
 
 ### Known bugs

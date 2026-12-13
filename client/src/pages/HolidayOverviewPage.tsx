@@ -45,8 +45,8 @@ export function HolidayOverviewPage() {
   const days = daysOf(month)
   // Weekends, public holidays and company days off cost no holiday, so they are just shown in grey.
   const isOff = (day: string) => isWeekend(day) || dayOffName(daysOff, day) !== undefined
-  // Holiday on a work day, or undefined.
-  const holidayOn = (userId: string, day: string | undefined) => (day && !isOff(day) ? statusOn(requests, userId, day) : undefined)
+  // The holiday on a day, or undefined. Weekends and days off inside a request count too, so a bar carries on over them.
+  const holidayOn = (userId: string, day: string | undefined) => (day ? statusOn(requests, userId, day) : undefined)
 
   return (
     <>
@@ -90,17 +90,23 @@ export function HolidayOverviewPage() {
                 <tr key={userId}>
                   <td>{name}</td>
                   {days.map((day, i) => {
-                    if (isOff(day)) return <td key={day} className="off" title={dayOffName(daysOff, day)}></td>
-
                     const status = holidayOn(userId, day)
-                    if (status !== 'Approved' && status !== 'Pending') return <td key={day}></td>
+                    const off = isOff(day)
+                    if (status !== 'Approved' && status !== 'Pending') {
+                      return off ? <td key={day} className="off" title={dayOffName(daysOff, day)}></td> : <td key={day}></td>
+                    }
 
                     // Days in a row join into one bar, like a Gantt chart. The letter is shown where the bar starts.
+                    // A weekend or day off inside the holiday is part of the bar, but lighter: it costs no holiday.
                     const start = holidayOn(userId, days[i - 1]) !== status
                     const end = holidayOn(userId, days[i + 1]) !== status
-                    const className = [status.toLowerCase(), start && 'start', end && 'end'].filter(Boolean).join(' ')
+                    const className = [status.toLowerCase(), start && 'start', end && 'end', off && 'free'].filter(Boolean).join(' ')
                     return (
-                      <td key={day} className="bar" title={`${name} ${day}: ${status}`}>
+                      <td
+                        key={day}
+                        className={off ? 'bar off' : 'bar'}
+                        title={off ? dayOffName(daysOff, day) : `${name} ${day}: ${status}`}
+                      >
                         <span className={className}>{start ? status[0] : ''}</span>
                       </td>
                     )

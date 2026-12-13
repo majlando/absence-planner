@@ -2,7 +2,7 @@ import { Form, redirect, useActionData, useLoaderData, type ActionFunctionArgs }
 import { api, errorMessages } from '../api/index.ts'
 import type { RequestResponse, TransferResponse } from '../api/ApiClient.ts'
 import { accountLabel, holidayYearLabel } from '../components/BalanceTable.tsx'
-import { confirmFirst } from '../components/confirm.ts'
+import { ConfirmButton } from '../components/ConfirmButton.tsx'
 
 type PendingData = { requests: RequestResponse[]; transfers: TransferResponse[] }
 
@@ -50,9 +50,9 @@ function Decision({ id, kind, what }: { id: string; kind: 'request' | 'transfer'
       <button type="submit" name="intent" value="approve">
         Approve
       </button>{' '}
-      <button type="submit" name="intent" value="reject" className="secondary" onClick={confirmFirst(`Reject: ${what}?`)}>
+      <ConfirmButton question={`Reject: ${what}?`} name="intent" value="reject" className="secondary">
         Reject
-      </button>
+      </ConfirmButton>
     </Form>
   )
 }
