@@ -3,6 +3,7 @@ import { api } from '../api/index.ts'
 import type { OverviewPerson, OverviewResponse } from '../api/ApiClient.ts'
 import {
   addMonths,
+  dayOffName,
   daysOf,
   daysOffIn,
   holidayYearMonths,
@@ -11,9 +12,10 @@ import {
   monthName,
   monthWithoutYear,
   statusOn,
+  type DayOff,
 } from '../components/calendar.ts'
 
-type OverviewData = { month: string; people: OverviewPerson[]; requests: OverviewResponse[]; daysOff: string[] }
+type OverviewData = { month: string; people: OverviewPerson[]; requests: OverviewResponse[]; daysOff: DayOff[] }
 
 // The month comes from the address, e.g. /requests/overview?month=2026-08. Default is this month.
 // Everyone logged in may see this page. If the call fails, the user is sent to the home page.
@@ -41,7 +43,7 @@ export function HolidayOverviewPage() {
   const { month, people, requests, daysOff } = useLoaderData() as OverviewData
   const days = daysOf(month)
   // Weekends, public holidays and company days off cost no holiday, so they are just shown in grey.
-  const isOff = (day: string) => isWeekend(day) || daysOff.includes(day)
+  const isOff = (day: string) => isWeekend(day) || dayOffName(daysOff, day) !== undefined
 
   return (
     <>
@@ -83,7 +85,7 @@ export function HolidayOverviewPage() {
                 <tr key={userId}>
                   <td>{name}</td>
                   {days.map((day) => {
-                    if (isOff(day)) return <td key={day} className="off"></td>
+                    if (isOff(day)) return <td key={day} className="off" title={dayOffName(daysOff, day)}></td>
 
                     const status = statusOn(requests, userId, day)
                     if (status === 'Approved') return <td key={day} className="approved" title={`${name} ${day}: Approved`}>A</td>

@@ -1,6 +1,7 @@
 import { Form, Link, redirect, useActionData, useLoaderData, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
 import { api, errorMessages } from '../api/index.ts'
 import type { DayOffResponse } from '../api/ApiClient.ts'
+import { confirmFirst } from '../components/confirm.ts'
 
 // The year comes from the address, e.g. /calendar?year=2027. Default is this year.
 export async function calendarLoader({ request }: LoaderFunctionArgs) {
@@ -62,7 +63,13 @@ export function CalendarPage() {
                 {day.companyDayId && (
                   <Form method="post">
                     <input type="hidden" name="id" value={day.companyDayId} />
-                    <button type="submit" name="intent" value="remove" aria-label={`Remove ${day.name}`}>
+                    <button
+                      type="submit"
+                      name="intent"
+                      value="remove"
+                      aria-label={`Remove ${day.name}`}
+                      onClick={confirmFirst(`Remove ${day.name}?`)}
+                    >
                       Remove
                     </button>
                   </Form>

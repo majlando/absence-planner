@@ -135,7 +135,9 @@ Version `v1.0.0`. Milestones M0–M9 are done. Ideas for later are under [Furthe
 - Cancel approved holiday: the employee asks on "My requests" (only before the holiday starts), and accounting approves or rejects it on "Pending requests". Approving gives the hours back. This also covers illness before a holiday
 - Transfer the 5th week: the employee asks on "Transfer holiday" to move up to 1 week of weeks 1–5 holiday to the next holiday year, and accounting approves or rejects it on "Pending requests". Business Esbjerg doesn't allow this today, but it is built for the future, as the clarifications ask
 - Holiday overview: everyone sees every employee's pending and approved holiday in a month view (names and dates only), and how many are away each day, like the old system's "Månedsoversigt". A button for each month of the holiday year (September–August)
-- Weekends, public holidays and company days off are grey in the calendar and the overview
+- Weekends, public holidays and company days off are grey in the calendar and the overview (hover for the name)
+- Easy to read: the home page starts with "You can use now: x hours", holiday years are shown as "Sep 2025 – Aug 2026", the account choice shows the hours left, and statuses are coloured labels
+- Safe to click: Withdraw, Cancel, Reject and Remove ask "Are you sure?" first, Approve and Reject show what was done, and a thin line at the top shows that a page is loading
 - The look follows Business Esbjerg's own site (businessesbjerg.com): navy, terracotta and cream. The layout of the calendar and the overview follows the old system
 - No money: the system only keeps track of time. Salaries and holiday pay are handled by the payroll system (the DKK holiday liability from `v0.6.0` was removed)
 
@@ -147,7 +149,7 @@ Approved holiday keeps the hours it cost when it was approved. A company day off
 
 We use **TDD** (test-driven development): write a failing test first, then the code that makes it pass.
 
-We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests: 29 unit tests (19 in the API, 10 in the client), 27 integration tests and 3 E2E tests. We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
+We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests: 31 unit tests (19 in the API, 12 in the client), 27 integration tests and 3 E2E tests. We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
 
 | Test | What it checks | Where | Run |
 |---|---|---|---|

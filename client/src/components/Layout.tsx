@@ -1,4 +1,4 @@
-import { Form, NavLink, Outlet, redirect, useLoaderData } from 'react-router'
+import { Form, NavLink, Outlet, redirect, useLoaderData, useNavigation } from 'react-router'
 import { api, removeToken } from '../api/index.ts'
 import type { MeResponse } from '../api/ApiClient.ts'
 import { menuFor } from './menu.ts'
@@ -21,9 +21,12 @@ export function logoutAction() {
 
 export function Layout() {
   const me = useLoaderData() as MeResponse
+  // True while the next page is loading, e.g. on a slow connection.
+  const loading = useNavigation().state === 'loading'
 
   return (
     <>
+      {loading && <div className="loading" role="progressbar" aria-label="Loading" />}
       <header>
         <strong>Absence Planner · Business Esbjerg</strong>
         <span>{me.email}</span>

@@ -51,7 +51,7 @@ test('an employee requests holiday, accounting approves it, and the balance goes
   await expect(page.getByRole('cell', { name: '40.00', exact: true }).first()).toBeVisible()
   await page.getByRole('link', { name: 'My requests' }).click()
   const form = page.getByRole('form', { name: 'Request holiday' })
-  await form.getByLabel('Account').selectOption('Weeks 1–5')
+  await form.getByLabel('Account').selectOption('Weeks1To5') // the value: the text also shows the hours left
   await form.getByLabel('Start date').fill(holiday)
   await form.getByLabel('End date').fill(holiday)
   await form.getByRole('button', { name: 'Check' }).click()

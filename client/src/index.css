@@ -74,6 +74,14 @@ nav a.active {
   font-weight: bold;
 }
 
+/* "You can use now" on the home page, in a beige box */
+.summary {
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--beige);
+  font-size: 1.1rem;
+}
+
 /* Previous and next links, e.g. "← Previous month" */
 .pager {
   display: flex;
@@ -275,4 +283,25 @@ th {
 
 .off {
   background: var(--grey);
+}
+
+/* Status labels in My requests and Transfer holiday. Rejected, Withdrawn and Cancelled are grey. */
+.status {
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.5rem;
+  white-space: nowrap;
+}
+
+.closed {
+  background: var(--grey);
+}
+
+/* A thin terracotta line at the top while the next page is loading */
+.loading {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--terracotta);
 }

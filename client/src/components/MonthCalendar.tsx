@@ -1,12 +1,12 @@
 import { Link } from 'react-router'
 import type { RequestResponse } from '../api/ApiClient.ts'
-import { addMonths, isWeekend, monthName, statusOn, weeksOf } from './calendar.ts'
+import { addMonths, dayOffName, isWeekend, monthName, statusOn, weeksOf, type DayOff } from './calendar.ts'
 
-type Props = { month: string; userId: string; requests: RequestResponse[]; daysOff: string[] }
+type Props = { month: string; userId: string; requests: RequestResponse[]; daysOff: DayOff[] }
 
 // Like the old system's "Fraværsregistrering": the user's own holiday in a month, Monday to Sunday.
 export function MonthCalendar({ month, userId, requests, daysOff }: Props) {
-  const isOff = (day: string) => isWeekend(day) || daysOff.includes(day)
+  const isOff = (day: string) => isWeekend(day) || dayOffName(daysOff, day) !== undefined
   const weeks = weeksOf(month)
   // Approved holiday days this month. Days off cost no holiday, so they don't count.
   const holidayDays = weeks.flat().filter((day) => day && !isOff(day) && statusOn(requests, userId, day) === 'Approved')
@@ -37,7 +37,7 @@ export function MonthCalendar({ month, userId, requests, daysOff }: Props) {
                   // A work day without holiday: click it to request holiday from that day.
                   const canRequest = !isOff(day) && !status
                   return (
-                    <td key={day} className={isOff(day) ? 'off' : undefined}>
+                    <td key={day} className={isOff(day) ? 'off' : undefined} title={dayOffName(daysOff, day)}>
                       {canRequest ? (
                         <Link to={`/requests?date=${day}`} title={`Request holiday on ${day}`}>
                           {Number(day.slice(8))}

@@ -1,7 +1,8 @@
 import { Form, redirect, useActionData, useLoaderData, type ActionFunctionArgs } from 'react-router'
 import { api, errorMessages } from '../api/index.ts'
 import type { RequestResponse, TransferResponse } from '../api/ApiClient.ts'
-import { accountLabel } from '../components/BalanceTable.tsx'
+import { accountLabel, holidayYearLabel } from '../components/BalanceTable.tsx'
+import { confirmFirst } from '../components/confirm.ts'
 
 type PendingData = { requests: RequestResponse[]; transfers: TransferResponse[] }
 
@@ -34,20 +35,22 @@ export async function pendingRequestsAction({ request }: ActionFunctionArgs) {
   } catch (failed) {
     return { errors: await errorMessages(failed) }
   }
-  return { errors: [] }
+  // e.g. "Approved: Anne Jensen, 2027-02-15 – 2027-02-19". The row itself is gone now.
+  return { errors: [], message: `${approve ? 'Approved' : 'Rejected'}: ${form.get('what')}` }
 }
 
-// The comment field and the two buttons in each row.
-function Decision({ id, kind }: { id: string; kind: 'request' | 'transfer' }) {
+// The comment field and the two buttons in each row. "what" is shown in the message afterwards.
+function Decision({ id, kind, what }: { id: string; kind: 'request' | 'transfer'; what: string }) {
   return (
     <Form method="post">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="kind" value={kind} />
+      <input type="hidden" name="what" value={what} />
       <input name="comment" aria-label="Comment" placeholder="Comment" maxLength={500} />
       <button type="submit" name="intent" value="approve">
         Approve
       </button>{' '}
-      <button type="submit" name="intent" value="reject">
+      <button type="submit" name="intent" value="reject" onClick={confirmFirst(`Reject: ${what}?`)}>
         Reject
       </button>
     </Form>
@@ -56,11 +59,12 @@ function Decision({ id, kind }: { id: string; kind: 'request' | 'transfer' }) {
 
 export function PendingRequestsPage() {
   const { requests, transfers } = useLoaderData() as PendingData
-  const result = useActionData() as { errors: string[] } | undefined
+  const result = useActionData() as { errors: string[]; message?: string } | undefined
 
   return (
     <>
       <h1>Pending requests</h1>
+      {result?.message && <p role="status">{result.message}</p>}
       {result?.errors.map((error) => (
         <p role="alert" key={error}>
           {error}
@@ -93,7 +97,7 @@ export function PendingRequestsPage() {
                 <td>{r.endDate}</td>
                 <td>{r.hours.toFixed(2)}</td>
                 <td>
-                  <Decision id={r.id} kind="request" />
+                  <Decision id={r.id} kind="request" what={`${r.name}, ${r.startDate} – ${r.endDate}`} />
                 </td>
               </tr>
             ))}
@@ -118,10 +122,10 @@ export function PendingRequestsPage() {
             {transfers.map((t) => (
               <tr key={t.id}>
                 <td>{t.name}</td>
-                <td>{t.periodStart}</td>
+                <td>{holidayYearLabel('Weeks1To5', t.periodStart)}</td>
                 <td>{t.hours.toFixed(2)}</td>
                 <td>
-                  <Decision id={t.id} kind="transfer" />
+                  <Decision id={t.id} kind="transfer" what={`${t.name}, transfer of ${t.hours.toFixed(2)} hours`} />
                 </td>
               </tr>
             ))}

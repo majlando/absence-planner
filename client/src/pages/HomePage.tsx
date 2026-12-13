@@ -1,8 +1,8 @@
 import { redirect, useLoaderData, type LoaderFunctionArgs } from 'react-router'
 import { api } from '../api/index.ts'
 import type { BalanceResponse, RequestResponse } from '../api/ApiClient.ts'
-import { BalanceTable } from '../components/BalanceTable.tsx'
-import { daysOffIn, monthFrom } from '../components/calendar.ts'
+import { BalanceTable, today, usableNow } from '../components/BalanceTable.tsx'
+import { daysOffIn, monthFrom, type DayOff } from '../components/calendar.ts'
 import { MonthCalendar } from '../components/MonthCalendar.tsx'
 
 // balances is null when no employment details are registered.
@@ -12,7 +12,7 @@ type HomeData = {
   balances: BalanceResponse[] | null
   month: string
   requests: RequestResponse[]
-  daysOff: string[]
+  daysOff: DayOff[]
 }
 
 // The logged-in user's own holiday balances, and their own holiday in a month (?month=yyyy-mm).
@@ -64,6 +64,11 @@ export function HomePage() {
   return (
     <>
       <h1>My holiday</h1>
+      {/* The short answer first: how much holiday can I take today? */}
+      <p className="summary">
+        You can use now: <strong>{usableNow(balances, 'Weeks1To5', today()).toFixed(2)} hours</strong> (weeks 1–5) and{' '}
+        <strong>{usableNow(balances, 'Week6', today()).toFixed(2)} hours</strong> (week 6)
+      </p>
       <BalanceTable balances={balances} />
       <MonthCalendar month={month} userId={userId} requests={requests} daysOff={daysOff} />
     </>

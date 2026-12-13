@@ -1,13 +1,20 @@
 import { Form, redirect, useActionData, useLoaderData, useNavigation, useSearchParams, type ActionFunctionArgs } from 'react-router'
 import { api, errorMessages } from '../api/index.ts'
-import type { RequestCheckResponse, RequestResponse } from '../api/ApiClient.ts'
-import { accountLabel, accounts, BalanceTable, today } from '../components/BalanceTable.tsx'
+import type { BalanceResponse, RequestCheckResponse, RequestResponse } from '../api/ApiClient.ts'
+import { accountLabel, accounts, BalanceTable, today, usableNow } from '../components/BalanceTable.tsx'
+import { confirmFirst } from '../components/confirm.ts'
+import { StatusLabel } from '../components/StatusLabel.tsx'
 
-// The logged-in user's own holiday requests.
+type MyRequestsData = { requests: RequestResponse[]; balances: BalanceResponse[] }
+
+// The logged-in user's own holiday requests, and their balances for the hours left in each account.
 export async function myRequestsLoader() {
   try {
-    const response = await api.api.getApiRequestsMine()
-    return response.data
+    const me = await api.api.getApiAuthMe()
+    const requests = await api.api.getApiRequestsMine()
+    // No employment details registered yet (404): no balances.
+    const balances = await api.api.getApiBalances(me.data.id).catch(() => ({ data: [] }))
+    return { requests: requests.data, balances: balances.data }
   } catch {
     return redirect('/')
   }
@@ -48,13 +55,8 @@ export async function myRequestsAction({ request }: ActionFunctionArgs): Promise
   }
 }
 
-// "CancelRequested" is shown as "Cancel requested".
-function statusLabel(status: string) {
-  return status === 'CancelRequested' ? 'Cancel requested' : status
-}
-
 export function MyRequestsPage() {
-  const requests = useLoaderData() as RequestResponse[]
+  const { requests, balances } = useLoaderData() as MyRequestsData
   const result = useActionData() as ActionResult | undefined
   const check = result?.check
   // True while a form is being sent, so a double-click can't send it twice.
@@ -81,7 +83,7 @@ export function MyRequestsPage() {
           <select name="account">
             {accounts.map((a) => (
               <option key={a.key} value={a.key}>
-                {a.label}
+                {a.label} ({usableNow(balances, a.key, today()).toFixed(2)} hours left)
               </option>
             ))}
           </select>
@@ -142,13 +144,21 @@ export function MyRequestsPage() {
                 <td>{r.startDate}</td>
                 <td>{r.endDate}</td>
                 <td>{r.hours.toFixed(2)}</td>
-                <td>{statusLabel(r.status)}</td>
+                <td>
+                  <StatusLabel status={r.status} />
+                </td>
                 <td>{r.comment}</td>
                 <td>
                   {r.status === 'Pending' && (
                     <Form method="post">
                       <input type="hidden" name="id" value={r.id} />
-                      <button type="submit" name="intent" value="withdraw" disabled={busy}>
+                      <button
+                        type="submit"
+                        name="intent"
+                        value="withdraw"
+                        disabled={busy}
+                        onClick={confirmFirst('Withdraw this request?')}
+                      >
                         Withdraw
                       </button>
                     </Form>
@@ -157,7 +167,13 @@ export function MyRequestsPage() {
                   {r.status === 'Approved' && r.startDate > today() && (
                     <Form method="post">
                       <input type="hidden" name="id" value={r.id} />
-                      <button type="submit" name="intent" value="cancel" disabled={busy}>
+                      <button
+                        type="submit"
+                        name="intent"
+                        value="cancel"
+                        disabled={busy}
+                        onClick={confirmFirst('Ask accounting to cancel this holiday?')}
+                      >
                         Cancel
                       </button>
                     </Form>
