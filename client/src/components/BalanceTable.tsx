@@ -1,4 +1,5 @@
 import type { BalanceResponse } from '../api/ApiClient.ts'
+import { formatDate } from './calendar.ts'
 
 // Shows holiday balances in hours. Used by the home page and the employee page.
 
@@ -9,6 +10,19 @@ export const accounts = [
 
 export function accountLabel(account: string) {
   return accounts.find((a) => a.key === account)?.label ?? account
+}
+
+// The holiday year in words: "Sep 2025 – Aug 2026" for weeks 1–5, "2025" for week 6 (the calendar year).
+export function holidayYearLabel(account: string, periodStart: string) {
+  const year = Number(periodStart.slice(0, 4))
+  return account === 'Week6' ? String(year) : `Sep ${year} – Aug ${year + 1}`
+}
+
+// The hours left in one account that can be used today.
+export function usableNow(balances: BalanceResponse[], account: string, today: string) {
+  return balances
+    .filter((b) => b.account === account && b.usableFrom <= today && b.remaining > 0)
+    .reduce((sum, b) => sum + b.remaining, 0)
 }
 
 // Today as yyyy-mm-dd in local time ('sv-SE' happens to use that format).
@@ -33,9 +47,9 @@ export function BalanceTable({ balances }: { balances: BalanceResponse[] }) {
         <tr>
           <th>Account</th>
           <th>Holiday year</th>
-          <th>Earned hours</th>
-          <th>Used hours</th>
-          <th>Hours left</th>
+          <th className="num">Earned hours</th>
+          <th className="num">Used hours</th>
+          <th className="num">Hours left</th>
           <th>Usable from</th>
           <th>Expires</th>
         </tr>
@@ -44,14 +58,14 @@ export function BalanceTable({ balances }: { balances: BalanceResponse[] }) {
         {balances.map((b) => (
           <tr key={b.account + b.periodStart}>
             <td>{accountLabel(b.account)}</td>
-            <td>{b.periodStart}</td>
-            <td>{b.earned.toFixed(2)}</td>
-            <td>{b.used.toFixed(2)}</td>
-            <td>{b.remaining.toFixed(2)}</td>
-            <td>{b.usableFrom}</td>
+            <td>{holidayYearLabel(b.account, b.periodStart)}</td>
+            <td className="num">{b.earned.toFixed(2)}</td>
+            <td className="num">{b.used.toFixed(2)}</td>
+            <td className="num">{b.remaining.toFixed(2)}</td>
+            <td>{formatDate(b.usableFrom)}</td>
             <td>
               {/* e.g. "2026-12-31 (soon)": holiday left that expires within 3 months */}
-              {b.expires} {expiresSoon(b, today()) && <strong>(soon)</strong>}
+              {formatDate(b.expires)} {expiresSoon(b, today()) && <strong>(soon)</strong>}
             </td>
           </tr>
         ))}

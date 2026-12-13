@@ -1,6 +1,8 @@
 import { Form, redirect, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs } from 'react-router'
 import { api, errorMessages } from '../api/index.ts'
 import type { BalanceResponse, TransferResponse } from '../api/ApiClient.ts'
+import { holidayYearLabel } from '../components/BalanceTable.tsx'
+import { StatusLabel } from '../components/StatusLabel.tsx'
 
 type TransferData = { years: BalanceResponse[]; transfers: TransferResponse[] }
 
@@ -58,7 +60,7 @@ export function TransferPage() {
             <select name="periodStart">
               {years.map((y) => (
                 <option key={y.periodStart} value={y.periodStart}>
-                  {y.periodStart} ({y.remaining.toFixed(2)} hours left)
+                  {holidayYearLabel(y.account, y.periodStart)} ({y.remaining.toFixed(2)} hours left)
                 </option>
               ))}
             </select>
@@ -80,7 +82,7 @@ export function TransferPage() {
           <thead>
             <tr>
               <th>From holiday year</th>
-              <th>Hours</th>
+              <th className="num">Hours</th>
               <th>Status</th>
               <th>Comment</th>
             </tr>
@@ -88,9 +90,11 @@ export function TransferPage() {
           <tbody>
             {transfers.map((t) => (
               <tr key={t.id}>
-                <td>{t.periodStart}</td>
-                <td>{t.hours.toFixed(2)}</td>
-                <td>{t.status}</td>
+                <td>{holidayYearLabel('Weeks1To5', t.periodStart)}</td>
+                <td className="num">{t.hours.toFixed(2)}</td>
+                <td>
+                  <StatusLabel status={t.status} />
+                </td>
                 <td>{t.comment}</td>
               </tr>
             ))}

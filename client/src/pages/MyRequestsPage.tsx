@@ -1,13 +1,21 @@
 import { Form, redirect, useActionData, useLoaderData, useNavigation, useSearchParams, type ActionFunctionArgs } from 'react-router'
 import { api, errorMessages } from '../api/index.ts'
-import type { RequestCheckResponse, RequestResponse } from '../api/ApiClient.ts'
-import { accountLabel, accounts, BalanceTable, today } from '../components/BalanceTable.tsx'
+import type { BalanceResponse, RequestCheckResponse, RequestResponse } from '../api/ApiClient.ts'
+import { accountLabel, accounts, BalanceTable, today, usableNow } from '../components/BalanceTable.tsx'
+import { ConfirmButton } from '../components/ConfirmButton.tsx'
+import { StatusLabel } from '../components/StatusLabel.tsx'
+import { formatDate } from '../components/calendar.ts'
 
-// The logged-in user's own holiday requests.
+type MyRequestsData = { requests: RequestResponse[]; balances: BalanceResponse[] }
+
+// The logged-in user's own holiday requests, and their balances for the hours left in each account.
 export async function myRequestsLoader() {
   try {
-    const response = await api.api.getApiRequestsMine()
-    return response.data
+    const me = await api.api.getApiAuthMe()
+    const requests = await api.api.getApiRequestsMine()
+    // No employment details registered yet (404): no balances.
+    const balances = await api.api.getApiBalances(me.data.id).catch(() => ({ data: [] }))
+    return { requests: requests.data, balances: balances.data }
   } catch {
     return redirect('/')
   }
@@ -48,19 +56,15 @@ export async function myRequestsAction({ request }: ActionFunctionArgs): Promise
   }
 }
 
-// "CancelRequested" is shown as "Cancel requested".
-function statusLabel(status: string) {
-  return status === 'CancelRequested' ? 'Cancel requested' : status
-}
-
 export function MyRequestsPage() {
-  const requests = useLoaderData() as RequestResponse[]
+  const { requests, balances } = useLoaderData() as MyRequestsData
   const result = useActionData() as ActionResult | undefined
   const check = result?.check
   // True while a form is being sent, so a double-click can't send it twice.
   const busy = useNavigation().state === 'submitting'
-  // A day clicked in My calendar on the home page (?date=yyyy-mm-dd) fills in both dates.
-  const date = useSearchParams()[0].get('date') ?? undefined
+  // A day clicked in My calendar on the home page (?date=yyyy-mm-dd) fills in both dates, until the request is sent.
+  const clicked = useSearchParams()[0].get('date') ?? undefined
+  const date = result?.sent ? undefined : clicked
 
   return (
     <>
@@ -80,7 +84,7 @@ export function MyRequestsPage() {
           <select name="account">
             {accounts.map((a) => (
               <option key={a.key} value={a.key}>
-                {a.label}
+                {a.label} ({usableNow(balances, a.key, today()).toFixed(2)} hours left)
               </option>
             ))}
           </select>
@@ -91,7 +95,7 @@ export function MyRequestsPage() {
         <label>
           End date <input name="endDate" type="date" required defaultValue={date} />
         </label>
-        <button type="submit" name="intent" value="check" disabled={busy}>
+        <button type="submit" name="intent" value="check" disabled={busy} className="secondary">
           Check
         </button>{' '}
         <button type="submit" name="intent" value="send" disabled={busy}>
@@ -128,7 +132,7 @@ export function MyRequestsPage() {
               <th>Account</th>
               <th>Start date</th>
               <th>End date</th>
-              <th>Hours</th>
+              <th className="num">Hours</th>
               <th>Status</th>
               <th>Comment</th>
               <th></th>
@@ -138,27 +142,42 @@ export function MyRequestsPage() {
             {requests.map((r) => (
               <tr key={r.id}>
                 <td>{accountLabel(r.account)}</td>
-                <td>{r.startDate}</td>
-                <td>{r.endDate}</td>
-                <td>{r.hours.toFixed(2)}</td>
-                <td>{statusLabel(r.status)}</td>
+                <td>{formatDate(r.startDate)}</td>
+                <td>{formatDate(r.endDate)}</td>
+                <td className="num">{r.hours.toFixed(2)}</td>
+                <td>
+                  <StatusLabel status={r.status} />
+                </td>
                 <td>{r.comment}</td>
                 <td>
                   {r.status === 'Pending' && (
                     <Form method="post">
                       <input type="hidden" name="id" value={r.id} />
-                      <button type="submit" name="intent" value="withdraw" disabled={busy}>
+                      <ConfirmButton
+                        question="Withdraw this request?"
+                        name="intent"
+                        value="withdraw"
+                        disabled={busy}
+                        className="secondary"
+                      >
                         Withdraw
-                      </button>
+                      </ConfirmButton>
                     </Form>
                   )}
                   {/* Approved holiday that hasn't started: ask accounting to cancel it. */}
                   {r.status === 'Approved' && r.startDate > today() && (
                     <Form method="post">
                       <input type="hidden" name="id" value={r.id} />
-                      <button type="submit" name="intent" value="cancel" disabled={busy}>
+                      <ConfirmButton
+                        question="Ask accounting to cancel this holiday?"
+                        confirmLabel="Ask to cancel"
+                        name="intent"
+                        value="cancel"
+                        disabled={busy}
+                        className="secondary"
+                      >
                         Cancel
-                      </button>
+                      </ConfirmButton>
                     </Form>
                   )}
                 </td>

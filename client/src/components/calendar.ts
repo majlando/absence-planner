@@ -3,6 +3,13 @@ import { api } from '../api/index.ts'
 // Month helpers for the holiday overview and the calendar on the home page.
 // A month is written yyyy-mm and a day yyyy-mm-dd. Such dates can be compared as text.
 
+// A date shown the Danish way, day first: formatDate('2027-02-15') = '15-02-2027'. Empty when there is no date.
+export function formatDate(date: string | null | undefined) {
+  if (!date) return ''
+  const [year, month, day] = date.split('-')
+  return `${day}-${month}-${year}`
+}
+
 // The month from the address, e.g. ?month=2026-08. Default is this month.
 export function monthFrom(url: string) {
   const fromAddress = new URL(url).searchParams.get('month') ?? ''
@@ -71,8 +78,16 @@ export function statusOn(requests: { userId: string; startDate: string; endDate:
   return status === 'CancelRequested' ? 'Approved' : status
 }
 
+// A public holiday or company day off, e.g. { date: '2026-12-25', name: 'Christmas Day' }.
+export type DayOff = { date: string; name: string }
+
 // Public holidays and company days off in the month. They cost no holiday, so they are shown like weekends.
-export async function daysOffIn(month: string) {
+export async function daysOffIn(month: string): Promise<DayOff[]> {
   const response = await api.api.getApiCalendar(Number(month.slice(0, 4)))
-  return response.data.filter((d) => d.date.startsWith(month)).map((d) => d.date)
+  return response.data.filter((d) => d.date.startsWith(month)).map((d) => ({ date: d.date, name: d.name }))
+}
+
+// The name of the day off, or undefined if the day is a normal day (weekends have no name).
+export function dayOffName(daysOff: DayOff[], day: string) {
+  return daysOff.find((d) => d.date === day)?.name
 }

@@ -1,12 +1,13 @@
 import { Link } from 'react-router'
 import type { RequestResponse } from '../api/ApiClient.ts'
-import { addMonths, isWeekend, monthName, statusOn, weeksOf } from './calendar.ts'
+import { today } from './BalanceTable.tsx'
+import { addMonths, dayOffName, formatDate, isWeekend, monthName, statusOn, weeksOf, type DayOff } from './calendar.ts'
 
-type Props = { month: string; userId: string; requests: RequestResponse[]; daysOff: string[] }
+type Props = { month: string; userId: string; requests: RequestResponse[]; daysOff: DayOff[] }
 
 // Like the old system's "Fraværsregistrering": the user's own holiday in a month, Monday to Sunday.
 export function MonthCalendar({ month, userId, requests, daysOff }: Props) {
-  const isOff = (day: string) => isWeekend(day) || daysOff.includes(day)
+  const isOff = (day: string) => isWeekend(day) || dayOffName(daysOff, day) !== undefined
   const weeks = weeksOf(month)
   // Approved holiday days this month. Days off cost no holiday, so they don't count.
   const holidayDays = weeks.flat().filter((day) => day && !isOff(day) && statusOn(requests, userId, day) === 'Approved')
@@ -18,41 +19,52 @@ export function MonthCalendar({ month, userId, requests, daysOff }: Props) {
         <Link to={`/?month=${addMonths(month, -1)}`}>← Previous month</Link>
         <Link to={`/?month=${addMonths(month, 1)}`}>Next month →</Link>
       </p>
-      <table className="calendar">
-        <thead>
-          <tr>
-            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((name) => (
-              <th key={name}>{name}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {weeks.map((week) => (
-            <tr key={week.find((day) => day)}>
-              {week.map((day, i) => {
-                if (!day) return <td key={i} className="off"></td>
-
-                const status = isOff(day) ? undefined : statusOn(requests, userId, day)
-                // A work day without holiday: click it to request holiday from that day.
-                const canRequest = !isOff(day) && !status
-                return (
-                  <td key={day} className={isOff(day) ? 'off' : undefined}>
-                    {canRequest ? (
-                      <Link to={`/requests?date=${day}`} title={`Request holiday on ${day}`}>
-                        {Number(day.slice(8))}
-                      </Link>
-                    ) : (
-                      Number(day.slice(8))
-                    )}
-                    {status === 'Approved' && <span className="approved" title={`${day}: Approved`}>A</span>}
-                    {status === 'Pending' && <span className="pending" title={`${day}: Pending`}>P</span>}
-                  </td>
-                )
-              })}
+      <div className="scroll">
+        <table className="calendar">
+          <thead>
+            <tr>
+              {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((name) => (
+                <th key={name}>{name}</th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {weeks.map((week) => (
+              <tr key={week.find((day) => day)}>
+                {week.map((day, i) => {
+                  if (!day) return <td key={i} className="off"></td>
+
+                  const status = isOff(day) ? undefined : statusOn(requests, userId, day)
+                  // A work day without holiday: click it to request holiday from that day.
+                  const canRequest = !isOff(day) && !status
+                  // A holiday day fills the whole box: navy when approved, striped when pending. Today has a ring.
+                  const className = [
+                    isOff(day) && 'off',
+                    status === 'Approved' && 'approved',
+                    status === 'Pending' && 'pending',
+                    day === today() && 'today',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')
+                  return (
+                    <td key={day} className={className || undefined} title={status ? `${formatDate(day)}: ${status}` : dayOffName(daysOff, day)}>
+                      {canRequest ? (
+                        <Link to={`/requests?date=${day}`} title={`Request holiday on ${formatDate(day)}`}>
+                          {Number(day.slice(8))}
+                        </Link>
+                      ) : (
+                        Number(day.slice(8))
+                      )}
+                      {status === 'Approved' && <small>Holiday</small>}
+                      {status === 'Pending' && <small>Pending</small>}
+                    </td>
+                  )
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p>Holiday this month: {holidayDays.length} days. Click a day to request holiday from it.</p>
     </>
   )

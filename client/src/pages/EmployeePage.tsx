@@ -105,12 +105,15 @@ export function EmployeePage() {
             <label>
               Start date <input name="startDate" type="date" required />
             </label>
-            {weekdays.map((day) => (
-              <label key={day.key}>
-                {day.label}{' '}
-                <input name={day.key} type="number" min={0} max={24} step={0.25} defaultValue={newest?.[day.key] ?? 0} required />
-              </label>
-            ))}
+            {/* Monday to Friday side by side, like a week. */}
+            <div className="weekdays">
+              {weekdays.map((day) => (
+                <label key={day.key}>
+                  {day.label}{' '}
+                  <input name={day.key} type="number" min={0} max={24} step={0.25} defaultValue={newest?.[day.key] ?? 0} required />
+                </label>
+              ))}
+            </div>
             <button type="submit" name="intent" value="schedule">
               Add schedule
             </button>

@@ -1,6 +1,7 @@
 import { redirect, useLoaderData } from 'react-router'
 import { api } from '../api/index.ts'
 import type { RuleResponse } from '../api/ApiClient.ts'
+import { formatDate } from '../components/calendar.ts'
 
 // Only admins may see this page. Others are sent to the home page.
 export async function rulesLoader() {
@@ -50,7 +51,7 @@ export function RulesPage() {
                 {/* "1 month", not "1 months" */}
                 {rule.value} {rule.value === 1 ? rule.unit.replace(/s$/, '') : rule.unit}
               </td>
-              <td className="nowrap">{rule.startDate}</td>
+              <td className="nowrap">{formatDate(rule.startDate)}</td>
               <td>{rule.current ? 'Yes' : ''}</td>
               <td>{rule.explanation}</td>
             </tr>
