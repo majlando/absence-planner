@@ -1,3 +1,4 @@
+import { redirect } from 'react-router'
 import { Api, type HttpValidationProblemDetails } from './ApiClient.ts'
 
 // The login token (JWT). sessionStorage forgets it when the tab is closed.
@@ -19,8 +20,17 @@ export const api = new Api({
   },
 })
 
+// What a page does when loading it fails: not logged in (401) goes to the login page,
+// the wrong role (403) to the home page. Anything else, e.g. the server is down, shows the error page.
+export function loaderError(failed: unknown) {
+  if (failed instanceof Response && failed.status === 401) return redirect('/login')
+  if (failed instanceof Response && failed.status === 403) return redirect('/')
+  throw failed
+}
+
 // Reads the error messages from a failed API call (a 400 answer).
 export async function errorMessages(failed: unknown): Promise<string[]> {
+  if (failed instanceof Response && failed.status === 401) return ['You are logged out. Log in again.']
   try {
     const problem = (await (failed as Response).json()) as HttpValidationProblemDetails
     return Object.values(problem.errors ?? {}).flat()

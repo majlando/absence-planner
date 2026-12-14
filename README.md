@@ -54,7 +54,7 @@ Database changes: add a new SQL file to `api/Data/Migrations/` with the next num
 
 Every user has one role. Login gives a token (JWT) that works for 8 hours (a work day). The client keeps it in `sessionStorage` and sends it as `Authorization: Bearer ...`, so closing the tab logs you out. Not logged in gives `401`, wrong role gives `403`.
 
-The API checks the user in the database on every request, so a deactivated user, or a user with a new role or email, is stopped at once. Passwords are hashed with Argon2id. Older hashes still work and get an Argon2id hash at the next login.
+The API checks the user in the database on every request, so a deactivated user, or a user with a new role or email, is stopped at once. Passwords are hashed with Argon2id. Older hashes still work and get an Argon2id hash at the next login. After 5 wrong passwords in a row, the user can't log in for 15 minutes (`429`).
 
 In Swagger, log in with `POST /api/auth/login`, then paste the token in **Authorize**.
 
@@ -150,7 +150,7 @@ Approved holiday keeps the hours it cost when it was approved. A company day off
 
 We use **TDD** (test-driven development): write a failing test first, then the code that makes it pass.
 
-We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests: 32 unit tests (19 in the API, 13 in the client), 27 integration tests and 3 E2E tests. We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
+We follow the **testing pyramid**: many fast unit tests, fewer integration tests and a few slow E2E tests: 33 unit tests (19 in the API, 14 in the client), 28 integration tests and 3 E2E tests. We keep the tests few: enough to show each kind of test on the most important parts. Each test has `// Arrange`, `// Act` and `// Assert` comments where it makes sense.
 
 | Test | What it checks | Where | Run |
 |---|---|---|---|
@@ -241,5 +241,5 @@ Other ideas:
 - **Summer holiday warning:** warn when a year has no 15 working days in a row between 1 May and 30 September
 - **Period end and leaving the company:** list the hours that payroll must pay out
 - **Login with the company's own system** (single sign-on)
-- **Limit login attempts**, and **log out other sessions** after a password change
+- **Log out other sessions** after a password change
 - **Smaller pages:** split the JavaScript per page, so the login page loads less code

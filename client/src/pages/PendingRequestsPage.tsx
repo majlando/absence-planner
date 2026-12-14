@@ -1,5 +1,5 @@
-import { Form, redirect, useActionData, useLoaderData, type ActionFunctionArgs } from 'react-router'
-import { api, errorMessages } from '../api/index.ts'
+import { Form, useActionData, useLoaderData, type ActionFunctionArgs } from 'react-router'
+import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { RequestResponse, TransferResponse } from '../api/ApiClient.ts'
 import { accountLabel, holidayYearLabel } from '../components/BalanceTable.tsx'
 import { ConfirmButton } from '../components/ConfirmButton.tsx'
@@ -13,8 +13,8 @@ export async function pendingRequestsLoader() {
     const requests = await api.api.getApiRequestsPending()
     const transfers = await api.api.getApiTransfersPending()
     return { requests: requests.data, transfers: transfers.data }
-  } catch {
-    return redirect('/')
+  } catch (failed) {
+    return loaderError(failed)
   }
 }
 

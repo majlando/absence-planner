@@ -1,5 +1,5 @@
 import { Form, redirect, useActionData, useLoaderData, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
-import { api, errorMessages } from '../api/index.ts'
+import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { BalanceResponse, EmployeeDetailsResponse, EmployeeResponse } from '../api/ApiClient.ts'
 import { accounts, BalanceTable } from '../components/BalanceTable.tsx'
 import { EmploymentDetails, weekdays } from '../components/EmploymentDetails.tsx'
@@ -18,8 +18,8 @@ export async function employeeLoader({ params }: LoaderFunctionArgs) {
     const details = employee.name ? (await api.api.getApiEmployees(employee.userId)).data : null
     const balances = details ? (await api.api.getApiBalances(employee.userId)).data : []
     return { employee, details, balances }
-  } catch {
-    return redirect('/')
+  } catch (failed) {
+    return loaderError(failed)
   }
 }
 

@@ -1,5 +1,5 @@
-import { Form, redirect, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs } from 'react-router'
-import { api, errorMessages } from '../api/index.ts'
+import { Form, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs } from 'react-router'
+import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { BalanceResponse, TransferResponse } from '../api/ApiClient.ts'
 import { holidayYearLabel } from '../components/BalanceTable.tsx'
 import { StatusLabel } from '../components/StatusLabel.tsx'
@@ -17,7 +17,7 @@ export async function transferLoader() {
   } catch (failed) {
     // 404 means no employment details are registered yet.
     if (failed instanceof Response && failed.status === 404) return { years: [], transfers: [] }
-    return redirect('/login')
+    return loaderError(failed)
   }
 }
 

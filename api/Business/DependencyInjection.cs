@@ -7,6 +7,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddBusiness(this IServiceCollection services, string connectionString) => services
         .AddData(connectionString)
+        .AddSingleton<LoginLimit>()
         .AddScoped<UserService>()
         .AddScoped<RuleService>()
         .AddScoped<CalendarService>()

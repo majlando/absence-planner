@@ -1,5 +1,5 @@
-import { Form, redirect, useActionData, useLoaderData, useNavigation, useSearchParams, type ActionFunctionArgs } from 'react-router'
-import { api, errorMessages } from '../api/index.ts'
+import { Form, useActionData, useLoaderData, useNavigation, useSearchParams, type ActionFunctionArgs } from 'react-router'
+import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { BalanceResponse, RequestCheckResponse, RequestResponse } from '../api/ApiClient.ts'
 import { accountLabel, accounts, BalanceTable, today, usableNow } from '../components/BalanceTable.tsx'
 import { ConfirmButton } from '../components/ConfirmButton.tsx'
@@ -13,11 +13,14 @@ export async function myRequestsLoader() {
   try {
     const me = await api.api.getApiAuthMe()
     const requests = await api.api.getApiRequestsMine()
-    // No employment details registered yet (404): no balances.
-    const balances = await api.api.getApiBalances(me.data.id).catch(() => ({ data: [] }))
+    const balances = await api.api.getApiBalances(me.data.id).catch((failed) => {
+      // No employment details registered yet (404): no balances.
+      if (failed instanceof Response && failed.status === 404) return { data: [] }
+      throw failed
+    })
     return { requests: requests.data, balances: balances.data }
-  } catch {
-    return redirect('/')
+  } catch (failed) {
+    return loaderError(failed)
   }
 }
 
