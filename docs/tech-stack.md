@@ -17,13 +17,11 @@ Key areas of the solution must be tested.
 | Requirement | How we do it |
 |---|---|
 | GitHub Projects (Kanban or Scrum) | A Kanban board: Todo → In Progress → Done |
-| GitHub Issues tied to the repository | One issue per task, created from [ROADMAP.md](../ROADMAP.md) |
+| GitHub Issues tied to the repository | One issue per task, with a user story and acceptance criteria (see the README) |
 | Branching | One branch per issue: `<issue-number>-<few-words>` |
 | Pull requests | Every change goes into `main` through a PR with `Closes #N` |
 | Code reviews | We work alone, so we review our own PR: read the **Files changed** tab before merging |
 | GitHub Actions | Run all tests on every push to `main` and every PR to `main` (`.github/workflows/ci.yml`) |
-
-See [workflow.md](workflow.md).
 
 ## The application
 
