@@ -1,8 +1,8 @@
 import { useLoaderData, type LoaderFunctionArgs } from 'react-router'
 import { api, loaderError } from '../api/index.ts'
 import type { BalanceResponse, RequestResponse } from '../api/ApiClient.ts'
-import { BalanceTable, today, usableNow } from '../components/BalanceTable.tsx'
-import { daysOffIn, monthFrom, type DayOff } from '../components/calendar.ts'
+import { BalanceTable, usableNow } from '../components/BalanceTable.tsx'
+import { daysOffIn, monthFrom, today, type DayOff } from '../components/calendar.ts'
 import { MonthCalendar } from '../components/MonthCalendar.tsx'
 
 // balances is null when no employment details are registered.

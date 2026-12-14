@@ -1,4 +1,4 @@
-import { Form, Link, useActionData, type ActionFunctionArgs } from 'react-router'
+import { Form, Link, useActionData, useNavigation, type ActionFunctionArgs } from 'react-router'
 import { api, errorMessages } from '../api/index.ts'
 
 export async function passwordAction({ request }: ActionFunctionArgs) {
@@ -16,6 +16,8 @@ export async function passwordAction({ request }: ActionFunctionArgs) {
 
 export function PasswordPage() {
   const result = useActionData() as { errors: string[]; done?: boolean } | undefined
+  // True while a form is being sent, so a double-click can't send it twice.
+  const busy = useNavigation().state === 'submitting'
 
   return (
     <>
@@ -33,7 +35,9 @@ export function PasswordPage() {
         <label>
           New password <input name="newPassword" type="password" minLength={8} required />
         </label>
-        <button type="submit">Save</button>
+        <button type="submit" disabled={busy}>
+          Save
+        </button>
       </Form>
       <p>
         <Link to="/profile">← My profile</Link>

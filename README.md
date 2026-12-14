@@ -48,7 +48,7 @@ cd client && npm install && npm run dev   # http://localhost:5173
 
 Regenerate the API client: `npm run gen:api` (API must be running).
 
-Database changes: add a new SQL file to `api/Data/Migrations/` with the next number, e.g. `0010_notes.sql`. It runs on startup.
+Database changes: add a new SQL file to `api/Data/Migrations/` with the next number, e.g. `0011_notes.sql`. It runs on startup.
 
 ## Security policies
 
@@ -149,7 +149,7 @@ A test checks that only health and login are open to everyone (`SecurityTests`).
 
 ## Current state
 
-Version `v1.0.0`. Milestones M0–M9 are done. Ideas for later are under [Further work](#further-work).
+Version `v1.1.0`. Milestones M0–M10 are done. Ideas for later are under [Further work](#further-work).
 
 ### What works
 

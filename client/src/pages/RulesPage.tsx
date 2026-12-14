@@ -1,7 +1,7 @@
 import { useLoaderData } from 'react-router'
 import { api, loaderError } from '../api/index.ts'
 import type { RuleResponse } from '../api/ApiClient.ts'
-import { formatDate } from '../components/calendar.ts'
+import { formatDate, today } from '../components/calendar.ts'
 
 // Only admins may see this page. Others are sent to the home page.
 export async function rulesLoader() {
@@ -27,7 +27,6 @@ export function sortRules(rules: RuleResponse[], today: string) {
 
 export function RulesPage() {
   const rules = useLoaderData() as RuleResponse[]
-  const today = new Date().toISOString().slice(0, 10)
 
   return (
     <>
@@ -44,7 +43,7 @@ export function RulesPage() {
           </tr>
         </thead>
         <tbody>
-          {sortRules(rules, today).map((rule) => (
+          {sortRules(rules, today()).map((rule) => (
             <tr key={rule.id}>
               <td>{rule.label}</td>
               <td className="nowrap">

@@ -1,4 +1,4 @@
-import { Form, Link, redirect, useActionData, useLoaderData, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
+import { Form, Link, redirect, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
 import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { DayOffResponse } from '../api/ApiClient.ts'
 import { ConfirmButton } from '../components/ConfirmButton.tsx'
@@ -37,6 +37,8 @@ export async function calendarAction({ request }: ActionFunctionArgs) {
 export function CalendarPage() {
   const { year, days } = useLoaderData() as { year: number; days: DayOffResponse[] }
   const result = useActionData() as { errors: string[] } | undefined
+  // True while a form is being sent, so a double-click can't send it twice.
+  const busy = useNavigation().state === 'submitting'
 
   return (
     <>
@@ -68,6 +70,7 @@ export function CalendarPage() {
                       question={`Remove ${day.name}?`}
                       name="intent"
                       value="remove"
+                      disabled={busy}
                       className="secondary"
                       aria-label={`Remove ${day.name}`}
                     >
@@ -89,7 +92,7 @@ export function CalendarPage() {
         <label>
           Name <input name="name" required />
         </label>
-        <button type="submit" name="intent" value="add">
+        <button type="submit" name="intent" value="add" disabled={busy}>
           Add
         </button>
       </Form>

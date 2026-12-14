@@ -1,5 +1,4 @@
 import { Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
-import { today } from '../components/BalanceTable.tsx'
 import { api, loaderError } from '../api/index.ts'
 import type { OverviewPerson, OverviewResponse } from '../api/ApiClient.ts'
 import {
@@ -14,6 +13,7 @@ import {
   monthName,
   monthWithoutYear,
   statusOn,
+  today,
   type DayOff,
 } from '../components/calendar.ts'
 

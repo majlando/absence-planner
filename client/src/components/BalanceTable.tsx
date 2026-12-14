@@ -1,5 +1,5 @@
 import type { BalanceResponse } from '../api/ApiClient.ts'
-import { formatDate } from './calendar.ts'
+import { formatDate, today } from './calendar.ts'
 
 // Shows holiday balances in hours. Used by the home page and the employee page.
 
@@ -23,11 +23,6 @@ export function usableNow(balances: BalanceResponse[], account: string, today: s
   return balances
     .filter((b) => b.account === account && b.usableFrom <= today && b.remaining > 0)
     .reduce((sum, b) => sum + b.remaining, 0)
-}
-
-// Today as yyyy-mm-dd in local time ('sv-SE' happens to use that format).
-export function today() {
-  return new Date().toLocaleDateString('sv-SE')
 }
 
 // True when there is holiday left that expires within 3 months. Dates are yyyy-mm-dd.
@@ -64,7 +59,7 @@ export function BalanceTable({ balances }: { balances: BalanceResponse[] }) {
             <td className="num">{b.remaining.toFixed(2)}</td>
             <td>{formatDate(b.usableFrom)}</td>
             <td>
-              {/* e.g. "2026-12-31 (soon)": holiday left that expires within 3 months */}
+              {/* e.g. "31-12-2026 (soon)": holiday left that expires within 3 months */}
               {formatDate(b.expires)} {expiresSoon(b, today()) && <strong>(soon)</strong>}
             </td>
           </tr>

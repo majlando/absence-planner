@@ -1,4 +1,4 @@
-import { Form, useActionData, useLoaderData, type ActionFunctionArgs } from 'react-router'
+import { Form, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs } from 'react-router'
 import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { RequestResponse, TransferResponse } from '../api/ApiClient.ts'
 import { accountLabel, holidayYearLabel } from '../components/BalanceTable.tsx'
@@ -36,22 +36,25 @@ export async function pendingRequestsAction({ request }: ActionFunctionArgs) {
   } catch (failed) {
     return { errors: await errorMessages(failed) }
   }
-  // e.g. "Approved: Anne Jensen, 2027-02-15 – 2027-02-19". The row itself is gone now.
+  // e.g. "Approved: Anne Jensen, 15-02-2027 – 19-02-2027". The row itself is gone now.
   return { errors: [], message: `${approve ? 'Approved' : 'Rejected'}: ${form.get('what')}` }
 }
 
 // The comment field and the two buttons in each row. "what" is shown in the message afterwards.
 function Decision({ id, kind, what }: { id: string; kind: 'request' | 'transfer'; what: string }) {
+  // True while a form is being sent, so a double-click can't send it twice.
+  const busy = useNavigation().state === 'submitting'
+
   return (
     <Form method="post">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="what" value={what} />
       <input name="comment" aria-label="Comment" placeholder="Comment" maxLength={500} />
-      <button type="submit" name="intent" value="approve">
+      <button type="submit" name="intent" value="approve" disabled={busy}>
         Approve
       </button>{' '}
-      <ConfirmButton question={`Reject: ${what}?`} name="intent" value="reject" className="secondary">
+      <ConfirmButton question={`Reject: ${what}?`} name="intent" value="reject" disabled={busy} className="secondary">
         Reject
       </ConfirmButton>
     </Form>

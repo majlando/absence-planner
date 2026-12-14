@@ -1,10 +1,10 @@
 import { Form, useActionData, useLoaderData, useNavigation, useSearchParams, type ActionFunctionArgs } from 'react-router'
 import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { BalanceResponse, RequestCheckResponse, RequestResponse } from '../api/ApiClient.ts'
-import { accountLabel, accounts, BalanceTable, today, usableNow } from '../components/BalanceTable.tsx'
+import { accountLabel, accounts, BalanceTable, usableNow } from '../components/BalanceTable.tsx'
 import { ConfirmButton } from '../components/ConfirmButton.tsx'
 import { StatusLabel } from '../components/StatusLabel.tsx'
-import { formatDate } from '../components/calendar.ts'
+import { formatDate, today } from '../components/calendar.ts'
 
 type MyRequestsData = { requests: RequestResponse[]; balances: BalanceResponse[] }
 

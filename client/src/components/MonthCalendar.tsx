@@ -1,7 +1,6 @@
 import { Link } from 'react-router'
 import type { RequestResponse } from '../api/ApiClient.ts'
-import { today } from './BalanceTable.tsx'
-import { addMonths, dayOffName, formatDate, isWeekend, monthName, statusOn, weeksOf, type DayOff } from './calendar.ts'
+import { addMonths, dayOffName, formatDate, isWeekend, monthName, statusOn, today, weeksOf, type DayOff } from './calendar.ts'
 
 type Props = { month: string; userId: string; requests: RequestResponse[]; daysOff: DayOff[] }
 
