@@ -1,5 +1,5 @@
 import { Form, Link, redirect, useActionData, useLoaderData, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
-import { api, errorMessages } from '../api/index.ts'
+import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { DayOffResponse } from '../api/ApiClient.ts'
 import { ConfirmButton } from '../components/ConfirmButton.tsx'
 import { formatDate } from '../components/calendar.ts'
@@ -14,8 +14,8 @@ export async function calendarLoader({ request }: LoaderFunctionArgs) {
     const year = Number(new URL(request.url).searchParams.get('year')) || new Date().getFullYear()
     const response = await api.api.getApiCalendar(year)
     return { year, days: response.data }
-  } catch {
-    return redirect('/')
+  } catch (failed) {
+    return loaderError(failed)
   }
 }
 

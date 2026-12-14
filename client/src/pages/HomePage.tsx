@@ -1,5 +1,5 @@
-import { redirect, useLoaderData, type LoaderFunctionArgs } from 'react-router'
-import { api } from '../api/index.ts'
+import { useLoaderData, type LoaderFunctionArgs } from 'react-router'
+import { api, loaderError } from '../api/index.ts'
 import type { BalanceResponse, RequestResponse } from '../api/ApiClient.ts'
 import { BalanceTable, today, usableNow } from '../components/BalanceTable.tsx'
 import { daysOffIn, monthFrom, type DayOff } from '../components/calendar.ts'
@@ -33,8 +33,8 @@ export async function homeLoader({ request }: LoaderFunctionArgs): Promise<HomeD
       if (failed instanceof Response && failed.status === 404) return data
       throw failed
     }
-  } catch {
-    return redirect('/login')
+  } catch (failed) {
+    return loaderError(failed)
   }
 }
 

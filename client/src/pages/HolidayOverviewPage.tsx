@@ -1,6 +1,6 @@
-import { Link, redirect, useLoaderData, type LoaderFunctionArgs } from 'react-router'
+import { Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
 import { today } from '../components/BalanceTable.tsx'
-import { api } from '../api/index.ts'
+import { api, loaderError } from '../api/index.ts'
 import type { OverviewPerson, OverviewResponse } from '../api/ApiClient.ts'
 import {
   addMonths,
@@ -20,7 +20,7 @@ import {
 type OverviewData = { month: string; people: OverviewPerson[]; requests: OverviewResponse[]; daysOff: DayOff[] }
 
 // The month comes from the address, e.g. /requests/overview?month=2026-08. Default is this month.
-// Everyone logged in may see this page. If the call fails, the user is sent to the home page.
+// Everyone logged in may see this page.
 export async function holidayOverviewLoader({ request }: LoaderFunctionArgs) {
   const month = monthFrom(request.url)
   const days = daysOf(month)
@@ -29,8 +29,8 @@ export async function holidayOverviewLoader({ request }: LoaderFunctionArgs) {
     const people = await api.api.getApiRequestsPeople(period)
     const requests = await api.api.getApiRequests(period)
     return { month, people: people.data, requests: requests.data, daysOff: await daysOffIn(month) }
-  } catch {
-    return redirect('/')
+  } catch (failed) {
+    return loaderError(failed)
   }
 }
 

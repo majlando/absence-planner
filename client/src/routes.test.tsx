@@ -31,6 +31,17 @@ test('not logged in is sent to the login page', async () => {
   expect(await screen.findByRole('heading', { name: 'Log in' })).toBeDefined()
 })
 
+test('a server error shows the error page, not the login page', async () => {
+  // Arrange
+  apiAnswers(500)
+
+  // Act
+  render(<RouterProvider router={createMemoryRouter(routes)} />)
+
+  // Assert
+  expect(await screen.findByRole('heading', { name: 'Something went wrong' })).toBeDefined()
+})
+
 test('wrong password shows an error', async () => {
   // Arrange
   apiAnswers(401)

@@ -1,5 +1,5 @@
-import { redirect, useLoaderData } from 'react-router'
-import { api } from '../api/index.ts'
+import { useLoaderData } from 'react-router'
+import { api, loaderError } from '../api/index.ts'
 import type { RuleResponse } from '../api/ApiClient.ts'
 import { formatDate } from '../components/calendar.ts'
 
@@ -8,8 +8,8 @@ export async function rulesLoader() {
   try {
     const response = await api.api.getApiRules()
     return response.data
-  } catch {
-    return redirect('/')
+  } catch (failed) {
+    return loaderError(failed)
   }
 }
 

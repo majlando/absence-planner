@@ -1,5 +1,5 @@
-import { Link, redirect, useLoaderData } from 'react-router'
-import { api } from '../api/index.ts'
+import { Link, useLoaderData } from 'react-router'
+import { api, loaderError } from '../api/index.ts'
 import type { EmployeeDetailsResponse } from '../api/ApiClient.ts'
 import { EmploymentDetails } from '../components/EmploymentDetails.tsx'
 
@@ -18,7 +18,7 @@ export async function profileLoader(): Promise<ProfileData | Response> {
   } catch (failed) {
     // 404 means no employment details are registered yet.
     if (failed instanceof Response && failed.status === 404) return { role: 'Employee', details: null }
-    return redirect('/login')
+    return loaderError(failed)
   }
 }
 

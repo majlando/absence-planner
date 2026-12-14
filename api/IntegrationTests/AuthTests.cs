@@ -28,6 +28,25 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Five_wrong_passwords_lock_the_login()
+    {
+        // Arrange: a new user, so the other tests can still log in as the admin
+        var admin = await factory.LoginAsAdminAsync();
+        await admin.PostAsJsonAsync("/api/users",
+            new CreateUserRequest("locked@example.com", "right-password", Roles.Employee));
+        for (var i = 0; i < LoginLimit.MaxWrongPasswords; i++)
+            await factory.NewClient().PostAsJsonAsync("/api/auth/login",
+                new LoginRequest("locked@example.com", "wrong-password"));
+
+        // Act: now even the right password is refused
+        var response = await factory.NewClient().PostAsJsonAsync("/api/auth/login",
+            new LoginRequest("locked@example.com", "right-password"));
+
+        // Assert
+        Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Login_then_me_returns_the_user()
     {
         // Arrange

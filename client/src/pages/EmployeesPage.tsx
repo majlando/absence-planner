@@ -1,5 +1,5 @@
-import { Link, redirect, useLoaderData } from 'react-router'
-import { api } from '../api/index.ts'
+import { Link, useLoaderData } from 'react-router'
+import { api, loaderError } from '../api/index.ts'
 import type { EmployeeResponse } from '../api/ApiClient.ts'
 import { formatDate } from '../components/calendar.ts'
 
@@ -8,8 +8,8 @@ export async function employeesLoader() {
   try {
     const response = await api.api.getApiEmployeesAll()
     return response.data
-  } catch {
-    return redirect('/')
+  } catch (failed) {
+    return loaderError(failed)
   }
 }
 

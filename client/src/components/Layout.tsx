@@ -1,5 +1,5 @@
 import { Form, NavLink, Outlet, redirect, useLoaderData, useNavigation } from 'react-router'
-import { api, removeToken } from '../api/index.ts'
+import { api, loaderError, removeToken } from '../api/index.ts'
 import type { MeResponse } from '../api/ApiClient.ts'
 import { menuFor } from './menu.ts'
 
@@ -8,8 +8,8 @@ export async function layoutLoader() {
   try {
     const response = await api.api.getApiAuthMe()
     return response.data
-  } catch {
-    return redirect('/login')
+  } catch (failed) {
+    return loaderError(failed)
   }
 }
 

@@ -13,6 +13,10 @@ public static class AuthEndpoints
         // There is no logout endpoint: the client logs out by forgetting the token.
         auth.MapPost("/login", async (LoginRequest request, UserService users, Tokens tokens) =>
             {
+                // After 5 wrong passwords in a row, the user must wait 15 minutes (LoginLimit).
+                if (await users.IsLockedAsync(request.Email))
+                    return Results.StatusCode(StatusCodes.Status429TooManyRequests);
+
                 var user = await users.LoginAsync(request.Email, request.Password);
                 if (user is null)
                     return Results.Unauthorized();
@@ -21,7 +25,8 @@ public static class AuthEndpoints
             })
             .AllowAnonymous()
             .Produces<LoginResponse>()
-            .Produces(StatusCodes.Status401Unauthorized);
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status429TooManyRequests);
 
         // Returns the logged-in user.
         auth.MapGet("/me", (ClaimsPrincipal user) =>

@@ -3,7 +3,7 @@ using Data;
 namespace Business;
 
 // The methods that change users return an error message, or null when everything went well.
-public class UserService(IUserRepository users)
+public class UserService(IUserRepository users, LoginLimit loginLimit)
 {
     // Creates an admin the first time the system starts, so someone can log in.
     public async Task CreateFirstAdminAsync(string email, string password)
@@ -25,8 +25,16 @@ public class UserService(IUserRepository users)
     public async Task<User?> LoginAsync(string email, string password)
     {
         var user = await users.GetByEmailAsync(Normalize(email));
-        if (user is null || !user.Active || !Passwords.Verify(user.PasswordHash, password))
+        if (user is null || !user.Active)
             return null;
+
+        if (!Passwords.Verify(user.PasswordHash, password))
+        {
+            loginLimit.WrongPassword(user.Id);
+            return null;
+        }
+
+        loginLimit.RightPassword(user.Id);
 
         // An old hash gets an Argon2id hash now, while we know the password.
         if (Passwords.IsOld(user.PasswordHash))
@@ -36,6 +44,13 @@ public class UserService(IUserRepository users)
         }
 
         return user;
+    }
+
+    // True after too many wrong passwords (LoginLimit).
+    public async Task<bool> IsLockedAsync(string email)
+    {
+        var user = await users.GetByEmailAsync(Normalize(email));
+        return user is not null && loginLimit.IsLocked(user.Id);
     }
 
     public Task<List<User>> GetAllAsync() => users.GetAllAsync();

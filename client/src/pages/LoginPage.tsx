@@ -11,8 +11,11 @@ export async function loginAction({ request }: ActionFunctionArgs) {
     })
     saveToken(response.data.token)
   } catch (failed) {
-    const wrongLogin = failed instanceof Response && failed.status === 401
-    return { error: wrongLogin ? 'Wrong email or password' : 'Something went wrong' }
+    const status = failed instanceof Response ? failed.status : 0
+    if (status === 401) return { error: 'Wrong email or password' }
+    // 429: too many wrong passwords in a row (the API's LoginLimit).
+    if (status === 429) return { error: 'Too many wrong passwords. Try again in 15 minutes.' }
+    return { error: 'Something went wrong' }
   }
   return redirect('/')
 }

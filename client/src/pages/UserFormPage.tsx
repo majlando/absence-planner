@@ -1,5 +1,5 @@
 import { Form, redirect, useActionData, useLoaderData, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
-import { api, errorMessages } from '../api/index.ts'
+import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { UserResponse } from '../api/ApiClient.ts'
 
 // The same page is used to create a user (/users/new) and to edit one (/users/:id).
@@ -9,8 +9,8 @@ export async function userFormLoader({ params }: LoaderFunctionArgs) {
   try {
     const response = await api.api.getApiUsers(params.id)
     return response.data
-  } catch {
-    return redirect('/users')
+  } catch (failed) {
+    return loaderError(failed)
   }
 }
 

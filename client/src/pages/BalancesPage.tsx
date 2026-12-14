@@ -1,5 +1,5 @@
-import { Link, redirect, useLoaderData } from 'react-router'
-import { api } from '../api/index.ts'
+import { Link, useLoaderData } from 'react-router'
+import { api, loaderError } from '../api/index.ts'
 import type { EmployeeBalancesResponse } from '../api/ApiClient.ts'
 import { accountLabel, expiresSoon, holidayYearLabel, today } from '../components/BalanceTable.tsx'
 import { formatDate } from '../components/calendar.ts'
@@ -10,8 +10,8 @@ export async function balancesLoader() {
     // getApiBalances2 is GET /api/balances (everyone). The name is made by the generator.
     const response = await api.api.getApiBalances2()
     return response.data
-  } catch {
-    return redirect('/')
+  } catch (failed) {
+    return loaderError(failed)
   }
 }
 
