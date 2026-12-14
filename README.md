@@ -86,7 +86,7 @@ sequenceDiagram
 | Login state | JWT | Cookie with a server-side session | The client and the API are two separate apps. The same token works from the client, Swagger and the tests. |
 | Where the token is kept | `sessionStorage` | `localStorage` or an `HttpOnly` cookie | Closing the tab logs you out. An `HttpOnly` cookie can't be read by JavaScript, but then the API needs protection against CSRF. |
 | Checking the user | The database, on every request | Trust the token until it expires | A deactivated user, or one with a new role, is stopped at once. It costs one database lookup per request. |
-| Password guessing | Locked for 15 minutes after 5 wrong passwords | No limit, or a CAPTCHA | Stops guessing without bothering normal users. It is kept in memory, so restarting the API forgets it. |
+| Password guessing | Locked for 15 minutes after 5 wrong passwords | No limit, or a CAPTCHA | Stops guessing without bothering normal users. It is kept in memory, so restarting the API forgets it. The lock is per user, so someone who knows a colleague's email can lock them out for 15 minutes. |
 | Transport | HTTPS (Caddy) | Plain HTTP | HTTPS encrypts passwords and tokens on the network. Caddy gets the certificate by itself. |
 
 ### Roles
