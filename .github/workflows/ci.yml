@@ -9,8 +9,8 @@ jobs:
   api:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
       - run: dotnet test
@@ -21,8 +21,8 @@ jobs:
       run:
         working-directory: client
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - run: npm ci
@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-24.04
     needs: [api, client]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: |
           echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" >> .env
           echo "ADMIN_EMAIL=admin@businessesbjerg.com" >> .env
@@ -44,7 +44,7 @@ jobs:
           echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env
       - run: docker compose up --build -d
       - run: timeout 60 sh -c 'until curl -sf localhost:8080/api/health; do sleep 1; done'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - working-directory: e2e
