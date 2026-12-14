@@ -30,7 +30,7 @@ public class EmployeeService(IEmployeeRepository employees, IUserRepository user
             return "The user doesn't exist";
 
         if (endDate < startDate)
-            return "The end date must be after the start date";
+            return "The end date can't be before the start date";
 
         var employee = await employees.GetAsync(userId);
         if (employee is null)

@@ -10,6 +10,11 @@ export function formatDate(date: string | null | undefined) {
   return `${day}-${month}-${year}`
 }
 
+// Today as yyyy-mm-dd in local time ('sv-SE' happens to use that format).
+export function today() {
+  return new Date().toLocaleDateString('sv-SE')
+}
+
 // The month from the address, e.g. ?month=2026-08. Default is this month.
 export function monthFrom(url: string) {
   const fromAddress = new URL(url).searchParams.get('month') ?? ''

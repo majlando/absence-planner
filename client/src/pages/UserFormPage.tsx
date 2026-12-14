@@ -1,4 +1,4 @@
-import { Form, redirect, useActionData, useLoaderData, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
+import { Form, redirect, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
 import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { UserResponse } from '../api/ApiClient.ts'
 
@@ -33,6 +33,8 @@ export async function userFormAction({ params, request }: ActionFunctionArgs) {
 export function UserFormPage() {
   const user = useLoaderData() as UserResponse | null
   const result = useActionData() as { errors: string[] } | undefined
+  // True while a form is being sent, so a double-click can't send it twice.
+  const busy = useNavigation().state === 'submitting'
 
   return (
     <>
@@ -59,7 +61,9 @@ export function UserFormPage() {
             <input name="active" type="checkbox" defaultChecked={user.active} /> Active
           </label>
         )}
-        <button type="submit">Save</button>
+        <button type="submit" disabled={busy}>
+          Save
+        </button>
       </Form>
       {result?.errors.map((error) => (
         <p role="alert" key={error}>

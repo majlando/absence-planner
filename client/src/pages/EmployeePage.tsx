@@ -1,4 +1,4 @@
-import { Form, redirect, useActionData, useLoaderData, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
+import { Form, redirect, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
 import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { BalanceResponse, EmployeeDetailsResponse, EmployeeResponse } from '../api/ApiClient.ts'
 import { accounts, BalanceTable } from '../components/BalanceTable.tsx'
@@ -58,6 +58,8 @@ export async function employeeAction({ params, request }: ActionFunctionArgs) {
 export function EmployeePage() {
   const { employee, details, balances } = useLoaderData() as EmployeeData
   const result = useActionData() as { errors: string[]; done?: boolean } | undefined
+  // True while a form is being sent, so a double-click can't send it twice.
+  const busy = useNavigation().state === 'submitting'
 
   // The new schedule form starts with the newest schedule, so only the changes need typing.
   const newest = details?.schedules.at(-1)
@@ -92,7 +94,7 @@ export function EmployeePage() {
         <label>
           End date <input name="endDate" type="date" defaultValue={details?.endDate ?? ''} />
         </label>
-        <button type="submit" name="intent" value="details">
+        <button type="submit" name="intent" value="details" disabled={busy}>
           Save
         </button>
       </Form>
@@ -114,7 +116,7 @@ export function EmployeePage() {
                 </label>
               ))}
             </div>
-            <button type="submit" name="intent" value="schedule">
+            <button type="submit" name="intent" value="schedule" disabled={busy}>
               Add schedule
             </button>
           </Form>
@@ -145,7 +147,7 @@ export function EmployeePage() {
             <label>
               Hours <input name="hours" type="number" step={0.01} required />
             </label>
-            <button type="submit" name="intent" value="entry">
+            <button type="submit" name="intent" value="entry" disabled={busy}>
               Add
             </button>
           </Form>
