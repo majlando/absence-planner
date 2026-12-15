@@ -61,11 +61,11 @@ export function MyRequestsPage() {
           <table>
             <thead>
               <tr>
-                <th>Account</th>
                 <th>Start date</th>
                 <th>End date</th>
-                <th className="num">Hours</th>
                 <th>Status</th>
+                <th className="num">Hours</th>
+                <th>Account</th>
                 <th>Comment</th>
                 <th></th>
               </tr>
@@ -73,13 +73,13 @@ export function MyRequestsPage() {
             <tbody>
               {requests.map((r) => (
                 <tr key={r.id}>
-                  <td>{accountLabel(r.account)}</td>
                   <td>{formatDate(r.startDate)}</td>
                   <td>{formatDate(r.endDate)}</td>
-                  <td className="num">{r.hours.toFixed(2)}</td>
                   <td>
                     <StatusLabel status={r.status} />
                   </td>
+                  <td className="num">{r.hours.toFixed(2)}</td>
+                  <td>{accountLabel(r.account)}</td>
                   <td className="wrap">{r.comment}</td>
                   <td>
                     {r.status === 'Pending' && (

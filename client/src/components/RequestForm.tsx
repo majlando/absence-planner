@@ -49,6 +49,8 @@ export function RequestForm({ balances, date, result }: Props) {
   }, [account, startDate, endDate])
 
   const check = cost?.check
+  // The check found something wrong (e.g. not enough holiday): sending would only give the same error.
+  const hasErrors = (check?.errors.length ?? 0) > 0
 
   return (
     <>
@@ -107,7 +109,7 @@ export function RequestForm({ balances, date, result }: Props) {
           </p>
         ))}
 
-        <button type="submit" disabled={busy}>
+        <button type="submit" disabled={busy || hasErrors}>
           Send request
         </button>
       </Form>

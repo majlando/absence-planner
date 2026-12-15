@@ -113,7 +113,7 @@ export function HomePage() {
             Weeks 1–5
           </span>
         </p>
-        <p className="tile week6">
+        <p className="tile">
           <strong>{usableNow(balances, 'Week6', today()).toFixed(2)}</strong>
           <span>
             hours you can use now

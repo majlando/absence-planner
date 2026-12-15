@@ -12,9 +12,8 @@
   --light-line: #f8f5f0;
   /* The edge of form fields: dark enough to be seen */
   --field: #70888a;
-  /* Week 6, and pending holiday (striped with the lighter one) */
+  /* Pending holiday */
   --ochre: #bb8c54;
-  --light-ochre: #dcc39f;
   /* Weekends and days off */
   --off: #e5e8eb;
 }
@@ -161,6 +160,18 @@ button.logout:hover {
   background: rgb(255 255 255 / 0.1);
 }
 
+/* On a phone: the app's mark without its name, so the email and Log out fit next to it. The menu goes below. */
+@media (max-width: 40rem) {
+  .brand span {
+    display: none;
+  }
+
+  .topbar nav {
+    order: 1;
+    width: 100%;
+  }
+}
+
 /* A thin terracotta line at the very top while the next page is loading */
 .loading {
   position: fixed;
@@ -173,7 +184,7 @@ button.logout:hover {
 
 /* ---------- Home page: big numbers ---------- */
 
-/* A big number with a thick coloured line on the left: navy for weeks 1–5, ochre for week 6 */
+/* A big number with a thick navy line on the left */
 .tiles {
   display: flex;
   flex-wrap: wrap;
@@ -196,10 +207,6 @@ button.logout:hover {
   font-size: 2.5rem;
   font-weight: 800;
   line-height: 1;
-}
-
-.tile.week6 {
-  border-left-color: var(--ochre);
 }
 
 /* ---------- Links between months and years ---------- */
@@ -431,9 +438,9 @@ td.wrap {
   font-weight: 600;
 }
 
-/* Pending holiday is striped, so it differs from approved by pattern too, not only by colour */
+/* Pending holiday is ochre. Not only the colour tells it apart: it also says "Pending" (or "P" in the overview). */
 .pending {
-  background: repeating-linear-gradient(135deg, var(--ochre) 0 6px, var(--light-ochre) 6px 12px);
+  background: var(--ochre);
   color: var(--text);
   font-weight: 600;
 }

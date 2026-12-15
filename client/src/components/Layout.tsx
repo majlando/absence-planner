@@ -32,7 +32,7 @@ export function Layout() {
         <nav>
           {menuFor(me.role).map((item) => (
             // Only the "active" class: by default NavLink also adds "pending" while the page loads,
-            // and .pending is our striped pending-holiday style.
+            // and .pending is our pending-holiday colour.
             <NavLink key={item.to} to={item.to} end className={({ isActive }) => (isActive ? 'active' : undefined)}>
               {item.label}
             </NavLink>

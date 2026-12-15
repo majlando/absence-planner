@@ -7,7 +7,7 @@ export function TopBar({ children }: { children?: ReactNode }) {
       <div className="topbar-inner">
         <strong className="brand">
           <img src="/favicon.svg" alt="" width="24" height="24" />
-          Absence Planner
+          <span>Absence Planner</span>
         </strong>
         {children}
       </div>

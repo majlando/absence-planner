@@ -36,7 +36,7 @@ export function MonthCalendar({ month, userId, requests, daysOff }: Props) {
                   const status = isOff(day) ? undefined : statusOn(requests, userId, day)
                   // A work day from today on without holiday: click it to fill in the request form under the calendar.
                   const canRequest = !isOff(day) && !status && day >= today()
-                  // A holiday day fills the whole box: navy when approved, striped when pending. Today has a ring.
+                  // A holiday day fills the whole box: navy when approved, ochre when pending. Today has a ring.
                   const className = [
                     isOff(day) && 'off',
                     status === 'Approved' && 'approved',

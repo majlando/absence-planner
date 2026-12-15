@@ -200,7 +200,7 @@ Version `v1.1.0`. Milestones M0–M10 are done. Ideas for later are under [Furth
 - Safe to click: Withdraw, Cancel, Reject and Remove ask "Are you sure?" first, in a box in the app's own style, Approve, Reject, Withdraw and Cancel show what was done, buttons can't be clicked again while a form is being sent, and a thin line at the top shows that a page is loading
 - The look uses Business Esbjerg's colours (businessesbjerg.com): a navy bar at the top with the menu, terracotta for the main buttons, and big numbers with a thick coloured line, like their tiles. The layout of the calendar and the overview follows the old system
 - Works on a phone: fields wrap, and wide tables scroll sideways instead of the whole page
-- Holiday is shown as bars, like a Gantt chart: approved holiday is a navy bar, pending holiday an ochre striped bar, a bar carries on (lighter) over weekends and days off inside the holiday, and today is marked in terracotta. The overview can be printed (landscape)
+- Holiday is shown as bars, like a Gantt chart: approved holiday is a navy bar, pending holiday an ochre bar, a bar carries on (lighter) over weekends and days off inside the holiday, and today is marked in terracotta. The overview can be printed (landscape)
 - No money: the system only keeps track of time. Salaries and holiday pay are handled by the payroll system (the DKK holiday liability from `v0.6.0` was removed)
 
 ### Known bugs
