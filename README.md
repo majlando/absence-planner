@@ -399,9 +399,7 @@ Version `v1.2.0`. All milestones are done.
 
 ### Known bugs
 
-- Approved holiday keeps the cost it had when it was approved, even if the schedule or company days off change later. Accounting can fix it with a correction.
 - Changing your password doesn't log out other sessions. Their tokens work until they expire (at most 8 hours).
-- The login lock is kept in memory, so restarting the API resets it. Anyone who knows a colleague's email can lock them out, and the `429` shows that the email exists.
 
 ## Further work
 
