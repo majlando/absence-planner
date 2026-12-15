@@ -1,13 +1,15 @@
+// Tests the login flow and error handling in the browser (with a mocked API).
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import { routes } from './routes.tsx'
 
-// Every call to the API answers with this status, e.g. 401 (not logged in / wrong password).
+// Makes every API call return this status, e.g. 401 (not logged in / wrong password).
 function apiAnswers(status: number) {
   vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status }))
 }
 
+// Opens the login page and logs in with a wrong password.
 function logIn() {
   render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/login'] })} />)
   fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'anne@businessesbjerg.com' } })

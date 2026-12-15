@@ -3,6 +3,7 @@ using LinqToDB.Async;
 
 namespace Data;
 
+// Company days off: days the admin adds to the calendar besides the public holidays.
 public interface ICompanyDayRepository
 {
     Task<List<CompanyDay>> GetForYearAsync(int year);

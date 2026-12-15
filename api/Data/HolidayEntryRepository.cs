@@ -17,7 +17,8 @@ public class HolidayEntryRepository(AppDataConnection db) : IHolidayEntryReposit
 {
     public Task AddAsync(HolidayEntry entry) => db.InsertAsync(entry);
 
-    // Does nothing if the month is already there, e.g. when two requests add it at the same time (the index holiday_entries_earned_once in schema.sql).
+    // Skips a month that is already saved, e.g. when two requests add it at once
+    // (see the index holiday_entries_earned_once in schema.sql).
     public Task AddEarnedAsync(HolidayEntry entry) => db.ExecuteAsync(
         """
         INSERT INTO holiday_entries (id, user_id, account, period_start, date, type, hours)
@@ -35,9 +36,10 @@ public class HolidayEntryRepository(AppDataConnection db) : IHolidayEntryReposit
         db.GetTable<HolidayEntry>().Where(e => e.UserId == userId).OrderBy(e => e.Date).ToListAsync();
 
     // Earned rows are only a saved calculation. When the employment dates or the schedule change,
-    // the rows from that date are deleted, and the next balance read adds them again with the new values.
+    // the rows from that date are deleted. The next time the balance is read, they are added again with the new values.
     public Task DeleteEarnedFromAsync(Guid userId, DateOnly from) =>
         db.GetTable<HolidayEntry>()
+            // "Earned" is written out: the Data layer can't see Business's EntryTypes.
             .Where(e => e.UserId == userId && e.Type == "Earned" && e.Date >= from)
             .DeleteAsync();
 }

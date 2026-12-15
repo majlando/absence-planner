@@ -3,13 +3,14 @@ using System.Security.Claims;
 using Business;
 using Data;
 
+// Employment details and work schedules. Accounting registers and updates them.
 public static class EmployeeEndpoints
 {
     public static void MapEmployeeEndpoints(this WebApplication app)
     {
         var employees = app.MapGroup("/api/employees");
 
-        // Accounting and admins may see everyone. Others may only see themselves.
+        // Accounting and admins may see anyone's details. Others may only see their own.
         employees.MapGet("/{userId:guid}", async (Guid userId, EmployeeService service, ClaimsPrincipal me) =>
             {
                 if (!me.IsInRole(Roles.Accounting) && !me.IsInRole(Roles.Admin) && me.UserId() != userId)

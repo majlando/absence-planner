@@ -2,6 +2,7 @@ using Business;
 
 namespace UnitTests;
 
+// When holiday is earned and when it expires.
 public class HolidayPeriodsTests
 {
     [Fact]

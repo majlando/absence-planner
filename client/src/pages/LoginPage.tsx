@@ -1,9 +1,10 @@
+// The login page: email and password. On success the token is saved and the user goes to the home page.
 import { Form, redirect, useActionData, useNavigation, type ActionFunctionArgs } from 'react-router'
 import { api, saveToken } from '../api/index.ts'
 import { PageTitle } from '../components/PageTitle.tsx'
 import { TopBar } from '../components/TopBar.tsx'
 
-// Runs when the form is sent.
+// Runs when the form is submitted.
 export async function loginAction({ request }: ActionFunctionArgs) {
   const form = await request.formData()
   try {
@@ -24,7 +25,7 @@ export async function loginAction({ request }: ActionFunctionArgs) {
 
 export function LoginPage() {
   const result = useActionData() as { error: string } | undefined
-  // True while the login is being sent, so it can't be sent twice.
+  // True while submitting: the button is disabled, so a double-click doesn't submit twice.
   const busy = useNavigation().state === 'submitting'
 
   return (

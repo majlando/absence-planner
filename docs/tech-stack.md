@@ -16,7 +16,7 @@ Key areas of the solution must be tested.
 
 | Requirement | How we do it |
 |---|---|
-| GitHub Projects (Kanban or Scrum) | A Kanban board: Todo → In Progress → Done |
+| GitHub Projects (Kanban or Scrum) | A Kanban board: Backlog → Ready → In progress → In review → Done |
 | GitHub Issues tied to the repository | One issue per task, with a user story and acceptance criteria (see the README) |
 | Branching | One branch per issue: `<issue-number>-<few-words>` |
 | Pull requests | Every change goes into `main` through a PR with `Closes #N` |

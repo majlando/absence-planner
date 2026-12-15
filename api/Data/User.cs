@@ -2,6 +2,7 @@ using LinqToDB.Mapping;
 
 namespace Data;
 
+// A login. The password is only stored as a hash (see Passwords).
 [Table("users")]
 public class User
 {

@@ -1,3 +1,4 @@
+// My profile: the logged-in user's own employment details and work schedules (read-only).
 import { Link, useLoaderData } from 'react-router'
 import { api, loaderError } from '../api/index.ts'
 import type { EmployeeDetailsResponse } from '../api/ApiClient.ts'
@@ -33,7 +34,6 @@ export function ProfilePage() {
       <h1>My profile</h1>
       {details && (
         <>
-          {/* Label and value side by side */}
           <dl className="facts">
             <dt>Name</dt>
             <dd>{details.name}</dd>

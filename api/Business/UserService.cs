@@ -2,6 +2,7 @@ using Data;
 
 namespace Business;
 
+// Logins: creating users, logging in and changing passwords.
 // The methods that change users return an error message, or null when everything went well.
 public class UserService(IUserRepository users, LoginLimit loginLimit)
 {
@@ -36,7 +37,7 @@ public class UserService(IUserRepository users, LoginLimit loginLimit)
 
         loginLimit.RightPassword(user.Id);
 
-        // An old hash gets an Argon2id hash now, while we know the password.
+        // An old hash is replaced with an Argon2id hash now, while we have the password.
         if (Passwords.IsOld(user.PasswordHash))
         {
             user.PasswordHash = Passwords.Hash(password);

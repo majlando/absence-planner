@@ -1,3 +1,4 @@
+// Everyone's holiday balances, one row per account and holiday year. For accounting and admins.
 import { Link, useLoaderData } from 'react-router'
 import { api, loaderError } from '../api/index.ts'
 import type { EmployeeBalancesResponse } from '../api/ApiClient.ts'
@@ -8,7 +9,7 @@ import { PageTitle } from '../components/PageTitle.tsx'
 // Only accounting and admins may see this page. Others are sent to the home page.
 export async function balancesLoader() {
   try {
-    // getApiBalances2 is GET /api/balances (everyone). The name is made by the generator.
+    // getApiBalances2 is GET /api/balances (everyone). The generator picks the name.
     const response = await api.api.getApiBalances2()
     return response.data
   } catch (failed) {
@@ -16,7 +17,6 @@ export async function balancesLoader() {
   }
 }
 
-// Everyone's holiday balances in hours, one row per account and holiday year.
 export function BalancesPage() {
   const employees = useLoaderData() as EmployeeBalancesResponse[]
 

@@ -2,6 +2,7 @@ using Data;
 
 namespace Business;
 
+// The configurable rules (RuleNames). A rule can change over time, so each value has a start date.
 public class RuleService(IRuleRepository rules)
 {
     public Task<List<Rule>> GetAllAsync() => rules.GetAllAsync();

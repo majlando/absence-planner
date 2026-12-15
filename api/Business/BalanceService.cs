@@ -45,6 +45,10 @@ public class BalanceService(IHolidayEntryRepository entries, IEmployeeRepository
         if (hours == 0)
             return "Hours can't be 0";
 
+        // Also stops year 1 (a missing date), where the holiday year would start in year 0 and crash.
+        if (date.Year < CalendarService.FirstYear || date.Year > CalendarService.LastYear)
+            return CalendarService.YearError;
+
         await entries.AddAsync(new HolidayEntry
         {
             Id = Guid.NewGuid(),
@@ -67,6 +71,7 @@ public class BalanceService(IHolidayEntryRepository entries, IEmployeeRepository
             .ToHashSet();
         var schedules = await employees.GetSchedulesAsync(employee.UserId);
 
+        // Earned entries are dated on the month's last day, so that date shows whether a month is already saved.
         foreach (var month in FinishedMonths(employee, allRules, today))
         {
             var lastDay = month.AddMonths(1).AddDays(-1);
@@ -113,6 +118,7 @@ public class BalanceService(IHolidayEntryRepository entries, IEmployeeRepository
     }
 
     // One balance per account and holiday year. Expired holiday years are left out.
+    // Used entries have negative hours; every other type counts as earned.
     public static List<Balance> Summarize(List<HolidayEntry> all, DateOnly today) => all
         .GroupBy(e => (e.Account, e.PeriodStart))
         .Select(g => new Balance(

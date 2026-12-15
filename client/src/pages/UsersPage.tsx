@@ -1,3 +1,4 @@
+// The admin's Users page: a list of all logins.
 import { Link, useLoaderData } from 'react-router'
 import { api, loaderError } from '../api/index.ts'
 import type { UserResponse } from '../api/ApiClient.ts'

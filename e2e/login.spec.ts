@@ -1,7 +1,8 @@
+// The admin logs in, sees the welcome page, and logs out.
 import { expect, test } from '@playwright/test'
 
 test('log in and log out', async ({ page }) => {
-  // Not logged in: sent to the login page.
+  // Not logged in: redirected to the login page.
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible()
 

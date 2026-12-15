@@ -1,8 +1,8 @@
+// Shown for an unknown address (/xyz) or when a page fails to load.
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router'
 import { PageTitle } from '../components/PageTitle.tsx'
 import { TopBar } from '../components/TopBar.tsx'
 
-// Shown for an unknown address, or when a page fails.
 export function ErrorPage() {
   const error = useRouteError()
   const notFound = isRouteErrorResponse(error) && error.status === 404

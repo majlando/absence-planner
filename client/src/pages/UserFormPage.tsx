@@ -1,9 +1,8 @@
+// Create or edit a user login (admin only). The same page handles both /users/new and /users/:id.
 import { Form, redirect, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
 import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { UserResponse } from '../api/ApiClient.ts'
 import { PageTitle } from '../components/PageTitle.tsx'
-
-// The same page is used to create a user (/users/new) and to edit one (/users/:id).
 
 export async function userFormLoader({ params }: LoaderFunctionArgs) {
   if (!params.id) return null // a new user
@@ -34,7 +33,7 @@ export async function userFormAction({ params, request }: ActionFunctionArgs) {
 export function UserFormPage() {
   const user = useLoaderData() as UserResponse | null
   const result = useActionData() as { errors: string[] } | undefined
-  // True while a form is being sent, so a double-click can't send it twice.
+  // True while submitting: the button is disabled, so a double-click doesn't submit twice.
   const busy = useNavigation().state === 'submitting'
 
   return (

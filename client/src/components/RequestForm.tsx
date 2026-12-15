@@ -16,9 +16,9 @@ type Props = { balances: BalanceResponse[]; date: string | undefined; result: Re
 // The form to request holiday, on the home page under the calendar.
 // date is the day clicked in the calendar: it fills in both dates.
 export function RequestForm({ balances, date, result }: Props) {
-  // True while the form is being sent, so a double-click can't send it twice.
+  // True while submitting: the button is disabled, so a double-click doesn't submit twice.
   const busy = useNavigation().state === 'submitting'
-  // The fields are kept here too, so the cost can be checked each time one changes.
+  // The fields are also kept in state, so the cost can be rechecked whenever one changes.
   const [startDate, setStartDate] = useState(date ?? '')
   const [endDate, setEndDate] = useState(date ?? '')
   const [account, setAccount] = useState(accounts[0].key)
@@ -30,7 +30,7 @@ export function RequestForm({ balances, date, result }: Props) {
       setCost(undefined)
       return
     }
-    // Waits a moment, so typing a date digit by digit (e.g. the year) doesn't ask the API for every digit.
+    // Waits a moment, so typing a date digit by digit doesn't call the API for every digit.
     let current = true
     const timer = setTimeout(async () => {
       try {
@@ -41,7 +41,7 @@ export function RequestForm({ balances, date, result }: Props) {
         if (current) setCost({ errors })
       }
     }, 300)
-    // Runs when a field changes again: the old answer is no longer wanted.
+    // Cleanup: runs when a field changes again, so the old response is ignored.
     return () => {
       current = false
       clearTimeout(timer)
@@ -49,7 +49,7 @@ export function RequestForm({ balances, date, result }: Props) {
   }, [account, startDate, endDate])
 
   const check = cost?.check
-  // The check found something wrong (e.g. not enough holiday): sending would only give the same error.
+  // The check found something wrong (e.g. not enough holiday): submitting would only give the same error.
   const hasErrors = (check?.errors.length ?? 0) > 0
 
   return (
@@ -68,7 +68,7 @@ export function RequestForm({ balances, date, result }: Props) {
             Start date <input name="startDate" type="date" required value={startDate} onChange={(e) => setStartDate(e.target.value)} />
           </label>
           <label>
-            {/* After a click in the calendar, the cursor goes here: most holidays are longer than one day. */}
+            {/* After a click in the calendar, focus moves here: most holidays are longer than one day. */}
             End date{' '}
             <input
               name="endDate"
@@ -91,9 +91,8 @@ export function RequestForm({ balances, date, result }: Props) {
           </label>
         </div>
 
-        {/* The cost and any warnings, before the request is sent. They change by themselves while the dates are
-            filled in, so aria-live makes a screen reader read them out. The box is always there, also when empty:
-            a screen reader only notices changes in a live box that already exists. */}
+        {/* The cost and warnings update as the dates are filled in, so aria-live reads them out.
+            The box is always there, even empty: screen readers only notice changes in an existing live box. */}
         <div aria-live="polite">
           {check && <p>Cost: {check.hours.toFixed(2)} hours</p>}
           {check?.warnings.map((warning) => (
@@ -102,7 +101,7 @@ export function RequestForm({ balances, date, result }: Props) {
             </p>
           ))}
         </div>
-        {/* What is wrong. role="alert" is read out by itself, so it stays outside the live box (or it is read twice). */}
+        {/* Errors. role="alert" is read out by itself, so it stays outside the live box (or it'd be read twice). */}
         {[...(check?.errors ?? []), ...(cost?.errors ?? [])].map((error) => (
           <p role="alert" key={error}>
             {error}

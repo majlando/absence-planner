@@ -1,3 +1,4 @@
+// All pages and their URLs, loaders (what to fetch) and actions (what to do on submit).
 import type { RouteObject } from 'react-router'
 import { BalancesPage, balancesLoader } from './pages/BalancesPage.tsx'
 import { CalendarPage, calendarAction, calendarLoader } from './pages/CalendarPage.tsx'

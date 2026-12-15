@@ -1,3 +1,4 @@
+// Change the logged-in user's own password.
 import { Form, Link, useActionData, useNavigation, type ActionFunctionArgs } from 'react-router'
 import { api, errorMessages } from '../api/index.ts'
 import { PageTitle } from '../components/PageTitle.tsx'
@@ -17,7 +18,7 @@ export async function passwordAction({ request }: ActionFunctionArgs) {
 
 export function PasswordPage() {
   const result = useActionData() as { errors: string[]; done?: boolean } | undefined
-  // True while a form is being sent, so a double-click can't send it twice.
+  // True while submitting: the button is disabled, so a double-click doesn't submit twice.
   const busy = useNavigation().state === 'submitting'
 
   return (

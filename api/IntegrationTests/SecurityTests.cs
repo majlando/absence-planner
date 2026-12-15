@@ -7,9 +7,12 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace IntegrationTests;
 
-// The security check: who may use what.
+// Security: who may access what.
 public class SecurityTests(FixedDateApiFactory factory) : IClassFixture<FixedDateApiFactory>
 {
+    // Employees start on 1 January 2025, so they have holiday to request.
+    private static readonly DateOnly Start = new(2025, 1, 1);
+
     [Fact]
     public void Only_health_and_login_are_open_to_everyone()
     {
@@ -29,8 +32,8 @@ public class SecurityTests(FixedDateApiFactory factory) : IClassFixture<FixedDat
     public async Task Employee_cant_see_other_employees_data()
     {
         // Arrange
-        var (employee, _) = await EmployeeAsync("s1@example.com");
-        var (other, otherId) = await EmployeeAsync("s1b@example.com");
+        var (employee, _) = await factory.LoginNewEmployeeAsync("s1@example.com", Start);
+        var (other, otherId) = await factory.LoginNewEmployeeAsync("s1b@example.com", Start);
         var created = await other.PostAsJsonAsync("/api/requests",
             new NewRequest(HolidayAccounts.Weeks1To5, new DateOnly(2026, 8, 3), new DateOnly(2026, 8, 7)));
         Assert.Equal(HttpStatusCode.OK, created.StatusCode);
@@ -60,8 +63,8 @@ public class SecurityTests(FixedDateApiFactory factory) : IClassFixture<FixedDat
     public async Task Employee_sees_colleagues_in_the_holiday_overview()
     {
         // Arrange
-        var (employee, _) = await EmployeeAsync("s2@example.com");
-        var (other, otherId) = await EmployeeAsync("s2b@example.com");
+        var (employee, _) = await factory.LoginNewEmployeeAsync("s2@example.com", Start);
+        var (other, otherId) = await factory.LoginNewEmployeeAsync("s2b@example.com", Start);
         await other.PostAsJsonAsync("/api/requests",
             new NewRequest(HolidayAccounts.Weeks1To5, new DateOnly(2026, 9, 7), new DateOnly(2026, 9, 11)));
 
@@ -75,16 +78,5 @@ public class SecurityTests(FixedDateApiFactory factory) : IClassFixture<FixedDat
         var json = await response.Content.ReadAsStringAsync();
         Assert.DoesNotContain("hours", json);
         Assert.DoesNotContain("comment", json);
-    }
-
-    // Creates a full-time employee who started on 1 January 2025, logs in as them and returns the id too.
-    private async Task<(HttpClient Client, Guid Id)> EmployeeAsync(string email)
-    {
-        var admin = await factory.LoginAsAdminAsync();
-        await admin.PostAsJsonAsync("/api/users", new CreateUserRequest(email, "secret123", Roles.Employee));
-        var users = await admin.GetFromJsonAsync<List<UserResponse>>("/api/users");
-        var id = users!.Single(u => u.Email == email).Id;
-        await admin.PutAsJsonAsync($"/api/employees/{id}", new EmployeeRequest("Anna", new DateOnly(2025, 1, 1), null));
-        return (await factory.LoginAsync(email, "secret123"), id);
     }
 }

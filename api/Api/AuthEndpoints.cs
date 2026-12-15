@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Business;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
+// Logging in, getting the current user (/me) and changing the password.
 public static class AuthEndpoints
 {
     public static void MapAuthEndpoints(this WebApplication app)
@@ -61,7 +62,7 @@ public static class AuthEndpoints
         var users = context.HttpContext.RequestServices.GetRequiredService<UserService>();
         var user = await users.GetAsync(me.UserId());
 
-        // The token still has the role and email from the login.
+        // The token still has the role and email from when the user logged in.
         var mustLogInAgain = user == null
             || !user.Active
             || user.Role != me.FindFirstValue(ClaimTypes.Role)

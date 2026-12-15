@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Business;
 
+// Public holidays and company days off. Everyone can read them; admins can also add and remove company days.
 public static class CalendarEndpoints
 {
     public static void MapCalendarEndpoints(this WebApplication app)
@@ -46,7 +47,7 @@ public static class CalendarEndpoints
     }
 }
 
-// CompanyDayId is empty for public holidays.
+// CompanyDayId is null for public holidays.
 public record DayOffResponse(DateOnly Date, string Name, Guid? CompanyDayId);
 
 public record CompanyDayRequest(DateOnly Date, [Required] string Name);

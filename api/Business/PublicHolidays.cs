@@ -23,7 +23,7 @@ public static class PublicHolidays
             new(new DateOnly(year, 12, 26), "Boxing Day"),
         };
 
-        // Store bededag was removed as a public holiday from 2024.
+        // Store bededag was abolished as a public holiday in 2024.
         if (year <= 2023)
             days.Add(new DayOff(easter.AddDays(26), "Store bededag"));
 

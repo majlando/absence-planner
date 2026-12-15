@@ -6,6 +6,7 @@ on:
   pull_request:
 
 jobs:
+  # Unit and integration tests (Testcontainers starts PostgreSQL in Docker).
   api:
     runs-on: ubuntu-latest
     steps:
@@ -15,6 +16,7 @@ jobs:
           dotnet-version: 10.0.x
       - run: dotnet test
 
+  # Client tests, then a type-checked build.
   client:
     runs-on: ubuntu-latest
     defaults:
@@ -29,12 +31,14 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  # The whole app in Docker Compose, tested in a real browser.
   e2e:
     # Not ubuntu-latest: Playwright can't install its fonts on Ubuntu 26.04 yet.
     runs-on: ubuntu-24.04
     needs: [api, client]
     steps:
       - uses: actions/checkout@v7
+      # A .env with random secrets.
       - run: |
           echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" >> .env
           echo "ADMIN_EMAIL=admin@businessesbjerg.com" >> .env
@@ -43,6 +47,7 @@ jobs:
           echo "DEMO_PASSWORD=$(openssl rand -hex 16)" >> .env
           echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env
       - run: docker compose up --build -d
+      # Wait until the API is up.
       - run: timeout 60 sh -c 'until curl -sf localhost:8080/api/health; do sleep 1; done'
       - uses: actions/setup-node@v7
         with:

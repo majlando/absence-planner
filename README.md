@@ -1,126 +1,233 @@
-# Absence Planner
+<p align="center">
+  <img src="client/public/favicon.svg" alt="" width="72">
+</p>
 
-Holiday planning for Business Esbjerg. Employees request holiday, and accounting approves it and keeps track of everyone's holiday.
+<h1 align="center">Absence Planner</h1>
 
-**Live:** https://optaget.dk · **API docs (Swagger):** https://optaget.dk/swagger
+<p align="center">
+  A holiday planner for Business Esbjerg.<br>
+  Employees ask for holiday, and accounting approves it and keeps track of how much holiday everyone has left.
+</p>
 
-- `api/` – .NET Web API in three layers: `Api` → `Business` → `Data` (linq2db, PostgreSQL)
-- `client/` – React client: `src/pages` (one file per page), `src/components` (shared parts), `src/api` (generated API client)
-- `e2e/` – Playwright tests
+<p align="center">
+  <a href="https://optaget.dk"><strong>Open the app</strong></a> ·
+  <a href="https://optaget.dk/swagger"><strong>API docs (Swagger)</strong></a>
+  <br><br>
+  <a href="https://github.com/majlando/absence-planner/actions/workflows/ci.yml"><img src="https://github.com/majlando/absence-planner/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+</p>
 
-**Contents:** [How it works](#how-it-works) · [Screenshots](#screenshots) · [Running](#running) · [Development](#development) · [Security policies](#security-policies) · [Current state](#current-state) · [Testing strategy](#testing-strategy) · [Code reviews](#code-reviews) · [GitHub Project board](#github-project-board) · [Sustainability](#sustainability) · [Further work](#further-work)
+<details closed>
+<summary><strong>Table of Contents</strong></summary>
 
-## How it works
+1. [What it does](#what-it-does)
+2. [Built with](#built-with)
+3. [Screenshots](#screenshots)
+4. [Run it locally](#run-it-locally)
+   - [Demo users](#demo-users)
+5. [How it works](#how-it-works)
+6. [Where to find things](#where-to-find-things)
+7. [Development](#development)
+8. [Security](#security)
+   - [Logging in](#logging-in)
+   - [Passwords and secrets](#passwords-and-secrets)
+   - [Roles](#roles)
+   - [Who can call which endpoint](#who-can-call-which-endpoint)
+   - [Why these choices](#why-these-choices)
+   - [Try it yourself](#try-it-yourself)
+9. [Testing](#testing)
+10. [Sustainability](#sustainability)
+11. [Workflow](#workflow)
+    - [Project board](#project-board)
+12. [Current state](#current-state)
+    - [What works](#what-works)
+    - [Known bugs](#known-bugs)
+13. [Further work](#further-work)
+    - [From the case, not built yet](#from-the-case-not-built-yet)
+    - [Other ideas](#other-ideas)
+14. [AI disclosure](#ai-disclosure)
 
-Two separate apps, the client and the API, plus a database. Each runs in its own Docker container, started together with Docker Compose.
+</details>
 
-```mermaid
-flowchart LR
-    subgraph server["Hetzner server (EU)"]
-        caddy["Caddy<br/>HTTPS"]
-        subgraph compose["Docker Compose"]
-            client["client<br/>nginx with the React files"]
-            api["api<br/>.NET Web API"]
-            db[("db<br/>PostgreSQL")]
-        end
-    end
-    browser["Browser"] -->|"https://optaget.dk"| caddy
-    caddy --> client
-    client -->|"/api and /swagger"| api
-    api --> db
-```
+## What it does
 
-nginx sends the React files to the browser and passes `/api` and `/swagger` on to the API, so the browser only talks to one address. Locally it is the same, without Caddy: http://localhost:8080.
+1. An **employee** clicks a day in a calendar and asks for holiday. Before sending, they see what it costs and how much they have left.
+2. **Accounting** approves or rejects the request.
+3. Everyone can see who is away and when, in a month overview.
+
+Holiday is kept in **hours**. Each employee has two separate balances, both topped up every month:
+
+| Balance | Earned | Comes from |
+|---|---|---|
+| **Weeks 1–5** | 2.08 days a month (25 days a year) | The Danish Holiday Act |
+| **Week 6** | About 3 hours a month (37 hours a year) | An agreement Business Esbjerg follows |
+
+A day off costs the hours the employee works that day, e.g. 7.5 hours on a Tuesday and 7 on a Friday. Weekends, public holidays and company days off cost nothing. The full rules are in [the case](docs/case.md).
+
+## Built with
+
+| Part | Tools |
+|---|---|
+| Client | React, TypeScript, React Router, Vite. The API client is generated with swagger-typescript-api |
+| API | .NET 10 Web API, NSwag (Swagger), JWT login, Argon2id password hashing |
+| Database | PostgreSQL, through linq2db |
+| Tests | xUnit, Vitest, Playwright |
+| Hosting | Docker Compose, nginx, Caddy (HTTPS), a Hetzner server, GitHub Actions (CI) |
 
 ## Screenshots
 
-With the demo data.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Home</strong><br>
+      The hours you can use, and your holiday in a month calendar.<br><br>
+      <img src="docs/images/screenshot-home.png" alt="Home page with the hours left and a month calendar">
+    </td>
+    <td width="50%" valign="top">
+      <strong>Asking for holiday</strong><br>
+      The cost and the balance afterwards show up before you send.<br><br>
+      <img src="docs/images/screenshot-request.png" alt="The request form with the cost of one day">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Holiday overview</strong><br>
+      Everyone's holiday in a month, and how many are away each day.<br><br>
+      <img src="docs/images/screenshot-overview.png" alt="Holiday overview with two approved holidays">
+    </td>
+    <td width="50%" valign="top">
+      <strong>Pending requests</strong><br>
+      Accounting approves or rejects requests.<br><br>
+      <img src="docs/images/screenshot-pending.png" alt="Pending requests with Approve and Reject buttons">
+    </td>
+  </tr>
+</table>
 
-**Home:** the hours an employee can use now, and their own holiday in a month calendar.
+## Run it locally
 
-![Home page with the hours left and a month calendar](docs/images/screenshot-home.png)
+> [!NOTE]
+> You only need Docker.
 
-**Requesting holiday:** click a day in the calendar. The cost and the balance afterwards show up before the request is sent.
+1. Copy the settings file:
 
-![The request form with the cost of one day](docs/images/screenshot-request.png)
+   ```sh
+   cp .env.example .env
+   ```
 
-**Holiday overview:** everyone's holiday in a month, and how many are away each day.
+2. Open `.env` and replace the `change-me` values:
 
-![Holiday overview with two approved holidays](docs/images/screenshot-overview.png)
+   | Setting | What it is |
+   |---|---|
+   | `POSTGRES_PASSWORD` | Password for the database |
+   | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The first admin login, created when the API starts |
+   | `SEED_DEMO_DATA` | `true` adds demo users and holiday |
+   | `DEMO_PASSWORD` | Password for all demo users |
+   | `JWT_SECRET` | Signs the login tokens. At least 32 random characters, e.g. from `openssl rand -hex 32` |
 
-**Pending requests:** accounting approves or rejects holiday, cancellations and transfers.
+3. Start everything:
 
-![Pending requests with Approve and Reject buttons](docs/images/screenshot-pending.png)
+   ```sh
+   docker compose up --build
+   ```
 
-## Running
+4. Open http://localhost:8080 and log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD`. Swagger is at http://localhost:5000/swagger.
+
+To stop:
 
 ```sh
-cp .env.example .env
-docker compose up --build
+docker compose down      # stop, and keep the data
+docker compose down -v   # stop, and delete the database
 ```
 
-Client: http://localhost:8080 · Swagger: http://localhost:5000/swagger · Log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`.
+### Demo users
 
-Demo data: set `SEED_DEMO_DATA=true` in `.env`. All demo users get the password `DEMO_PASSWORD` from `.env`. Like at Business Esbjerg, every person has their own login, and the accountant and the system owner have an extra login for that role:
+With `SEED_DEMO_DATA=true`, these logins are added, all with the password `DEMO_PASSWORD`:
 
-| Login | Who |
+| Login | Role | What's set up |
+|---|---|---|
+| `accounting@businessesbjerg.com` | Accounting | Requests waiting for a decision. Has no holiday of its own |
+| `mette@businessesbjerg.com` | Employee | The accountant's own holiday. A week 6 request is waiting |
+| `anne@businessesbjerg.com` | Employee | Approved holiday in two months |
+| `lars@businessesbjerg.com` | Employee | Has asked to cancel approved holiday |
+| `jens@businessesbjerg.com` | Employee | Part time (Monday–Thursday) from 2025. A holiday request and a transfer are waiting |
+| `peter@businessesbjerg.com` | Employee | Has left the company, so earns no more holiday |
+
+Mette, Anne, Lars and Jens also have holiday already taken.
+
+> [!NOTE]
+> The admin login isn't a demo user. It is always created from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`.
+
+## How it works
+
+The system is **two separate apps**, a React client and a .NET API, plus a PostgreSQL database. Each runs in its own Docker container, and Docker Compose starts them together.
+
+```mermaid
+flowchart LR
+    browser["Browser"] --> client["client<br/>nginx + React"]
+    client -->|"/api and /swagger"| api["api<br/>.NET Web API"]
+    api --> db[("db<br/>PostgreSQL")]
+```
+
+- **client:** nginx sends the React app to the browser and passes calls to `/api` and `/swagger` on to the API. That way the browser only talks to one address.
+- **api:** checks who you are, validates the input (bad input gets `400` with the errors), applies the holiday rules and talks to the database.
+- **db:** stores everything. Every ID is a GUID.
+
+**In production** the same Docker Compose setup runs on a Hetzner server in the EU, with Caddy in front for HTTPS. Only ports 22, 80 and 443 are open, so the database can't be reached from the internet. To deploy a new version: `git pull`, then `docker compose up --build -d`.
+
+## Where to find things
+
+```
+api/                  .NET Web API
+  Api/                Endpoints, one file per area (e.g. RequestEndpoints.cs)
+  Business/           Holiday rules and calculations (e.g. HolidayCalculator.cs)
+  Data/               Database access (linq2db). The tables are in schema.sql
+  UnitTests/          Fast tests of the rules
+  IntegrationTests/   Tests of the endpoints against a real database
+client/               React app (TypeScript)
+  src/routes.tsx      All pages and their URLs (React Router)
+  src/pages/          One file per page
+  src/components/     Parts used on several pages
+  src/api/            The API client. Generated, so don't edit it by hand
+e2e/                  Browser tests (Playwright)
+docs/                 The case, the requirements and the images in this README
+```
+
+| I want to… | Look in |
 |---|---|
-| `anne@businessesbjerg.com` | Anne Jensen, employee |
-| `jens@businessesbjerg.com` | Jens Pedersen, employee, part time |
-| `peter@businessesbjerg.com` | Peter Christensen, has left the company |
-| `mette@businessesbjerg.com` | Mette Hansen, the accountant, as an employee |
-| `lars@businessesbjerg.com` | Lars Nielsen, the system owner, as an employee |
-| `accounting@businessesbjerg.com` | The accountant login (Accounting) |
-| `ADMIN_EMAIL` from `.env` | The system owner login (Admin) |
+| Add or change an endpoint | `api/Api/*Endpoints.cs` |
+| Change a holiday rule or calculation | `api/Business/` |
+| Change a table | `api/Data/schema.sql` |
+| Add a page | `client/src/pages/` and `client/src/routes.tsx` |
 
 ## Development
 
+To work on the client with instant reload, run the database and API in Docker and the client yourself:
+
 ```sh
-docker compose up -d --build db api        # rerun after API changes
-cd client && npm install && npm run dev   # http://localhost:5173
+docker compose up -d --build db api          # rerun after changing the API
+cd client && npm install && npm run dev       # http://localhost:5173
 ```
 
-- Regenerate the API client: `npm run gen:api` (the API must be running).
-- Database: all tables are in `api/Data/schema.sql`. It runs when the API starts and only makes tables that aren't there yet. After changing a table, reset the local database with `docker compose down -v`.
-- The live system runs on a Hetzner server in the EU with the same Docker Compose setup, behind Caddy (HTTPS). Only ports 22, 80 and 443 are open, and the database can't be reached from the internet. To update it: `git pull`, then `docker compose up --build -d`.
-
-## Security policies
-
-Every user has one role. Logging in gives a token (JWT) that works for 8 hours ([`Tokens.cs`](api/Api/Tokens.cs)). The client keeps it in `sessionStorage` (closing the tab logs you out) and sends it as `Authorization: Bearer ...` ([`client/src/api/index.ts`](client/src/api/index.ts)). Not logged in gives `401`, the wrong role `403`.
-
-The API checks the user in the database on every request, so a deactivated user, or one with a new role or email, is stopped at once (`CheckUserAsync` in [`AuthEndpoints.cs`](api/Api/AuthEndpoints.cs)). Passwords are hashed with Argon2id ([`Passwords.cs`](api/Business/Passwords.cs)). After 5 wrong passwords in a row, the login is locked for 15 minutes (`429`, [`LoginLimit.cs`](api/Business/LoginLimit.cs)).
-
-In Swagger, log in with `POST /api/auth/login` and paste the token in **Authorize**.
-
-### Roles
-
-| Role | Can |
+| Task | Command |
 |---|---|
-| **Employee** | Request and withdraw their own holiday, ask to cancel approved holiday, ask to transfer up to 1 week to the next holiday year, see their own balances and profile, see everyone's holiday in the overview |
-| **Accounting** | The accountant login. Register employees and work schedules, see everyone's balances, add opening balances and corrections, approve or reject requests, see the overview |
-| **Admin** | The system owner login. Everything Accounting can, plus: manage users, see the holiday rules, manage company days off |
+| Update the API client after changing the API | `cd client && npm run gen:api` (the API must be running) |
+| Run the API tests | `dotnet test` (Docker must be running) |
+| Run the client tests | `cd client && npm test` |
+| Run the browser tests | Start everything with `docker compose up -d --build`, then `cd e2e && npm ci && npx playwright install chromium && npm test` |
+| Start over with an empty database | `docker compose down -v` (deletes all local data) |
 
-Everyone can change their own password. Nobody can approve their own request or change their own employment, schedule or balance. An admin can't deactivate themselves or remove their own admin role.
+> [!IMPORTANT]
+> **The database:** when the API starts, it runs `api/Data/schema.sql`, which creates any missing tables. It doesn't change tables that already exist, so after changing a table, start over with `docker compose down -v`.
 
-### API endpoints
+## Security
 
-| Endpoint | Access |
-|---|---|
-| `GET /api/health`, `POST /api/auth/login`, `/swagger` | Anyone |
-| `GET /api/auth/me`, `POST /api/auth/password`, `GET /api/calendar/{year}` | Logged in |
-| `POST /api/requests`, `POST /api/requests/check`, `GET /api/requests/mine`, `GET /api/requests?from=&to=`, `GET /api/requests/people?from=&to=` | Logged in |
-| `POST /api/transfers`, `GET /api/transfers/mine` | Logged in |
-| `POST /api/requests/{id}/withdraw`, `POST /api/requests/{id}/cancel` | The user who made the request |
-| `GET /api/employees/{userId}`, `GET /api/balances/{userId}` | Accounting, Admin, or the user themselves |
-| `GET /api/employees`, `GET /api/balances` | Accounting, Admin |
-| `PUT /api/employees/{userId}`, `POST /api/employees/{userId}/schedules`, `POST /api/balances/{userId}/entries` | Accounting, Admin (not their own) |
-| `GET /api/requests/pending`, `POST /api/requests/{id}/approve`, `POST /api/requests/{id}/reject` | Accounting, Admin (not their own) |
-| `GET /api/transfers/pending`, `POST /api/transfers/{id}/approve`, `POST /api/transfers/{id}/reject` | Accounting, Admin (not their own) |
-| `/api/users…`, `GET /api/rules`, `POST`/`DELETE /api/calendar/company-days…` | Admin |
+### Logging in
 
-Every endpoint needs login unless it says otherwise (the fallback policy in [`Program.cs`](api/Api/Program.cs)). A test checks that only health and login are open to everyone, and that employees can't see each other's data ([`SecurityTests.cs`](api/IntegrationTests/SecurityTests.cs)).
+1. You log in with email and password.
+2. The API gives back a **JWT**: a signed token that says who you are and what role you have. It works for 8 hours.
+3. The client keeps the token in `sessionStorage` (closing the tab logs you out) and sends it with every request as `Authorization: Bearer <token>`.
+4. On every request, the API checks the token **and** looks the user up in the database, so a user who is deactivated or gets a new role is stopped at once.
 
-### Login flow
+No valid login gives `401 Unauthorized`. The wrong role gives `403 Forbidden`.
 
 ```mermaid
 sequenceDiagram
@@ -140,105 +247,186 @@ sequenceDiagram
     A-->>C: The user's holiday requests
 ```
 
-### Alternatives
+### Passwords and secrets
 
-| Topic | We use | Instead of | Why |
+- Passwords are **hashed with Argon2id** and a random salt ([`Passwords.cs`](api/Business/Passwords.cs)). The password itself is never stored.
+- After **5 wrong passwords** in a row, the login is locked for 15 minutes and returns `429` ([`LoginLimit.cs`](api/Business/LoginLimit.cs)).
+- **No secrets in git.** Passwords and `JWT_SECRET` live in `.env`, which git ignores. `.env.example` only has placeholders, and CI makes new random ones for every run.
+- In production, all traffic goes over **HTTPS**.
+
+### Roles
+
+Every user has one role:
+
+| Role | Who | What they can do |
+|---|---|---|
+| **Employee** | Everyone who works at Business Esbjerg | Ask for holiday, withdraw it, ask to cancel approved holiday, ask to transfer up to 1 week to next year. See their own balance and profile, and everyone's holiday in the overview |
+| **Accounting** | The accountant's extra login | Register employees and work schedules, see everyone's balances, add opening balances and corrections, approve or reject requests |
+| **Admin** | The system owner's extra login | Everything Accounting can, plus: manage users, manage company days off, see the holiday rules |
+
+A few extra rules:
+
+- Everyone can change their own password.
+- **Nobody can approve their own request** or change their own employment, schedule or balance.
+- An admin can't deactivate themselves or remove their own admin role.
+
+### Who can call which endpoint
+
+Every endpoint needs a login, unless it is marked `AllowAnonymous` (the fallback policy in [`Program.cs`](api/Api/Program.cs)). The role for each endpoint is set where it is defined, in `api/Api/*Endpoints.cs`.
+
+<details open>
+<summary><strong>All endpoints</strong></summary>
+
+| Endpoint | Who |
+|---|---|
+| `GET /api/health`, `POST /api/auth/login`, `/swagger` | Anyone |
+| `GET /api/auth/me`, `POST /api/auth/password`, `GET /api/calendar/{year}` | Logged in |
+| `POST /api/requests`, `POST /api/requests/check`, `GET /api/requests/mine`, `GET /api/requests?from=&to=`, `GET /api/requests/people?from=&to=` | Logged in |
+| `POST /api/transfers`, `GET /api/transfers/mine` | Logged in |
+| `POST /api/requests/{id}/withdraw`, `POST /api/requests/{id}/cancel` | The user who made the request |
+| `GET /api/employees/{userId}`, `GET /api/balances/{userId}` | Accounting, Admin, or the user themselves |
+| `GET /api/employees`, `GET /api/balances` | Accounting, Admin |
+| `PUT /api/employees/{userId}`, `POST /api/employees/{userId}/schedules`, `POST /api/balances/{userId}/entries` | Accounting, Admin (not for themselves) |
+| `GET /api/requests/pending`, `POST /api/requests/{id}/approve`, `POST /api/requests/{id}/reject` | Accounting, Admin (not their own) |
+| `GET /api/transfers/pending`, `POST /api/transfers/{id}/approve`, `POST /api/transfers/{id}/reject` | Accounting, Admin (not their own) |
+| `/api/users…`, `GET /api/rules`, `POST`/`DELETE /api/calendar/company-days…` | Admin |
+
+</details>
+
+[`SecurityTests.cs`](api/IntegrationTests/SecurityTests.cs) checks that only health and login are open to everyone, and that employees can't see each other's data.
+
+### Why these choices
+
+| Topic | I use | Instead of | Why |
 |---|---|---|---|
 | Password hash | Argon2id | PBKDF2, bcrypt | Slow and memory-hungry on purpose, so guessing passwords is hard, even with a graphics card |
-| Login state | JWT | Cookie + server session | Client and API are separate apps. The same token works from the client, Swagger and the tests |
-| Token storage | `sessionStorage` | `localStorage`, `HttpOnly` cookie | Closing the tab logs you out. An `HttpOnly` cookie can't be read by scripts, but then the API needs CSRF protection |
-| User check | The database, every request | Trust the token until it expires | Deactivated users are stopped at once, for one database lookup per request |
-| Password guessing | Lock for 15 minutes after 5 wrong | No limit, CAPTCHA | Stops guessing without bothering normal users. Kept in memory (a restart forgets it), and someone who knows a colleague's email can lock them out |
+| Login state | JWT | Cookie + server session | The client and API are separate apps. The same token works from the client, Swagger and the tests |
+| Token storage | `sessionStorage` | `localStorage`, `HttpOnly` cookie | Closing the tab logs you out. An `HttpOnly` cookie can't be read by scripts, but then the API would need CSRF protection |
+| User check | The database, on every request | Trusting the token until it expires | Deactivated users are stopped at once, for one database lookup per request |
+| Password guessing | Lock for 15 minutes after 5 wrong | No limit, CAPTCHA | Stops guessing without bothering normal users |
 | Transport | HTTPS (Caddy) | Plain HTTP | Passwords and tokens are encrypted on the network |
 
-### Secrets
+### Try it yourself
 
-No secrets in git: passwords and `JWT_SECRET` (at least 32 random characters, e.g. `openssl rand -hex 32`) live in `.env`, which git ignores. `.env.example` only has placeholders, and CI makes new random ones for every run. On a real system, use a strong `DEMO_PASSWORD` or keep `SEED_DEMO_DATA` off.
+**In Swagger:** call `POST /api/auth/login`, copy the token and paste it in **Authorize**. Every call after that sends the token.
 
-## Current state
+**With `curl`:** start everything with `SEED_DEMO_DATA=true` in `.env`, then:
 
-Version `v1.2.0`. Milestones M0–M11 are done.
+```sh
+# Without a token: 401 Unauthorized
+curl -i http://localhost:8080/api/requests/mine
 
-### What works
+# Log in as Anne, an employee. The answer is {"token": "..."}
+curl -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "anne@businessesbjerg.com", "password": "your DEMO_PASSWORD"}'
 
-- **Login** with three roles: Employee, Accounting and Admin. The admin manages users
-- **Holiday balances:** holiday is earned every month, in hours, per account (weeks 1–5 and week 6) and holiday year. Accounting registers employees, work schedules (hours Monday–Friday), opening balances and corrections
-- **Requesting holiday:** on the home page, click a day in the calendar. The cost, any warnings and the balance afterwards show up before the request is sent
-- **Deciding:** accounting approves or rejects requests on "Pending requests". The employee can withdraw a pending request, or ask to cancel approved holiday before it starts
-- **Transfer:** ask to move up to 1 week of weeks 1–5 holiday to the next holiday year (built for the future, as the clarifications ask)
-- **Holiday overview:** everyone's pending and approved holiday in a month, as bars, with how many are away each day, like the old system's "Månedsoversigt". It can be printed
-- **Calendar:** Danish public holidays (calculated for 2000–2100), and company days off added by the admin. Days off cost no holiday
-- **Rules** (holiday earned per month, summer holiday, notice) in plain words for the admin
-- **Easy and safe to use:** Business Esbjerg's colours, dates day first (15-02-2027), "Are you sure?" before anything that can't be undone, and it works on a phone
-- **No money:** the system only keeps track of time. Payroll handles salaries and holiday pay
+# With the token: 200 OK and Anne's holiday requests
+curl -i http://localhost:8080/api/requests/mine \
+  -H "Authorization: Bearer <paste the token here>"
 
-### Known bugs
+# Pending requests are only for Accounting and Admin: 403 Forbidden
+curl -i http://localhost:8080/api/requests/pending \
+  -H "Authorization: Bearer <paste the token here>"
+```
 
-Approved holiday keeps the hours it cost when it was approved. A company day off or a new work schedule added later doesn't change it. Accounting can fix it with a correction.
+## Testing
 
-## Testing strategy
+I use **TDD** (test-driven development): first write a test that fails, then write the code that makes it pass.
 
-We use **TDD**: write a failing test first, then the code that makes it pass. We follow the **testing pyramid**, and keep the tests few: enough to show each kind on the most important parts.
+The tests follow the **testing pyramid**: many small, fast tests at the bottom, and a few slow, full tests at the top.
 
-| Test | How many | What it checks | Run |
+| Level | How many | Tool | What it checks |
 |---|---|---|---|
-| Unit | 19 in `api/UnitTests`, 14 in `client` | Calculations and rules, e.g. public holidays, holiday earned per month, the rules for a request | `dotnet test`, `npm test` in `client` |
-| Integration | 28 in `api/IntegrationTests` | Endpoints against a real database (Docker), including `401`, `403` and that employees can't see each other's data | `dotnet test` |
-| E2E | 3 in `e2e` | Main flows in a browser: log in, register an employee, request and approve holiday | `docker compose up -d --build`, then `npm test` in `e2e` |
+| Unit | 19 (API) + 15 (client) | xUnit, Vitest | The rules: public holidays, holiday earned per month, what a request costs |
+| Integration | 29 | xUnit + Testcontainers | The endpoints against a real PostgreSQL in Docker, including who may call them |
+| E2E | 3 | Playwright | Whole flows in a browser: log in, register an employee, ask for and approve holiday |
 
-All tests run on every pull request (GitHub Actions), and a pull request can't be merged until they pass.
-
-## Code reviews
-
-Every change goes into `main` through a pull request; nobody can push to `main` directly. We work alone, so we review our own pull requests in the **Files changed** tab before merging. One was also approved by someone else: [#52](../../pull/52).
-
-## GitHub Project board
-
-Each issue that gives a user something has a user story and acceptance criteria: *As a \<role>, I want to \<do something>, so that \<why it matters>.* Big stories are split into an API issue and a page issue, e.g. [#44](../../issues/44) and [#45](../../issues/45). Technical issues have a short goal instead.
-
-### Halfway
-
-1 December 2026, after M4 Balances (`v0.4.0`): M3 and M4 done, M5 Requests started.
-
-![Board halfway](docs/images/board-halfway.png)
-
-### At the end
-
-15 December 2026, after M11 Final Touches (`v1.2.0`): the last two milestones, M10 and M11, all done. Every column except Done is empty.
-
-![Board at the end](docs/images/board-end.png)
+**GitHub Actions** ([`ci.yml`](.github/workflows/ci.yml)) runs all tests on every pull request and every push to `main`. A pull request can't be merged until they pass.
 
 ## Sustainability
 
-We measured the login page with [Lighthouse](https://developer.chrome.com/docs/lighthouse) (version 12, mobile) on the Docker build. A faster, lighter page uses less energy.
+A smaller, faster page uses less energy and less data. I measured the login page with Lighthouse (mobile) before and after improving it in [#64](../../pull/64):
 
-| | Before | After | Now (`v1.2.0`) |
+| | Lighthouse scores |
+|---|---|
+| **Before** | ![Lighthouse before: Performance 92, Accessibility 100, Best Practices 100, SEO 82](docs/images/lighthouse-before.png) |
+| **After** | ![Lighthouse after: Performance 99, Accessibility 100, Best Practices 100, SEO 100](docs/images/lighthouse-after.png) |
+
+| Measurement | Before | After | What it means |
 |---|---|---|---|
-| Performance | 92 | 99 | 99 |
-| Accessibility | 100 | 100 | 100 |
-| Best practices | 100 | 100 | 100 |
-| SEO | 82 | 100 | 100 |
-| Page size | 342 KiB | 123 KiB | 130 KiB |
-| Largest Contentful Paint | 2.7 s | 1.7 s | 1.8 s |
+| Page size | 342 KiB | 123 KiB | Data sent to the browser |
+| First Contentful Paint | 2.6 s | 1.5 s | Until the first text or image shows |
+| Largest Contentful Paint | 2.7 s | 1.7 s | Until the main content shows |
+| Speed Index | 2.6 s | 1.5 s | How fast the page fills in |
 
-From "Before" to "After":
+What I changed:
 
-- **Compression:** nginx sends JavaScript and CSS gzipped (`client/nginx.conf`). This removed most of the page size
-- **Caching:** built files have a hash in their name, so the browser keeps them for a year. `index.html` is always checked again
-- **Meta description** in `client/index.html`, and a **`robots.txt`**
+- **Compression:** nginx sends JavaScript and CSS gzipped ([`nginx.conf`](client/nginx.conf)). This cut the page size by almost two thirds.
+- **Caching:** built files have a hash in their name, so the browser can keep them for a year. A new version gets a new name, so users still get updates right away.
+- **SEO:** a page description and a `robots.txt`.
 
-"Now" is a bit bigger, because the app has more features and all pages are in one JavaScript file.
+## Workflow
+
+Every change goes through the same steps:
+
+1. **Issue:** one issue per task. Features have a user story, *"As a \<role>, I want to \<do something>, so that \<why>"*, and acceptance criteria. Big features are split into an API issue and a page issue, e.g. [#44](../../issues/44) and [#45](../../issues/45).
+2. **Branch:** one branch per issue, named `<issue-number>-<few-words>`, e.g. `131-final-release`.
+3. **Pull request:** into `main`, with `Closes #N` so the issue closes when it's merged. Nobody can push to `main` directly.
+4. **Code review:** I work alone, so I review my own pull requests in the **Files changed** tab before merging. One was also approved by someone else: [#52](../../pull/52).
+
+### Project board
+
+The issues live on a **GitHub Project** Kanban board: Backlog → Ready → In progress → In review → Done.
+
+A board with every issue doesn't fit on one screen, so each screenshot is filtered to the milestones being worked on at the time. That's why they don't show all the issues.
+
+| When | Project board |
+|---|---|
+| **Halfway**<br>1 December 2026<br>`v0.4.0` | Balances done, requests started.<br>![The project board halfway](docs/images/board-halfway.png) |
+| **At the end**<br>15 December 2026<br>`v1.2.0` | All milestones done, and every column except Done is empty.<br>![The project board at the end](docs/images/board-end.png) |
+
+## Current state
+
+Version `v1.2.0`. All milestones are done.
+
+### What works
+
+- Login with three roles. The admin manages users.
+- Holiday is earned every month on both balances. Accounting registers employees, work schedules, opening balances and corrections.
+- Asking for holiday shows the cost and the balance afterwards. Accounting approves or rejects.
+- Employees can withdraw a pending request, ask to cancel approved holiday, and ask to move up to 1 week to next year.
+- A printable month overview of everyone's holiday.
+- Public holidays and company days off are free.
+
+### Known bugs
+
+- **Approved holiday isn't recalculated.** The cost is worked out once, when the holiday is approved. If the employee's schedule changes or the day becomes a company day off later, they are still charged the old hours. Accounting has to fix it by hand with a correction.
+- **Anyone can lock someone else out.** Typing a wrong password 5 times locks the login for 15 minutes, so anyone who knows a colleague's email can lock them out. The lock also shows which emails have an account, and restarting the API forgets every lock.
+- **Changing your password doesn't log you out elsewhere.** If you are logged in on another device, that login keeps working for up to 8 hours.
 
 ## Further work
 
-What we would build with more time:
+### From [the case](docs/case.md), not built yet
 
-- **Holiday debt:** borrow up to 1 week of weeks 1–5 holiday, as long as the balance is 0 or more on 31 August
-- **Days next to hours:** show holiday in days and weeks too, and keep the days left the same when a work schedule changes
+- **Holiday debt:** borrow up to 1 week, paid back by 31 August.
 - **Balance on a future date:** "how much could I take if I wait until December?"
-- **More help for accounting:** show the hours left afterwards and who else is away, next to each pending request
-- **Change rules from the page:** the admin adds a new value from a start date
-- **Other absence and departments:** sick days, courses and parental leave, and the overview grouped by department, like the old system
-- **Leaving the company:** list the hours that payroll must pay out
-- **Smaller pages:** split the JavaScript per page, so the login page loads less code
-- **Single sign-on** with the company's own login
+- **Schedule changes:** keep the days left, not the hours left, when a work schedule changes.
+
+### Other ideas
+
+- Show holiday in days and weeks, not only hours.
+- Password reset.
+- Let the admin change rules from a start date.
+- Other absence (sick days, courses, parental leave) and an overview by department.
+
+## AI disclosure
+
+I used AI as a tool throughout the project: **Anthropic's Claude Opus 5.5**. I have reviewed and tested what it produced, and I take responsibility for the final result.
+
+| Used for | How |
+|---|---|
+| **Code** | Much of the code was generated with AI. The rest is code I wrote myself, or older code that I or others had written before. Every change went into `main` through a pull request that I reviewed. |
+| **Feedback** | Reviews and feedback throughout the project, on both the code and the documentation. |
+| **Brainstorming** | Brainstorming throughout the project, and all sorts of questions along the way. |
+| **Text** | Parts of the documentation, issues, code comments and more. |

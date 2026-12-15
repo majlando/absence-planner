@@ -3,6 +3,7 @@ using Data;
 
 namespace UnitTests;
 
+// The rules that check a holiday request: cost, balance, notice, and errors.
 public class RequestRulesTests
 {
     // Monday–Thursday 7.5 hours, Friday 7 hours: 37 hours.

@@ -13,6 +13,7 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("Missing connection string 'Default'");
 
 builder.Services.AddBusiness(connectionString);
+// Checks the [Required], [Range] … attributes on the request records.
 builder.Services.AddValidation();
 // The clock. Tests can replace it to get a fixed date.
 builder.Services.AddSingleton(TimeProvider.System);
@@ -24,7 +25,7 @@ if (jwtSecret is null || jwtSecret.Length < 32)
 var jwtKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret));
 builder.Services.AddSingleton(new Tokens(jwtKey));
 
-// Login with a JWT in the header "Authorization: Bearer <token>".
+// Authentication: a JWT in the header "Authorization: Bearer <token>".
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -34,13 +35,13 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             // Only this API makes and reads the tokens, so there is no issuer or audience to check.
             ValidateIssuer = false,
             ValidateAudience = false,
-            // The token stops working exactly when it runs out (after 8 hours).
+            // The token stops working exactly when it expires (after 8 hours).
             ClockSkew = TimeSpan.Zero,
         };
         options.Events = new JwtBearerEvents { OnTokenValidated = AuthEndpoints.CheckUserAsync };
     });
 
-// Every endpoint needs login, unless it says AllowAnonymous.
+// Every endpoint requires login unless it is marked AllowAnonymous.
 builder.Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 builder.Services.AddEndpointsApiExplorer();
@@ -55,7 +56,7 @@ builder.Services.AddOpenApiDocument(doc =>
         BearerFormat = "JWT",
     });
     // Without this, the generated TypeScript client marks every field as optional (e.g. "name?: string").
-    // Here every field that can't be null is marked as required.
+    // This marks every field that can't be null as required.
     doc.PostProcess = d =>
     {
         foreach (var property in d.Components.Schemas.Values.SelectMany(s => s.Properties.Values))
@@ -66,7 +67,7 @@ builder.Services.AddOpenApiDocument(doc =>
 
 var app = builder.Build();
 
-// Set up the database: make the tables, create the first admin and maybe add demo data.
+// Set up the database: create the tables, the first admin and, if enabled, the demo data.
 await Schema.CreateAsync(connectionString);
 
 using (var scope = app.Services.CreateScope())
@@ -77,7 +78,7 @@ using (var scope = app.Services.CreateScope())
 
     if (app.Configuration.GetValue("SEED_DEMO_DATA", false))
     {
-        // Docker gives an empty string when DEMO_PASSWORD isn't in .env.
+        // Docker Compose passes an empty string when DEMO_PASSWORD isn't in .env.
         var demoPassword = app.Configuration["DEMO_PASSWORD"];
         if (string.IsNullOrEmpty(demoPassword))
             throw new InvalidOperationException("Missing DEMO_PASSWORD");
@@ -86,6 +87,7 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
+// The API docs, at /swagger.
 app.UseOpenApi();
 app.UseSwaggerUi();
 

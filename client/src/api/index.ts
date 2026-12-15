@@ -1,3 +1,5 @@
+// The API client and helpers that all pages share.
+// ApiClient.ts is generated from the API's Swagger: run `npm run gen:api` while the API runs.
 import { redirect } from 'react-router'
 import { Api, type HttpValidationProblemDetails } from './ApiClient.ts'
 
@@ -20,15 +22,15 @@ export const api = new Api({
   },
 })
 
-// What a page does when loading it fails: not logged in (401) goes to the login page,
-// the wrong role (403) to the home page. Anything else, e.g. the server is down, shows the error page.
+// What happens when a page fails to load: not logged in (401) redirects to the login page,
+// the wrong role (403) to the home page. Anything else (e.g. the server is down) shows the error page.
 export function loaderError(failed: unknown) {
   if (failed instanceof Response && failed.status === 401) return redirect('/login')
   if (failed instanceof Response && failed.status === 403) return redirect('/')
   throw failed
 }
 
-// Reads the error messages from a failed API call (a 400 answer).
+// Reads the error messages from a failed API call (a 400 response).
 export async function errorMessages(failed: unknown): Promise<string[]> {
   if (failed instanceof Response && failed.status === 401) return ['You are logged out. Log in again.']
   try {

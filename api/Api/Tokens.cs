@@ -7,13 +7,14 @@ public class Tokens(SymmetricSecurityKey key)
 {
     public string Create(User user) => new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
     {
+        // When a request comes in, these are read as ClaimTypes.NameIdentifier, Email and Role (see AuthEndpoints).
         Claims = new Dictionary<string, object>
         {
             ["sub"] = user.Id.ToString(),
             ["email"] = user.Email,
             ["role"] = user.Role,
         },
-        // One work day, so nobody is sent to the login page in the middle of their work.
+        // One working day, so nobody is logged out in the middle of the day.
         Expires = DateTime.UtcNow.AddHours(8),
         SigningCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256),
     });

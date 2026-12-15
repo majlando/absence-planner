@@ -2,6 +2,7 @@ using Business;
 
 namespace UnitTests;
 
+// The Danish public holidays, checked against a known year.
 public class PublicHolidaysTests
 {
     [Fact]
