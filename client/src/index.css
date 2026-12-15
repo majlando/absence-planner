@@ -61,6 +61,13 @@ a {
   color: var(--navy);
 }
 
+/* On a touch screen the browser puts a grey box behind a link or button while it is tapped. We don't want that:
+   the page itself shows what happened (e.g. the menu item gets its terracotta line). */
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* Keyboard users can always see where they are */
 :focus-visible {
   outline: 3px solid var(--terracotta);
