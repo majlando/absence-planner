@@ -1,6 +1,7 @@
 import { Link, useLoaderData } from 'react-router'
 import { api, loaderError } from '../api/index.ts'
 import type { UserResponse } from '../api/ApiClient.ts'
+import { PageTitle } from '../components/PageTitle.tsx'
 
 // Only admins may see this page. Others are sent to the home page.
 export async function usersLoader() {
@@ -17,6 +18,7 @@ export function UsersPage() {
 
   return (
     <>
+      <PageTitle text="Users" />
       <h1>Users</h1>
       <Link to="/users/new">New user</Link>
       <div className="scroll">

@@ -4,6 +4,7 @@ import type { BalanceResponse, RequestResponse } from '../api/ApiClient.ts'
 import { BalanceTable, usableNow } from '../components/BalanceTable.tsx'
 import { daysOffIn, monthFrom, today, type DayOff } from '../components/calendar.ts'
 import { MonthCalendar } from '../components/MonthCalendar.tsx'
+import { PageTitle } from '../components/PageTitle.tsx'
 
 // balances is null when no employment details are registered.
 type HomeData = {
@@ -44,6 +45,7 @@ export function HomePage() {
   if (role !== 'Employee') {
     return (
       <>
+        <PageTitle text="Home" />
         <h1>Welcome</h1>
         <p>
           This is the {role === 'Admin' ? 'system owner' : 'accountant'} login. Your own holiday is on your employee login.
@@ -55,6 +57,7 @@ export function HomePage() {
   if (!balances) {
     return (
       <>
+        <PageTitle text="Home" />
         <h1>My holiday</h1>
         <p>No employment registered</p>
       </>
@@ -63,6 +66,7 @@ export function HomePage() {
 
   return (
     <>
+      <PageTitle text="Home" />
       <h1>My holiday</h1>
       {/* The short answer first: how much holiday can I take today? Tiles like on businessesbjerg.com. */}
       <div className="tiles">

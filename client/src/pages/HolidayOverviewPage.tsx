@@ -16,6 +16,7 @@ import {
   today,
   type DayOff,
 } from '../components/calendar.ts'
+import { PageTitle } from '../components/PageTitle.tsx'
 
 type OverviewData = { month: string; people: OverviewPerson[]; requests: OverviewResponse[]; daysOff: DayOff[] }
 
@@ -51,6 +52,7 @@ export function HolidayOverviewPage() {
 
   return (
     <>
+      <PageTitle text={`Holiday overview ${monthName(month)}`} />
       <h1>Holiday overview {monthName(month)}</h1>
       <p className="pager">
         <Link to={`/requests/overview?month=${addMonths(month, -1)}`}>← Previous month</Link>

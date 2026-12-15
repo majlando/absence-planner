@@ -1,4 +1,5 @@
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router'
+import { PageTitle } from '../components/PageTitle.tsx'
 
 // Shown for an unknown address, or when a page fails.
 export function ErrorPage() {
@@ -13,6 +14,7 @@ export function ErrorPage() {
           Absence Planner
         </strong>
       </header>
+      <PageTitle text={notFound ? 'Page not found' : 'Something went wrong'} />
       <h1>{notFound ? 'Page not found' : 'Something went wrong'}</h1>
       <p>
         <Link to="/">Go to the home page</Link>

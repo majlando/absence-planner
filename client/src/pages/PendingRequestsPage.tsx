@@ -4,6 +4,7 @@ import type { RequestResponse, TransferResponse } from '../api/ApiClient.ts'
 import { accountLabel, holidayYearLabel } from '../components/BalanceTable.tsx'
 import { ConfirmButton } from '../components/ConfirmButton.tsx'
 import { formatDate } from '../components/calendar.ts'
+import { PageTitle } from '../components/PageTitle.tsx'
 
 type PendingData = { requests: RequestResponse[]; transfers: TransferResponse[] }
 
@@ -87,6 +88,7 @@ export function PendingRequestsPage() {
 
   return (
     <>
+      <PageTitle text="Pending requests" />
       <h1>Pending requests</h1>
       {result?.message && <p role="status">{result.message}</p>}
       {result?.errors.map((error) => (

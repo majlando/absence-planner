@@ -5,6 +5,7 @@ import { accountLabel, accounts, BalanceTable, usableNow } from '../components/B
 import { ConfirmButton } from '../components/ConfirmButton.tsx'
 import { StatusLabel } from '../components/StatusLabel.tsx'
 import { formatDate, today } from '../components/calendar.ts'
+import { PageTitle } from '../components/PageTitle.tsx'
 
 type MyRequestsData = { requests: RequestResponse[]; balances: BalanceResponse[] }
 
@@ -71,6 +72,7 @@ export function MyRequestsPage() {
 
   return (
     <>
+      <PageTitle text="My requests" />
       <h1>My requests</h1>
       {result?.sent && <p role="status">Request sent</p>}
       {result?.errors.map((error) => (

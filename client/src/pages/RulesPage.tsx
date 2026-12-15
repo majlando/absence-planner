@@ -2,6 +2,7 @@ import { useLoaderData } from 'react-router'
 import { api, loaderError } from '../api/index.ts'
 import type { RuleResponse } from '../api/ApiClient.ts'
 import { formatDate, today } from '../components/calendar.ts'
+import { PageTitle } from '../components/PageTitle.tsx'
 
 // Only admins may see this page. Others are sent to the home page.
 export async function rulesLoader() {
@@ -30,6 +31,7 @@ export function RulesPage() {
 
   return (
     <>
+      <PageTitle text="Rules" />
       <h1>Rules</h1>
       <p>A changed rule gets a new row with a new start date. Old rows are kept as history.</p>
       <div className="scroll">

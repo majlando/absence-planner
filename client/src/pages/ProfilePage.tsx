@@ -2,6 +2,7 @@ import { Link, useLoaderData } from 'react-router'
 import { api, loaderError } from '../api/index.ts'
 import type { EmployeeDetailsResponse } from '../api/ApiClient.ts'
 import { EmploymentDetails } from '../components/EmploymentDetails.tsx'
+import { PageTitle } from '../components/PageTitle.tsx'
 
 // details is null when none are registered.
 type ProfileData = { role: string; details: EmployeeDetailsResponse | null }
@@ -27,6 +28,7 @@ export function ProfilePage() {
 
   return (
     <>
+      <PageTitle text="My profile" />
       <h1>My profile</h1>
       {details && <EmploymentDetails details={details} />}
       {!details && role === 'Employee' && <p>No employment registered</p>}

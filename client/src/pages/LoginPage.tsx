@@ -1,5 +1,6 @@
 import { Form, redirect, useActionData, useNavigation, type ActionFunctionArgs } from 'react-router'
 import { api, saveToken } from '../api/index.ts'
+import { PageTitle } from '../components/PageTitle.tsx'
 
 // Runs when the form is sent.
 export async function loginAction({ request }: ActionFunctionArgs) {
@@ -33,14 +34,15 @@ export function LoginPage() {
           Absence Planner
         </strong>
       </header>
+      <PageTitle text="Log in" />
       <h1>Log in</h1>
       {result && <p role="alert">{result.error}</p>}
       <Form method="post">
         <label>
-          Email <input name="email" type="email" required />
+          Email <input name="email" type="email" autoComplete="username" required />
         </label>
         <label>
-          Password <input name="password" type="password" required />
+          Password <input name="password" type="password" autoComplete="current-password" required />
         </label>
         <button type="submit" disabled={busy}>
           {busy ? 'Logging in…' : 'Log in'}

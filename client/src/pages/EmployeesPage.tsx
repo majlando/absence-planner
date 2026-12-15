@@ -2,6 +2,7 @@ import { Link, useLoaderData } from 'react-router'
 import { api, loaderError } from '../api/index.ts'
 import type { EmployeeResponse } from '../api/ApiClient.ts'
 import { formatDate } from '../components/calendar.ts'
+import { PageTitle } from '../components/PageTitle.tsx'
 
 // Only accounting and admins may see this page. Others are sent to the home page.
 export async function employeesLoader() {
@@ -19,6 +20,7 @@ export function EmployeesPage() {
 
   return (
     <>
+      <PageTitle text="Employees" />
       <h1>Employees</h1>
       <div className="scroll">
         <table>

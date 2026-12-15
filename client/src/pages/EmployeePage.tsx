@@ -4,6 +4,7 @@ import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { BalanceResponse, EmployeeDetailsResponse, EmployeeResponse } from '../api/ApiClient.ts'
 import { accounts, BalanceTable } from '../components/BalanceTable.tsx'
 import { EmploymentDetails, weekdays } from '../components/EmploymentDetails.tsx'
+import { PageTitle } from '../components/PageTitle.tsx'
 
 // One user's employment details, for accounting and admins (/employees/:id).
 // details is null when the user has no employment details yet. Then balances is empty.
@@ -96,6 +97,7 @@ export function EmployeePage() {
 
   return (
     <>
+      <PageTitle text={employee.name ?? 'New employee'} />
       <h1>{employee.name ?? 'New employee'}</h1>
       <p>{employee.email}</p>
 

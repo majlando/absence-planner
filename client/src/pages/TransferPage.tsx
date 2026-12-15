@@ -3,6 +3,7 @@ import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { BalanceResponse, TransferResponse } from '../api/ApiClient.ts'
 import { holidayYearLabel } from '../components/BalanceTable.tsx'
 import { StatusLabel } from '../components/StatusLabel.tsx'
+import { PageTitle } from '../components/PageTitle.tsx'
 
 type TransferData = { years: BalanceResponse[]; transfers: TransferResponse[] }
 
@@ -39,6 +40,7 @@ export function TransferPage() {
 
   return (
     <>
+      <PageTitle text="Transfer holiday" />
       <h1>Transfer holiday</h1>
       <p>
         You can ask to move up to 1 week of weeks 1–5 holiday to the next holiday year. Accounting approves or

@@ -3,6 +3,7 @@ import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { DayOffResponse } from '../api/ApiClient.ts'
 import { ConfirmButton } from '../components/ConfirmButton.tsx'
 import { formatDate } from '../components/calendar.ts'
+import { PageTitle } from '../components/PageTitle.tsx'
 
 // The year comes from the address, e.g. /calendar?year=2027. Default is this year.
 export async function calendarLoader({ request }: LoaderFunctionArgs) {
@@ -42,6 +43,7 @@ export function CalendarPage() {
 
   return (
     <>
+      <PageTitle text={`Calendar ${year}`} />
       <h1>Calendar {year}</h1>
       <p className="pager">
         <Link to={`/calendar?year=${year - 1}`}>← Previous year</Link>

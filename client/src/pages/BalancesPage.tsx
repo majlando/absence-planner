@@ -3,6 +3,7 @@ import { api, loaderError } from '../api/index.ts'
 import type { EmployeeBalancesResponse } from '../api/ApiClient.ts'
 import { accountLabel, expiresSoon, holidayYearLabel } from '../components/BalanceTable.tsx'
 import { formatDate, today } from '../components/calendar.ts'
+import { PageTitle } from '../components/PageTitle.tsx'
 
 // Only accounting and admins may see this page. Others are sent to the home page.
 export async function balancesLoader() {
@@ -21,6 +22,7 @@ export function BalancesPage() {
 
   return (
     <>
+      <PageTitle text="Balances" />
       <h1>Balances</h1>
       <div className="scroll">
         <table>
