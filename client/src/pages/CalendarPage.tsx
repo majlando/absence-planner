@@ -47,42 +47,44 @@ export function CalendarPage() {
         <Link to={`/calendar?year=${year - 1}`}>← Previous year</Link>
         <Link to={`/calendar?year=${year + 1}`}>Next year →</Link>
       </p>
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Name</th>
-            <th>Type</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {days.map((day) => (
-            <tr key={day.date}>
-              <td>{formatDate(day.date)}</td>
-              <td>{day.name}</td>
-              <td>{day.companyDayId ? 'Company day off' : 'Public holiday'}</td>
-              <td>
-                {day.companyDayId && (
-                  <Form method="post">
-                    <input type="hidden" name="id" value={day.companyDayId} />
-                    <ConfirmButton
-                      question={`Remove ${day.name}?`}
-                      name="intent"
-                      value="remove"
-                      disabled={busy}
-                      className="secondary"
-                      aria-label={`Remove ${day.name}`}
-                    >
-                      Remove
-                    </ConfirmButton>
-                  </Form>
-                )}
-              </td>
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Name</th>
+              <th>Type</th>
+              <th></th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {days.map((day) => (
+              <tr key={day.date}>
+                <td>{formatDate(day.date)}</td>
+                <td>{day.name}</td>
+                <td>{day.companyDayId ? 'Company day off' : 'Public holiday'}</td>
+                <td>
+                  {day.companyDayId && (
+                    <Form method="post">
+                      <input type="hidden" name="id" value={day.companyDayId} />
+                      <ConfirmButton
+                        question={`Remove ${day.name}?`}
+                        name="intent"
+                        value="remove"
+                        disabled={busy}
+                        className="secondary"
+                        aria-label={`Remove ${day.name}`}
+                      >
+                        Remove
+                      </ConfirmButton>
+                    </Form>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <h2>Add company day off</h2>
       <Form method="post">

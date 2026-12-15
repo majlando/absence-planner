@@ -22,44 +22,46 @@ export function BalancesPage() {
   return (
     <>
       <h1>Balances</h1>
-      <table>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Account</th>
-            <th>Holiday year</th>
-            <th className="num">Hours left</th>
-            <th>Expires</th>
-          </tr>
-        </thead>
-        <tbody>
-          {employees.map((employee) =>
-            employee.balances.length === 0 ? (
-              <tr key={employee.userId}>
-                <td>
-                  <Link to={`/employees/${employee.userId}`}>{employee.name}</Link>
-                </td>
-                <td colSpan={4}>No holiday earned yet</td>
-              </tr>
-            ) : (
-              employee.balances.map((b) => (
-                <tr key={employee.userId + b.account + b.periodStart}>
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Account</th>
+              <th>Holiday year</th>
+              <th className="num">Hours left</th>
+              <th>Expires</th>
+            </tr>
+          </thead>
+          <tbody>
+            {employees.map((employee) =>
+              employee.balances.length === 0 ? (
+                <tr key={employee.userId}>
                   <td>
                     <Link to={`/employees/${employee.userId}`}>{employee.name}</Link>
                   </td>
-                  <td>{accountLabel(b.account)}</td>
-                  <td>{holidayYearLabel(b.account, b.periodStart)}</td>
-                  <td className="num">{b.remaining.toFixed(2)}</td>
-                  <td>
-                    {/* e.g. "31-12-2026 (soon)": holiday left that expires within 3 months */}
-                    {formatDate(b.expires)} {expiresSoon(b, today()) && <strong>(soon)</strong>}
-                  </td>
+                  <td colSpan={4}>No holiday earned yet</td>
                 </tr>
-              ))
-            ),
-          )}
-        </tbody>
-      </table>
+              ) : (
+                employee.balances.map((b) => (
+                  <tr key={employee.userId + b.account + b.periodStart}>
+                    <td>
+                      <Link to={`/employees/${employee.userId}`}>{employee.name}</Link>
+                    </td>
+                    <td>{accountLabel(b.account)}</td>
+                    <td>{holidayYearLabel(b.account, b.periodStart)}</td>
+                    <td className="num">{b.remaining.toFixed(2)}</td>
+                    <td>
+                      {/* e.g. "31-12-2026 (soon)": holiday left that expires within 3 months */}
+                      {formatDate(b.expires)} {expiresSoon(b, today()) && <strong>(soon)</strong>}
+                    </td>
+                  </tr>
+                ))
+              ),
+            )}
+          </tbody>
+        </table>
+      </div>
     </>
   )
 }

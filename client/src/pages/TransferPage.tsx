@@ -78,28 +78,30 @@ export function TransferPage() {
       {transfers.length === 0 ? (
         <p>No transfers yet</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>From holiday year</th>
-              <th className="num">Hours</th>
-              <th>Status</th>
-              <th>Comment</th>
-            </tr>
-          </thead>
-          <tbody>
-            {transfers.map((t) => (
-              <tr key={t.id}>
-                <td>{holidayYearLabel('Weeks1To5', t.periodStart)}</td>
-                <td className="num">{t.hours.toFixed(2)}</td>
-                <td>
-                  <StatusLabel status={t.status} />
-                </td>
-                <td>{t.comment}</td>
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>From holiday year</th>
+                <th className="num">Hours</th>
+                <th>Status</th>
+                <th>Comment</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {transfers.map((t) => (
+                <tr key={t.id}>
+                  <td>{holidayYearLabel('Weeks1To5', t.periodStart)}</td>
+                  <td className="num">{t.hours.toFixed(2)}</td>
+                  <td>
+                    <StatusLabel status={t.status} />
+                  </td>
+                  <td>{t.comment}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   )

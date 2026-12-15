@@ -19,26 +19,28 @@ export function UsersPage() {
     <>
       <h1>Users</h1>
       <Link to="/users/new">New user</Link>
-      <table>
-        <thead>
-          <tr>
-            <th>Email</th>
-            <th>Role</th>
-            <th>Active</th>
-          </tr>
-        </thead>
-        <tbody>
-          {users.map((user) => (
-            <tr key={user.id}>
-              <td>
-                <Link to={`/users/${user.id}`}>{user.email}</Link>
-              </td>
-              <td>{user.role}</td>
-              <td>{user.active ? 'Yes' : 'No'}</td>
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Active</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {users.map((user) => (
+              <tr key={user.id}>
+                <td>
+                  <Link to={`/users/${user.id}`}>{user.email}</Link>
+                </td>
+                <td>{user.role}</td>
+                <td>{user.active ? 'Yes' : 'No'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   )
 }

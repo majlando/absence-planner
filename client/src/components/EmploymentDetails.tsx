@@ -26,28 +26,30 @@ export function EmploymentDetails({ details }: { details: EmployeeDetailsRespons
 
       <h2>Work schedules</h2>
       <p>Hours per weekday. A schedule is used from its start date until the next one starts.</p>
-      <table>
-        <thead>
-          <tr>
-            <th>Start date</th>
-            {weekdays.map((day) => (
-              <th key={day.key}>{day.label}</th>
-            ))}
-            <th>Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {details.schedules.map((schedule) => (
-            <tr key={schedule.startDate}>
-              <td>{formatDate(schedule.startDate)}</td>
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Start date</th>
               {weekdays.map((day) => (
-                <td key={day.key}>{schedule[day.key]}</td>
+                <th key={day.key}>{day.label}</th>
               ))}
-              <td>{weekHours(schedule)}</td>
+              <th>Total</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {details.schedules.map((schedule) => (
+              <tr key={schedule.startDate}>
+                <td>{formatDate(schedule.startDate)}</td>
+                {weekdays.map((day) => (
+                  <td key={day.key}>{schedule[day.key]}</td>
+                ))}
+                <td>{weekHours(schedule)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   )
 }

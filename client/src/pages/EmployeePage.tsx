@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Form, redirect, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
 import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { BalanceResponse, EmployeeDetailsResponse, EmployeeResponse } from '../api/ApiClient.ts'
@@ -23,16 +24,20 @@ export async function employeeLoader({ params }: LoaderFunctionArgs) {
   }
 }
 
+// What the action returns. intent says which form was sent, so the message can be shown under that form.
+type ActionResult = { intent: string; errors: string[]; done?: boolean }
+
 // The page has three forms. The "intent" button value says which one was sent.
-export async function employeeAction({ params, request }: ActionFunctionArgs) {
+export async function employeeAction({ params, request }: ActionFunctionArgs): Promise<ActionResult> {
   const form = await request.formData()
   const userId = params.id!
+  const intent = String(form.get('intent'))
   const startDate = String(form.get('startDate'))
   try {
-    if (form.get('intent') === 'details') {
+    if (intent === 'details') {
       const endDate = String(form.get('endDate')) || null // empty field = no end date
       await api.api.putApiEmployees(userId, { name: String(form.get('name')), startDate, endDate })
-    } else if (form.get('intent') === 'schedule') {
+    } else if (intent === 'schedule') {
       await api.api.postApiEmployeesSchedules(userId, {
         startDate,
         monday: Number(form.get('monday')),
@@ -50,16 +55,41 @@ export async function employeeAction({ params, request }: ActionFunctionArgs) {
       })
     }
   } catch (failed) {
-    return { errors: await errorMessages(failed) }
+    return { intent, errors: await errorMessages(failed) }
   }
-  return { errors: [], done: true }
+  return { intent, errors: [], done: true }
+}
+
+// "Saved" or the errors, shown under the form that was sent. At the top of this long page they would be out of view.
+function Messages({ result, intent }: { result: ActionResult | undefined; intent: string }) {
+  if (result?.intent !== intent) return null
+  return (
+    <>
+      {result.done && <p role="status">Saved</p>}
+      {result.errors.map((error) => (
+        <p role="alert" key={error}>
+          {error}
+        </p>
+      ))}
+    </>
+  )
 }
 
 export function EmployeePage() {
   const { employee, details, balances } = useLoaderData() as EmployeeData
-  const result = useActionData() as { errors: string[]; done?: boolean } | undefined
+  const result = useActionData() as ActionResult | undefined
   // True while a form is being sent, so a double-click can't send it twice.
   const busy = useNavigation().state === 'submitting'
+
+  // After a schedule or a balance entry is saved, its form is emptied, so it can't be added twice by mistake.
+  // If saving fails, the form keeps what was typed, so it can be fixed.
+  const scheduleForm = useRef<HTMLFormElement>(null)
+  const entryForm = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    if (!result?.done) return
+    if (result.intent === 'schedule') scheduleForm.current?.reset()
+    if (result.intent === 'entry') entryForm.current?.reset()
+  }, [result])
 
   // The new schedule form starts with the newest schedule, so only the changes need typing.
   const newest = details?.schedules.at(-1)
@@ -68,12 +98,6 @@ export function EmployeePage() {
     <>
       <h1>{employee.name ?? 'New employee'}</h1>
       <p>{employee.email}</p>
-      {result?.done && <p role="status">Saved</p>}
-      {result?.errors.map((error) => (
-        <p role="alert" key={error}>
-          {error}
-        </p>
-      ))}
 
       {details ? <EmploymentDetails details={details} /> : <p>No employment registered</p>}
       {details && (
@@ -98,12 +122,13 @@ export function EmployeePage() {
           Save
         </button>
       </Form>
+      <Messages result={result} intent="details" />
 
       {/* A schedule or a balance entry needs employment details first. */}
       {details && (
         <>
           <h2>New work schedule</h2>
-          <Form method="post" aria-label="New work schedule">
+          <Form method="post" aria-label="New work schedule" ref={scheduleForm}>
             <label>
               Start date <input name="startDate" type="date" required />
             </label>
@@ -120,10 +145,11 @@ export function EmployeePage() {
               Add schedule
             </button>
           </Form>
+          <Messages result={result} intent="schedule" />
 
           <h2>Opening balance or correction</h2>
           <p>In hours. A negative number removes holiday. The date decides the holiday year.</p>
-          <Form method="post" aria-label="Opening balance or correction">
+          <Form method="post" aria-label="Opening balance or correction" ref={entryForm}>
             <label>
               Account{' '}
               <select name="account">
@@ -151,6 +177,7 @@ export function EmployeePage() {
               Add
             </button>
           </Form>
+          <Messages result={result} intent="entry" />
         </>
       )}
     </>

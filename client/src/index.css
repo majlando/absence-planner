@@ -314,7 +314,7 @@ th {
   text-align: right;
 }
 
-/* Wide tables (overview, calendar) scroll sideways on small screens */
+/* Every table is inside a .scroll box: on a small screen the table scrolls sideways, not the whole page */
 .scroll {
   overflow-x: auto;
 }

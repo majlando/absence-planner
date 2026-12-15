@@ -37,34 +37,36 @@ export function BalanceTable({ balances }: { balances: BalanceResponse[] }) {
   if (balances.length === 0) return <p>No holiday earned yet</p>
 
   return (
-    <table>
-      <thead>
-        <tr>
-          <th>Account</th>
-          <th>Holiday year</th>
-          <th className="num">Earned hours</th>
-          <th className="num">Used hours</th>
-          <th className="num">Hours left</th>
-          <th>Usable from</th>
-          <th>Expires</th>
-        </tr>
-      </thead>
-      <tbody>
-        {balances.map((b) => (
-          <tr key={b.account + b.periodStart}>
-            <td>{accountLabel(b.account)}</td>
-            <td>{holidayYearLabel(b.account, b.periodStart)}</td>
-            <td className="num">{b.earned.toFixed(2)}</td>
-            <td className="num">{b.used.toFixed(2)}</td>
-            <td className="num">{b.remaining.toFixed(2)}</td>
-            <td>{formatDate(b.usableFrom)}</td>
-            <td>
-              {/* e.g. "31-12-2026 (soon)": holiday left that expires within 3 months */}
-              {formatDate(b.expires)} {expiresSoon(b, today()) && <strong>(soon)</strong>}
-            </td>
+    <div className="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Account</th>
+            <th>Holiday year</th>
+            <th className="num">Earned hours</th>
+            <th className="num">Used hours</th>
+            <th className="num">Hours left</th>
+            <th>Usable from</th>
+            <th>Expires</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {balances.map((b) => (
+            <tr key={b.account + b.periodStart}>
+              <td>{accountLabel(b.account)}</td>
+              <td>{holidayYearLabel(b.account, b.periodStart)}</td>
+              <td className="num">{b.earned.toFixed(2)}</td>
+              <td className="num">{b.used.toFixed(2)}</td>
+              <td className="num">{b.remaining.toFixed(2)}</td>
+              <td>{formatDate(b.usableFrom)}</td>
+              <td>
+                {/* e.g. "31-12-2026 (soon)": holiday left that expires within 3 months */}
+                {formatDate(b.expires)} {expiresSoon(b, today()) && <strong>(soon)</strong>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }

@@ -20,28 +20,30 @@ export function EmployeesPage() {
   return (
     <>
       <h1>Employees</h1>
-      <table>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Start date</th>
-            <th>End date</th>
-          </tr>
-        </thead>
-        <tbody>
-          {employees.map((employee) => (
-            <tr key={employee.userId}>
-              <td>
-                <Link to={`/employees/${employee.userId}`}>{employee.name ?? 'Register employment'}</Link>
-              </td>
-              <td>{employee.email}</td>
-              <td>{formatDate(employee.startDate)}</td>
-              <td>{formatDate(employee.endDate)}</td>
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Start date</th>
+              <th>End date</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {employees.map((employee) => (
+              <tr key={employee.userId}>
+                <td>
+                  <Link to={`/employees/${employee.userId}`}>{employee.name ?? 'Register employment'}</Link>
+                </td>
+                <td>{employee.email}</td>
+                <td>{formatDate(employee.startDate)}</td>
+                <td>{formatDate(employee.endDate)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   )
 }

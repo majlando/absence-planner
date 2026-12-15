@@ -129,65 +129,67 @@ export function MyRequestsPage() {
       {requests.length === 0 ? (
         <p>No requests yet</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Account</th>
-              <th>Start date</th>
-              <th>End date</th>
-              <th className="num">Hours</th>
-              <th>Status</th>
-              <th>Comment</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {requests.map((r) => (
-              <tr key={r.id}>
-                <td>{accountLabel(r.account)}</td>
-                <td>{formatDate(r.startDate)}</td>
-                <td>{formatDate(r.endDate)}</td>
-                <td className="num">{r.hours.toFixed(2)}</td>
-                <td>
-                  <StatusLabel status={r.status} />
-                </td>
-                <td>{r.comment}</td>
-                <td>
-                  {r.status === 'Pending' && (
-                    <Form method="post">
-                      <input type="hidden" name="id" value={r.id} />
-                      <ConfirmButton
-                        question="Withdraw this request?"
-                        name="intent"
-                        value="withdraw"
-                        disabled={busy}
-                        className="secondary"
-                      >
-                        Withdraw
-                      </ConfirmButton>
-                    </Form>
-                  )}
-                  {/* Approved holiday that hasn't started: ask accounting to cancel it. */}
-                  {r.status === 'Approved' && r.startDate > today() && (
-                    <Form method="post">
-                      <input type="hidden" name="id" value={r.id} />
-                      <ConfirmButton
-                        question="Ask accounting to cancel this holiday?"
-                        confirmLabel="Ask to cancel"
-                        name="intent"
-                        value="cancel"
-                        disabled={busy}
-                        className="secondary"
-                      >
-                        Cancel
-                      </ConfirmButton>
-                    </Form>
-                  )}
-                </td>
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Account</th>
+                <th>Start date</th>
+                <th>End date</th>
+                <th className="num">Hours</th>
+                <th>Status</th>
+                <th>Comment</th>
+                <th></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {requests.map((r) => (
+                <tr key={r.id}>
+                  <td>{accountLabel(r.account)}</td>
+                  <td>{formatDate(r.startDate)}</td>
+                  <td>{formatDate(r.endDate)}</td>
+                  <td className="num">{r.hours.toFixed(2)}</td>
+                  <td>
+                    <StatusLabel status={r.status} />
+                  </td>
+                  <td>{r.comment}</td>
+                  <td>
+                    {r.status === 'Pending' && (
+                      <Form method="post">
+                        <input type="hidden" name="id" value={r.id} />
+                        <ConfirmButton
+                          question="Withdraw this request?"
+                          name="intent"
+                          value="withdraw"
+                          disabled={busy}
+                          className="secondary"
+                        >
+                          Withdraw
+                        </ConfirmButton>
+                      </Form>
+                    )}
+                    {/* Approved holiday that hasn't started: ask accounting to cancel it. */}
+                    {r.status === 'Approved' && r.startDate > today() && (
+                      <Form method="post">
+                        <input type="hidden" name="id" value={r.id} />
+                        <ConfirmButton
+                          question="Ask accounting to cancel this holiday?"
+                          confirmLabel="Ask to cancel"
+                          name="intent"
+                          value="cancel"
+                          disabled={busy}
+                          className="secondary"
+                        >
+                          Cancel
+                        </ConfirmButton>
+                      </Form>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   )
