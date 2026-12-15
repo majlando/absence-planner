@@ -8,6 +8,30 @@ Holiday planning for Business Esbjerg. Employees request holiday, and accounting
 - `client/` – React client: `src/pages` (one file per page), `src/components` (shared parts), `src/api` (generated API client)
 - `e2e/` – Playwright tests
 
+**Contents:** [How it works](#how-it-works) · [Screenshots](#screenshots) · [Running](#running) · [Development](#development) · [Security policies](#security-policies) · [Current state](#current-state) · [Testing strategy](#testing-strategy) · [Code reviews](#code-reviews) · [GitHub Project board](#github-project-board) · [Sustainability](#sustainability) · [Further work](#further-work)
+
+## How it works
+
+Two separate apps, the client and the API, plus a database. Each runs in its own Docker container, started together with Docker Compose.
+
+```mermaid
+flowchart LR
+    subgraph server["Hetzner server (EU)"]
+        caddy["Caddy<br/>HTTPS"]
+        subgraph compose["Docker Compose"]
+            client["client<br/>nginx with the React files"]
+            api["api<br/>.NET Web API"]
+            db[("db<br/>PostgreSQL")]
+        end
+    end
+    browser["Browser"] -->|"https://optaget.dk"| caddy
+    caddy --> client
+    client -->|"/api and /swagger"| api
+    api --> db
+```
+
+nginx sends the React files to the browser and passes `/api` and `/swagger` on to the API, so the browser only talks to one address. Locally it is the same, without Caddy: http://localhost:8080.
+
 ## Screenshots
 
 With the demo data.
@@ -62,9 +86,9 @@ cd client && npm install && npm run dev   # http://localhost:5173
 
 ## Security policies
 
-Every user has one role. Logging in gives a token (JWT) that works for 8 hours. The client keeps it in `sessionStorage` (closing the tab logs you out) and sends it as `Authorization: Bearer ...`. Not logged in gives `401`, the wrong role `403`.
+Every user has one role. Logging in gives a token (JWT) that works for 8 hours ([`Tokens.cs`](api/Api/Tokens.cs)). The client keeps it in `sessionStorage` (closing the tab logs you out) and sends it as `Authorization: Bearer ...` ([`client/src/api/index.ts`](client/src/api/index.ts)). Not logged in gives `401`, the wrong role `403`.
 
-The API checks the user in the database on every request, so a deactivated user, or one with a new role or email, is stopped at once. Passwords are hashed with Argon2id. After 5 wrong passwords in a row, the login is locked for 15 minutes (`429`).
+The API checks the user in the database on every request, so a deactivated user, or one with a new role or email, is stopped at once (`CheckUserAsync` in [`AuthEndpoints.cs`](api/Api/AuthEndpoints.cs)). Passwords are hashed with Argon2id ([`Passwords.cs`](api/Business/Passwords.cs)). After 5 wrong passwords in a row, the login is locked for 15 minutes (`429`, [`LoginLimit.cs`](api/Business/LoginLimit.cs)).
 
 In Swagger, log in with `POST /api/auth/login` and paste the token in **Authorize**.
 
@@ -94,7 +118,7 @@ Everyone can change their own password. Nobody can approve their own request or 
 | `GET /api/transfers/pending`, `POST /api/transfers/{id}/approve`, `POST /api/transfers/{id}/reject` | Accounting, Admin (not their own) |
 | `/api/users…`, `GET /api/rules`, `POST`/`DELETE /api/calendar/company-days…` | Admin |
 
-Every endpoint needs login unless it says otherwise. A test checks that only health and login are open to everyone (`SecurityTests`).
+Every endpoint needs login unless it says otherwise (the fallback policy in [`Program.cs`](api/Api/Program.cs)). A test checks that only health and login are open to everyone, and that employees can't see each other's data ([`SecurityTests.cs`](api/IntegrationTests/SecurityTests.cs)).
 
 ### Login flow
 
