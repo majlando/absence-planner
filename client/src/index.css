@@ -231,7 +231,7 @@ button:hover {
   color: var(--terracotta);
 }
 
-/* Other buttons (Check cost, Withdraw, Reject, Log out …) are navy outlines that fill on hover */
+/* Other buttons (Withdraw, Reject, Log out …) are navy outlines that fill on hover */
 button.secondary {
   border-color: var(--navy);
   background: transparent;

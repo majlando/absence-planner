@@ -46,27 +46,21 @@ export async function homeLoader({ request }: LoaderFunctionArgs): Promise<HomeD
   }
 }
 
-// The request form has two buttons: "Check cost" and "Send request". The "intent" button value says which one.
+// "Send request" in the request form. (The cost is checked by the form itself, while the dates are filled in.)
 export async function homeAction({ request }: ActionFunctionArgs): Promise<RequestResult> {
   const form = await request.formData()
-  const newRequest = {
-    account: String(form.get('account')),
-    startDate: String(form.get('startDate')),
-    endDate: String(form.get('endDate')),
-  }
   try {
-    if (form.get('intent') === 'send') {
-      await api.api.postApiRequests(newRequest)
-      return { errors: [], sent: true }
-    }
-    // "Check cost": nothing is saved.
-    const response = await api.api.postApiRequestsCheck(newRequest)
-    return { errors: [], account: newRequest.account, check: response.data }
+    await api.api.postApiRequests({
+      account: String(form.get('account')),
+      startDate: String(form.get('startDate')),
+      endDate: String(form.get('endDate')),
+    })
   } catch (failed) {
     // 404 means no employment details are registered yet.
     if (failed instanceof Response && failed.status === 404) return { errors: ['No employment registered'] }
     return { errors: await errorMessages(failed) }
   }
+  return { errors: [], sent: true }
 }
 
 export function HomePage() {
@@ -130,7 +124,8 @@ export function HomePage() {
       </div>
       {/* Then the calendar and, right under it, the form to request holiday. The details per holiday year come last. */}
       <MonthCalendar month={month} userId={userId} requests={requests} daysOff={daysOff} />
-      <RequestForm balances={balances} date={date} requestCount={requests.length} result={result} />
+      {/* A new key starts the form again: after a request is sent (one more request), or when another day is clicked. */}
+      <RequestForm key={`${requests.length}-${date}`} balances={balances} date={date} result={result} />
       <h2>Holiday years</h2>
       <BalanceTable balances={balances} />
     </>
