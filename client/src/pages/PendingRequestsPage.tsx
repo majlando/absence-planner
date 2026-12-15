@@ -59,7 +59,7 @@ function Decision({ id, kind, what }: { id: string; kind: Kind; what: string }) 
   const busy = useNavigation().state === 'submitting'
 
   return (
-    <Form method="post">
+    <Form method="post" className="decision">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="what" value={what} />
@@ -97,7 +97,7 @@ export function PendingRequestsPage() {
         </p>
       ))}
 
-      <h2>Holiday</h2>
+      <h2>Holiday requests</h2>
       {requests.length === 0 ? (
         <p>No pending requests</p>
       ) : (
@@ -140,7 +140,8 @@ export function PendingRequestsPage() {
         </div>
       )}
 
-      <h2>Transfers to the next holiday year</h2>
+      {/* Requests to move holiday to the next holiday year */}
+      <h2>Transfer requests</h2>
       {transfers.length === 0 ? (
         <p>No pending transfers</p>
       ) : (

@@ -36,7 +36,7 @@ test('accounting registers an employee, who sees it on My profile', async ({ pag
   await details.getByLabel('Name').fill('Test Person')
   await details.getByLabel('Start date').fill('2026-01-01')
   await details.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByText('Name: Test Person')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Test Person' })).toBeVisible()
 
   const schedule = page.getByRole('form', { name: 'New work schedule' })
   await schedule.getByLabel('Start date').fill('2026-06-01')
@@ -48,6 +48,6 @@ test('accounting registers an employee, who sees it on My profile', async ({ pag
   // The employee now sees their own details.
   await logIn(page, employee, 'first-password')
   await page.getByRole('link', { name: 'My profile' }).click()
-  await expect(page.getByText('Name: Test Person')).toBeVisible()
+  await expect(page.getByText('Test Person', { exact: true })).toBeVisible()
   await expect(page.getByRole('cell', { name: '30', exact: true })).toBeVisible()
 })

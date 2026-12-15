@@ -45,6 +45,11 @@ export function CalendarPage() {
     <>
       <PageTitle text={`Calendar ${year}`} />
       <h1>Calendar {year}</h1>
+      {result?.errors.map((error) => (
+        <p role="alert" key={error}>
+          {error}
+        </p>
+      ))}
       <p className="pager">
         <Link to={`/calendar?year=${year - 1}`}>← Previous year</Link>
         <Link to={`/calendar?year=${year + 1}`}>Next year →</Link>
@@ -90,21 +95,18 @@ export function CalendarPage() {
 
       <h2>Add company day off</h2>
       <Form method="post">
-        <label>
-          Date <input name="date" type="date" required />
-        </label>
-        <label>
-          Name <input name="name" required />
-        </label>
+        <div className="row">
+          <label>
+            Date <input name="date" type="date" required />
+          </label>
+          <label>
+            Name <input name="name" required />
+          </label>
+        </div>
         <button type="submit" name="intent" value="add" disabled={busy}>
           Add
         </button>
       </Form>
-      {result?.errors.map((error) => (
-        <p role="alert" key={error}>
-          {error}
-        </p>
-      ))}
     </>
   )
 }

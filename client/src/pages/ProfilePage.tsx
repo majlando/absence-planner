@@ -1,8 +1,9 @@
 import { Link, useLoaderData } from 'react-router'
 import { api, loaderError } from '../api/index.ts'
 import type { EmployeeDetailsResponse } from '../api/ApiClient.ts'
-import { EmploymentDetails } from '../components/EmploymentDetails.tsx'
+import { formatDate } from '../components/calendar.ts'
 import { PageTitle } from '../components/PageTitle.tsx'
+import { WorkSchedules } from '../components/WorkSchedules.tsx'
 
 // details is null when none are registered.
 type ProfileData = { role: string; details: EmployeeDetailsResponse | null }
@@ -30,7 +31,21 @@ export function ProfilePage() {
     <>
       <PageTitle text="My profile" />
       <h1>My profile</h1>
-      {details && <EmploymentDetails details={details} />}
+      {details && (
+        <>
+          {/* Label and value side by side */}
+          <dl className="facts">
+            <dt>Name</dt>
+            <dd>{details.name}</dd>
+            <dt>Start date</dt>
+            <dd>{formatDate(details.startDate)}</dd>
+            <dt>End date</dt>
+            <dd>{details.endDate ? formatDate(details.endDate) : 'None'}</dd>
+          </dl>
+          <h2>Work schedules</h2>
+          <WorkSchedules schedules={details.schedules} />
+        </>
+      )}
       {!details && role === 'Employee' && <p>No employment registered</p>}
       <p>
         <Link to="/password">Change password</Link>

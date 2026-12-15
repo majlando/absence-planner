@@ -7,63 +7,46 @@
   --beige: #e9e1d6;
   --light-beige: #f3ede2;
   --ochre: #bb8c54;
-  --grey: #c8cdd2;
   /* The lighter stripe of pending holiday */
   --light-ochre: #dcc39f;
+  --grey: #c8cdd2;
   /* Their grey-teal accent: dark enough for the edge of a form field */
   --grey-teal: #70888a;
-
-  /* Type sizes: each step is 1.25 times the one before */
-  --step-1: 1.25rem;
-  --step-2: 1.563rem;
-  --step-3: 1.953rem;
-  --step-4: 2.441rem;
 }
 
 body {
   max-width: 72rem;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 0 1rem 1rem;
   background: var(--cream);
   color: var(--text);
   font-family: system-ui, sans-serif;
   line-height: 1.5;
 }
 
-/* Very heavy navy headings, like on businessesbjerg.com. h1 is a bit smaller than theirs, so long titles fit. */
+/* One loud heading per page, like on businessesbjerg.com. Section headings are smaller and quiet. */
 h1,
 h2,
 h3 {
   color: var(--navy);
-  font-weight: 900;
-  line-height: 1.3;
+  line-height: 1.2;
 }
 
 h1 {
-  font-size: clamp(2rem, 4vw, 3rem);
-  letter-spacing: -0.01em;
+  margin: 2rem 0 1.25rem;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 900;
 }
 
 h2 {
-  font-size: 1.875rem;
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.375rem;
+  font-weight: 800;
 }
 
 h3 {
-  font-size: 1.375rem;
-}
-
-/* Thin rings in the top right corner that fade out: our own take on the line pattern on businessesbjerg.com */
-body::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: -1;
-  width: min(36rem, 100%);
-  height: 26rem;
-  background: repeating-radial-gradient(circle at 100% 0, transparent 0 1.4rem, rgb(188 83 52 / 0.22) 1.4rem calc(1.4rem + 1px));
-  mask-image: radial-gradient(circle at 100% 0, #000, transparent 70%);
-  pointer-events: none;
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.125rem;
 }
 
 a {
@@ -76,13 +59,13 @@ a {
   outline-offset: 2px;
 }
 
-/* Top line on the page itself, like on businessesbjerg.com: app name on the left, email and Log out on the right */
+/* Top line: app name on the left, email and Log out on the right */
 header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
-  padding: 0.75rem 0;
+  gap: 0.5rem 1rem;
+  padding: 1rem 0 0.5rem;
 }
 
 header span {
@@ -95,7 +78,7 @@ header span {
   align-items: center;
   gap: 0.5rem;
   color: var(--navy);
-  font-size: var(--step-1);
+  font-size: 1.25rem;
   font-weight: 900;
 }
 
@@ -103,27 +86,26 @@ header span {
 nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.25rem;
-  padding-bottom: 0.5rem;
+  gap: 0.25rem 1.25rem;
   border-bottom: 1px solid var(--beige);
 }
 
 nav a {
-  padding-bottom: 0.2rem;
+  padding: 0.5rem 0;
+  border-bottom: 3px solid transparent;
   text-decoration: none;
 }
 
 nav a.active {
-  border-bottom: 3px solid var(--terracotta);
+  border-bottom-color: var(--terracotta);
   font-weight: bold;
 }
 
-/* "You can use now" on the home page: tiles like on businessesbjerg.com, with a thick coloured edge at the bottom */
+/* Big numbers on the home page: white tiles with a thick coloured edge at the bottom, like on businessesbjerg.com */
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
   gap: 1rem;
-  margin: 1.5rem 0;
 }
 
 .tile {
@@ -131,9 +113,9 @@ nav a.active {
   align-items: center;
   gap: 0.75rem;
   margin: 0;
-  padding: 1.25rem 1.5rem;
+  padding: 1rem 1.25rem;
   border: 1px solid var(--beige);
-  border-bottom: 0.75rem solid var(--navy);
+  border-bottom: 0.5rem solid var(--navy);
   border-radius: 0.5rem;
   background: #fff;
   color: var(--navy);
@@ -141,7 +123,7 @@ nav a.active {
 }
 
 .tile strong {
-  font-size: var(--step-4);
+  font-size: 2.25rem;
   font-weight: 900;
   line-height: 1;
 }
@@ -153,6 +135,7 @@ nav a.active {
 /* Previous and next links, e.g. "← Previous month" */
 .pager {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
 }
 
@@ -163,12 +146,11 @@ nav a.active {
   gap: 0.4rem;
 }
 
-/* Boxes like the buttons in the top right of businessesbjerg.com */
 .months a {
-  padding: 0.4rem 0.8rem;
+  padding: 0.3rem 0.7rem;
   border: 1px solid var(--beige);
   border-radius: 0.5rem;
-  background: var(--cream);
+  background: #fff;
   text-decoration: none;
 }
 
@@ -179,7 +161,7 @@ nav a.active {
   font-weight: bold;
 }
 
-/* Forms: one field per line, label above the field */
+/* Forms: label above the field */
 label {
   display: block;
   margin-bottom: 0.75rem;
@@ -199,22 +181,28 @@ select {
   font-weight: normal;
 }
 
-/* Fields in a form are wide enough for a full email address, but never wider than the screen */
+/* Fields are wide enough for a full email address, but never wider than the screen */
 label input,
 label select {
   width: min(100%, 22rem);
   box-sizing: border-box;
 }
 
-/* Monday to Friday in one row (new work schedule). Wraps on small screens. */
-.weekdays {
+/* Fields that belong together side by side, e.g. start and end date. They wrap on small screens. */
+.row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0 1rem;
 }
 
-.weekdays input {
-  width: 6rem;
+.row label input,
+.row label select {
+  width: auto;
+}
+
+/* Hours are short numbers. ("label" makes this rule win over the rules above.) */
+label input[type='number'] {
+  width: 7rem;
 }
 
 input[type='checkbox'] {
@@ -225,7 +213,7 @@ input[type='checkbox'] {
 /* Buttons like on businessesbjerg.com: the main action is terracotta and turns into an outline on hover */
 button {
   min-height: 2.75rem;
-  padding: 0 1.5rem;
+  padding: 0 1.25rem;
   border: 1px solid var(--terracotta);
   border-radius: 0.5rem;
   background: var(--terracotta);
@@ -243,11 +231,7 @@ button:hover {
   color: var(--terracotta);
 }
 
-button:disabled {
-  opacity: 0.6;
-}
-
-/* Other buttons (Check, Withdraw, Reject, Log out …) are navy outlines that fill on hover */
+/* Other buttons (Check cost, Withdraw, Reject, Log out …) are navy outlines that fill on hover */
 button.secondary {
   border-color: var(--navy);
   background: transparent;
@@ -259,37 +243,45 @@ button.secondary:hover {
   color: #fff;
 }
 
+/* A button that can't be clicked right now (while sending) is faded and doesn't react to the mouse */
+button:disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   button {
     transition: none;
   }
 }
 
-/* A form with only a button (Log out, Remove) */
+/* A form with only a button (Log out, Withdraw, Remove) */
 header form,
 td form {
   display: inline;
 }
 
-/* Tables */
+/* Comment, Approve and Reject on one line in Pending requests. On a phone the table scrolls sideways. */
+td form.decision {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.decision input {
+  margin: 0;
+}
+
+/* Tables: white boxes with a sand edge and round corners, like the boxes on businessesbjerg.com.
+   The overview and the calendar are grids, so they keep their lines. */
 table {
   width: 100%;
   border-collapse: collapse;
-  margin: 1rem 0;
   background: #fff;
   /* All digits the same width, so columns of hours and dates line up */
   font-variant-numeric: tabular-nums;
 }
 
-th,
-td {
-  padding: 0.4rem;
-  text-align: left;
-  border-bottom: 1px solid var(--beige);
-}
-
-/* Normal tables are white boxes with a sand edge and round corners, like the boxes on businessesbjerg.com.
-   The overview and the calendar are grids, so they keep their lines. */
 table:not(.overview, .calendar) {
   border-collapse: separate;
   border-spacing: 0;
@@ -298,11 +290,25 @@ table:not(.overview, .calendar) {
   overflow: hidden;
 }
 
+/* One line per cell, so dates and hours never break. A wide table scrolls sideways instead (.scroll). */
+th,
+td {
+  padding: 0.5rem;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--beige);
+}
+
+/* Long text, e.g. a comment or a rule's explanation, may wrap */
+td.wrap {
+  min-width: 15rem;
+  white-space: normal;
+}
+
 table:not(.overview, .calendar) tbody tr:last-child td {
   border-bottom: 0;
 }
 
-/* Quiet table heads: the holiday bars in the calendar and overview are the loud part */
 th {
   background: var(--beige);
   color: var(--navy);
@@ -317,17 +323,28 @@ th {
 /* Every table is inside a .scroll box: on a small screen the table scrolls sideways, not the whole page */
 .scroll {
   overflow-x: auto;
+  margin: 1rem 0;
 }
 
-/* Dates and values that shouldn't break over two lines */
-.nowrap {
-  white-space: nowrap;
+/* Label and value side by side, e.g. "Start date   01-08-2021" in My profile */
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1.5rem;
+}
+
+.facts dt {
+  font-weight: 600;
+}
+
+.facts dd {
+  margin: 0;
 }
 
 /* Messages: errors in a light red box, "Saved" and "Sent" in a light green box */
 [role='alert'],
 [role='status'] {
-  padding: 0.4rem 0.75rem;
+  padding: 0.5rem 0.75rem;
   border-radius: 0.5rem;
 }
 
@@ -351,7 +368,6 @@ th {
 
 .overview td:first-child {
   text-align: left;
-  white-space: nowrap;
 }
 
 .overview tbody tr:nth-child(even) {
@@ -409,22 +425,25 @@ th {
 
 .calendar td {
   width: 14%;
-  height: 4.5rem;
+  /* The name of a day off, e.g. "Christmas Day", may wrap in the small box */
+  white-space: normal;
+  height: 4rem;
   vertical-align: top;
   border: 1px solid var(--beige);
 }
 
-/* A free work day is a link to request holiday: the whole box can be clicked. */
+/* A free work day is a link to request holiday: the whole box can be clicked */
 .calendar td a {
   display: block;
-  min-height: 4rem;
+  min-height: 3.5rem;
   text-decoration: none;
 }
 
-/* A holiday day fills the whole box; the word under the date says which kind */
+/* The word under the date: "Holiday", "Pending" or the name of a day off */
 .calendar td small {
   display: block;
-  margin-top: 0.5rem;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
   font-weight: bold;
 }
 
@@ -433,7 +452,7 @@ th {
   box-shadow: inset 0 0 0 3px var(--terracotta);
 }
 
-/* Holiday days: A = approved, P = pending. Weekends and days off are grey. */
+/* Holiday days. Weekends and days off are grey. */
 .approved {
   background: var(--navy);
   color: #fff;
@@ -459,7 +478,6 @@ dialog {
   border-radius: 0.5rem;
   background: #fff;
   color: var(--text);
-  text-align: left;
 }
 
 dialog::backdrop {
@@ -484,7 +502,6 @@ dialog p {
 .status {
   padding: 0.1rem 0.5rem;
   border-radius: 0.5rem;
-  white-space: nowrap;
 }
 
 .closed {
@@ -503,8 +520,8 @@ dialog p {
 
 /* The navy band at the bottom, like on businessesbjerg.com */
 footer {
-  margin-top: 4rem;
-  padding: 1.5rem 2rem;
+  margin-top: 3rem;
+  padding: 1.25rem 1.5rem;
   border-radius: 0.5rem;
   background: var(--navy);
   color: #fff;
@@ -527,7 +544,6 @@ footer a {
   header,
   nav,
   footer,
-  body::before,
   .pager,
   .months,
   button,

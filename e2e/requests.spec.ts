@@ -54,11 +54,11 @@ test('an employee requests holiday, accounting approves it, and the balance goes
   await form.getByLabel('Account').selectOption('Weeks1To5') // the value: the text also shows the hours left
   await form.getByLabel('Start date').fill(holiday)
   await form.getByLabel('End date').fill(holiday)
-  await form.getByRole('button', { name: 'Check' }).click()
+  await form.getByRole('button', { name: 'Check cost' }).click()
   await expect(page.getByText('Cost: 7.50 hours')).toBeVisible()
   await expect(page.getByRole('cell', { name: '32.50', exact: true })).toBeVisible()
 
-  await form.getByRole('button', { name: 'Send' }).click()
+  await form.getByRole('button', { name: 'Send request' }).click()
   await expect(page.getByRole('status')).toHaveText('Request sent')
   await expect(page.getByRole('cell', { name: 'Pending', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Log out' }).click()

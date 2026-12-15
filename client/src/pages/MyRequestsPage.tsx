@@ -25,10 +25,10 @@ export async function myRequestsLoader() {
   }
 }
 
-// What the action returns. check is there after "Check", sent after "Send".
+// What the action returns. check is there after "Check cost", sent after "Send request".
 type ActionResult = { errors: string[]; account?: string; check?: RequestCheckResponse; sent?: boolean }
 
-// The page has four buttons: "Check" and "Send" in the request form, and "Withdraw" or "Cancel" per row.
+// The page has four buttons: "Check cost" and "Send request" in the request form, and "Withdraw" or "Cancel" per row.
 export async function myRequestsAction({ request }: ActionFunctionArgs): Promise<ActionResult> {
   const form = await request.formData()
   const intent = form.get('intent')
@@ -50,7 +50,7 @@ export async function myRequestsAction({ request }: ActionFunctionArgs): Promise
       await api.api.postApiRequests(newRequest)
       return { errors: [], sent: true }
     }
-    // "Check": nothing is saved.
+    // "Check cost": nothing is saved.
     const response = await api.api.postApiRequestsCheck(newRequest)
     return { errors: [], account: newRequest.account, check: response.data }
   } catch (failed) {
@@ -84,33 +84,35 @@ export function MyRequestsPage() {
       <h2>Request holiday</h2>
       {/* A new key empties the form after a request is sent. */}
       <Form method="post" aria-label="Request holiday" key={requests.length}>
-        <label>
-          Account{' '}
-          <select name="account">
-            {accounts.map((a) => (
-              <option key={a.key} value={a.key}>
-                {a.label} ({usableNow(balances, a.key, today()).toFixed(2)} hours left)
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Start date <input name="startDate" type="date" required defaultValue={date} />
-        </label>
-        <label>
-          End date <input name="endDate" type="date" required defaultValue={date} />
-        </label>
+        <div className="row">
+          <label>
+            Start date <input name="startDate" type="date" required defaultValue={date} />
+          </label>
+          <label>
+            End date <input name="endDate" type="date" required defaultValue={date} />
+          </label>
+          <label>
+            Account{' '}
+            <select name="account">
+              {accounts.map((a) => (
+                <option key={a.key} value={a.key}>
+                  {a.label} ({usableNow(balances, a.key, today()).toFixed(2)} hours left)
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         <button type="submit" name="intent" value="check" disabled={busy} className="secondary">
-          Check
+          Check cost
         </button>{' '}
         <button type="submit" name="intent" value="send" disabled={busy}>
-          Send
+          Send request
         </button>
       </Form>
 
+      {/* The answer to "Check cost", right under the form. Nothing is saved yet. */}
       {check && (
         <>
-          <h2>Check</h2>
           <p>Cost: {check.hours.toFixed(2)} hours</p>
           {check.errors.map((error) => (
             <p role="alert" key={error}>
@@ -127,7 +129,7 @@ export function MyRequestsPage() {
         </>
       )}
 
-      <h2>My requests</h2>
+      <h2>Requests</h2>
       {requests.length === 0 ? (
         <p>No requests yet</p>
       ) : (
@@ -154,7 +156,7 @@ export function MyRequestsPage() {
                   <td>
                     <StatusLabel status={r.status} />
                   </td>
-                  <td>{r.comment}</td>
+                  <td className="wrap">{r.comment}</td>
                   <td>
                     {r.status === 'Pending' && (
                       <Form method="post">

@@ -84,14 +84,26 @@ export function HomePage() {
       {/* The short answer first: how much holiday can I take today? Tiles like on businessesbjerg.com. */}
       <div className="tiles">
         <p className="tile">
-          <strong>{usableNow(balances, 'Weeks1To5', today()).toFixed(2)}</strong> hours you can use now, weeks 1–5
+          <strong>{usableNow(balances, 'Weeks1To5', today()).toFixed(2)}</strong>
+          <span>
+            hours you can use now
+            <br />
+            Weeks 1–5
+          </span>
         </p>
         <p className="tile week6">
-          <strong>{usableNow(balances, 'Week6', today()).toFixed(2)}</strong> hours you can use now, week 6
+          <strong>{usableNow(balances, 'Week6', today()).toFixed(2)}</strong>
+          <span>
+            hours you can use now
+            <br />
+            Week 6
+          </span>
         </p>
       </div>
-      <BalanceTable balances={balances} />
+      {/* Then the calendar, where holiday is requested. The details per holiday year come last. */}
       <MonthCalendar month={month} userId={userId} requests={requests} daysOff={daysOff} />
+      <h2>Holiday years</h2>
+      <BalanceTable balances={balances} />
     </>
   )
 }

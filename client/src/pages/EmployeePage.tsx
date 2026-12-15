@@ -3,8 +3,8 @@ import { Form, redirect, useActionData, useLoaderData, useNavigation, type Actio
 import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { BalanceResponse, EmployeeDetailsResponse, EmployeeResponse } from '../api/ApiClient.ts'
 import { accounts, BalanceTable } from '../components/BalanceTable.tsx'
-import { EmploymentDetails, weekdays } from '../components/EmploymentDetails.tsx'
 import { PageTitle } from '../components/PageTitle.tsx'
+import { weekdays, WorkSchedules } from '../components/WorkSchedules.tsx'
 
 // One user's employment details, for accounting and admins (/employees/:id).
 // details is null when the user has no employment details yet. Then balances is empty.
@@ -101,25 +101,21 @@ export function EmployeePage() {
       <h1>{employee.name ?? 'New employee'}</h1>
       <p>{employee.email}</p>
 
-      {details ? <EmploymentDetails details={details} /> : <p>No employment registered</p>}
-      {details && (
-        <>
-          <h2>Holiday balances</h2>
-          <BalanceTable balances={balances} />
-        </>
-      )}
-
+      {/* Each part of the page: what is saved now, then the form that changes it. */}
       <h2>Employment details</h2>
+      {!details && <p>No employment registered. Fill in the details to register it.</p>}
       <Form method="post" aria-label="Employment details">
-        <label>
-          Name <input name="name" defaultValue={details?.name} required />
-        </label>
-        <label>
-          Start date <input name="startDate" type="date" defaultValue={details?.startDate} required />
-        </label>
-        <label>
-          End date <input name="endDate" type="date" defaultValue={details?.endDate ?? ''} />
-        </label>
+        <div className="row">
+          <label>
+            Name <input name="name" defaultValue={details?.name} required />
+          </label>
+          <label>
+            Start date <input name="startDate" type="date" defaultValue={details?.startDate} required />
+          </label>
+          <label>
+            End date <input name="endDate" type="date" defaultValue={details?.endDate ?? ''} />
+          </label>
+        </div>
         <button type="submit" name="intent" value="details" disabled={busy}>
           Save
         </button>
@@ -129,13 +125,15 @@ export function EmployeePage() {
       {/* A schedule or a balance entry needs employment details first. */}
       {details && (
         <>
-          <h2>New work schedule</h2>
+          <h2>Work schedules</h2>
+          <WorkSchedules schedules={details.schedules} />
+          <h3>New work schedule</h3>
           <Form method="post" aria-label="New work schedule" ref={scheduleForm}>
-            <label>
-              Start date <input name="startDate" type="date" required />
-            </label>
-            {/* Monday to Friday side by side, like a week. */}
-            <div className="weekdays">
+            {/* The start date, then Monday to Friday side by side, like a week. */}
+            <div className="row">
+              <label>
+                Start date <input name="startDate" type="date" required />
+              </label>
               {weekdays.map((day) => (
                 <label key={day.key}>
                   {day.label}{' '}
@@ -149,32 +147,36 @@ export function EmployeePage() {
           </Form>
           <Messages result={result} intent="schedule" />
 
-          <h2>Opening balance or correction</h2>
+          <h2>Holiday balances</h2>
+          <BalanceTable balances={balances} />
+          <h3>Opening balance or correction</h3>
           <p>In hours. A negative number removes holiday. The date decides the holiday year.</p>
           <Form method="post" aria-label="Opening balance or correction" ref={entryForm}>
-            <label>
-              Account{' '}
-              <select name="account">
-                {accounts.map((a) => (
-                  <option key={a.key} value={a.key}>
-                    {a.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Type{' '}
-              <select name="type">
-                <option value="Opening">Opening balance</option>
-                <option value="Correction">Correction</option>
-              </select>
-            </label>
-            <label>
-              Date <input name="date" type="date" required />
-            </label>
-            <label>
-              Hours <input name="hours" type="number" step={0.01} required />
-            </label>
+            <div className="row">
+              <label>
+                Account{' '}
+                <select name="account">
+                  {accounts.map((a) => (
+                    <option key={a.key} value={a.key}>
+                      {a.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Type{' '}
+                <select name="type">
+                  <option value="Opening">Opening balance</option>
+                  <option value="Correction">Correction</option>
+                </select>
+              </label>
+              <label>
+                Date <input name="date" type="date" required />
+              </label>
+              <label>
+                Hours <input name="hours" type="number" step={0.01} required />
+              </label>
+            </div>
             <button type="submit" name="intent" value="entry" disabled={busy}>
               Add
             </button>

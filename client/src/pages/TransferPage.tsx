@@ -46,7 +46,7 @@ export function TransferPage() {
         You can ask to move up to 1 week of weeks 1–5 holiday to the next holiday year. Accounting approves or
         rejects it.
       </p>
-      {result?.sent && <p role="status">Transfer sent</p>}
+      {result?.sent && <p role="status">Transfer requested</p>}
       {result?.errors.map((error) => (
         <p role="alert" key={error}>
           {error}
@@ -57,21 +57,23 @@ export function TransferPage() {
         <p>No weeks 1–5 holiday left to transfer</p>
       ) : (
         <Form method="post" aria-label="Transfer holiday" key={transfers.length}>
-          <label>
-            From holiday year{' '}
-            <select name="periodStart">
-              {years.map((y) => (
-                <option key={y.periodStart} value={y.periodStart}>
-                  {holidayYearLabel(y.account, y.periodStart)} ({y.remaining.toFixed(2)} hours left)
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Hours <input name="hours" type="number" step="0.01" min="0.01" required />
-          </label>
+          <div className="row">
+            <label>
+              From holiday year{' '}
+              <select name="periodStart">
+                {years.map((y) => (
+                  <option key={y.periodStart} value={y.periodStart}>
+                    {holidayYearLabel(y.account, y.periodStart)} ({y.remaining.toFixed(2)} hours left)
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Hours <input name="hours" type="number" step="0.01" min="0.01" required />
+            </label>
+          </div>
           <button type="submit" disabled={busy}>
-            Ask
+            Request transfer
           </button>
         </Form>
       )}
@@ -98,7 +100,7 @@ export function TransferPage() {
                   <td>
                     <StatusLabel status={t.status} />
                   </td>
-                  <td>{t.comment}</td>
+                  <td className="wrap">{t.comment}</td>
                 </tr>
               ))}
             </tbody>

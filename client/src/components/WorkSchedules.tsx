@@ -1,7 +1,7 @@
-import type { EmployeeDetailsResponse, ScheduleResponse } from '../api/ApiClient.ts'
+import type { ScheduleResponse } from '../api/ApiClient.ts'
 import { formatDate } from './calendar.ts'
 
-// Shows a user's employment details and work schedules.
+// A user's work schedules: hours per weekday.
 // Used by both the employee page (accounting) and the "My profile" page.
 
 export const weekdays = [
@@ -17,14 +17,9 @@ export function weekHours(schedule: ScheduleResponse) {
   return weekdays.reduce((sum, day) => sum + schedule[day.key], 0)
 }
 
-export function EmploymentDetails({ details }: { details: EmployeeDetailsResponse }) {
+export function WorkSchedules({ schedules }: { schedules: ScheduleResponse[] }) {
   return (
     <>
-      <p>Name: {details.name}</p>
-      <p>Start date: {formatDate(details.startDate)}</p>
-      <p>End date: {details.endDate ? formatDate(details.endDate) : 'None'}</p>
-
-      <h2>Work schedules</h2>
       <p>Hours per weekday. A schedule is used from its start date until the next one starts.</p>
       <div className="scroll">
         <table>
@@ -32,19 +27,23 @@ export function EmploymentDetails({ details }: { details: EmployeeDetailsRespons
             <tr>
               <th>Start date</th>
               {weekdays.map((day) => (
-                <th key={day.key}>{day.label}</th>
+                <th key={day.key} className="num">
+                  {day.label}
+                </th>
               ))}
-              <th>Total</th>
+              <th className="num">Total</th>
             </tr>
           </thead>
           <tbody>
-            {details.schedules.map((schedule) => (
+            {schedules.map((schedule) => (
               <tr key={schedule.startDate}>
                 <td>{formatDate(schedule.startDate)}</td>
                 {weekdays.map((day) => (
-                  <td key={day.key}>{schedule[day.key]}</td>
+                  <td key={day.key} className="num">
+                    {schedule[day.key]}
+                  </td>
                 ))}
-                <td>{weekHours(schedule)}</td>
+                <td className="num">{weekHours(schedule)}</td>
               </tr>
             ))}
           </tbody>
