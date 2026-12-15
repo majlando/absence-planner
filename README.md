@@ -253,16 +253,18 @@ Big stories are split into an API issue and a page issue with the same story, e.
 
 We use [Lighthouse](https://developer.chrome.com/docs/lighthouse) (in Chrome DevTools) to measure the client's performance. A faster, lighter page uses less energy.
 
-We measured the login page (Lighthouse 12, mobile) on the Docker build at http://localhost:8080/login.
+We measured the login page (Lighthouse 12, mobile) on the Docker build at http://localhost:8080/login. "Before" and "After" are from the changes below. "Now" is measured again after the UI update ([#125](../../issues/125)), with the Lighthouse 12 command line (3 runs, the same result each time).
 
-| | Before | After |
-|---|---|---|
-| Performance | 92 | 99 |
-| Accessibility | 100 | 100 |
-| Best practices | 100 | 100 |
-| SEO | 82 | 100 |
-| Page size | 342 KiB | 123 KiB |
-| Largest Contentful Paint | 2.7 s | 1.7 s |
+| | Before | After | Now |
+|---|---|---|---|
+| Performance | 92 | 99 | 99 |
+| Accessibility | 100 | 100 | 100 |
+| Best practices | 100 | 100 | 100 |
+| SEO | 82 | 100 | 100 |
+| Page size | 342 KiB | 123 KiB | 130 KiB |
+| Largest Contentful Paint | 2.7 s | 1.7 s | 1.8 s |
+
+The page is a bit bigger now, because all pages are in one JavaScript file, and the app has more features (e.g. the request form on the home page).
 
 What we changed:
 
