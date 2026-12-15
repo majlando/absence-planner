@@ -321,13 +321,9 @@ What I changed:
 - **Caching:** built files have a hash in their name, so the browser can keep them for a year. A new version gets a new name, so users still get updates right away.
 - **SEO:** a page description and a `robots.txt`.
 
-**Before:**
-
-![Lighthouse before: Performance 92, SEO 82](docs/images/lighthouse-before.png)
-
-**After:**
-
-![Lighthouse after: Performance 99, SEO 100](docs/images/lighthouse-after.png)
+| Before | After |
+|---|---|
+| ![Lighthouse before: Performance 92, SEO 82](docs/images/lighthouse-before.png) | ![Lighthouse after: Performance 99, SEO 100](docs/images/lighthouse-after.png) |
 
 ## Current state
 
