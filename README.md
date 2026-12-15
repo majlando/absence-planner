@@ -6,6 +6,30 @@ Holiday planning for Business Esbjerg. Employees apply for holiday, and accounti
 - `client/` – React client: `src/pages` (one file per page), `src/components` (shared parts), `src/api` (generated API client)
 - `e2e/` – Playwright tests
 
+## Screenshots
+
+With the demo data (see [Running](#running)).
+
+The home page of an employee: the hours they can use now, and their own holiday in a month calendar.
+
+![Home page with the hours left and a month calendar](docs/images/screenshot-home.png)
+
+Requesting holiday: click a day in the calendar. The cost and the balance afterwards show up under it, before the request is sent.
+
+![The request form with the cost of one day](docs/images/screenshot-request.png)
+
+The holiday overview: everyone's holiday in a month, and how many are away each day.
+
+![Holiday overview for February 2027 with two approved holidays](docs/images/screenshot-overview.png)
+
+Pending requests: accounting approves or rejects holiday, requests to cancel holiday, and transfers.
+
+![Pending requests with Approve and Reject buttons](docs/images/screenshot-pending.png)
+
+On a phone:
+
+![The home page on a phone](docs/images/screenshot-phone.png)
+
 ## Running
 
 ```sh
