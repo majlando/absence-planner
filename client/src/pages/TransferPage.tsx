@@ -1,3 +1,4 @@
+// Transfer holiday: move up to 1 week of weeks 1–5 holiday to the next holiday year.
 import { Form, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs } from 'react-router'
 import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { BalanceResponse, TransferResponse } from '../api/ApiClient.ts'
@@ -35,7 +36,7 @@ export async function transferAction({ request }: ActionFunctionArgs) {
 export function TransferPage() {
   const { years, transfers } = useLoaderData() as TransferData
   const result = useActionData() as { errors: string[]; sent?: boolean } | undefined
-  // True while the form is being sent, so a double-click can't send it twice.
+  // True while submitting: the button is disabled, so a double-click doesn't submit twice.
   const busy = useNavigation().state === 'submitting'
 
   return (

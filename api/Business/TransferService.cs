@@ -21,7 +21,7 @@ public class TransferService(
         if (error != null)
             return error;
 
-        // One transfer per holiday year, so it can never be more than 1 week.
+        // One transfer per holiday year, so the total can never be more than 1 week.
         var mine = await transfers.GetForUserAsync(userId);
         if (mine.Any(t => t.PeriodStart == periodStart && t.Status != RequestStatuses.Rejected))
             return "You have already asked to transfer from this holiday year";
@@ -45,7 +45,7 @@ public class TransferService(
     public async Task<List<NamedTransfer>> GetPendingAsync() =>
         await WithNamesAsync(await transfers.GetWithStatusAsync(RequestStatuses.Pending));
 
-    // Moves the hours: minus in this holiday year, plus in the next one.
+    // Moves the hours: subtracts them from this holiday year and adds them to the next.
     public async Task<string?> ApproveAsync(TransferRequest transfer, Guid me, string? comment, DateOnly today)
     {
         var error = CantDecide(transfer, me);
@@ -81,7 +81,7 @@ public class TransferService(
             : "Only pending transfers can be changed";
     }
 
-    // The rules for a transfer. null when it is OK.
+    // Checks the transfer rules. Returns null when everything is OK.
     private async Task<string?> CheckAsync(Guid userId, DateOnly periodStart, decimal hours, DateOnly today)
     {
         var balances = await balanceService.GetAsync(userId, today);

@@ -4,6 +4,7 @@ using Business;
 
 namespace IntegrationTests;
 
+// Holiday balances through the API.
 // Today is 15 June 2026 in these tests (FixedDateApiFactory).
 public class BalanceTests(FixedDateApiFactory factory) : IClassFixture<FixedDateApiFactory>
 {
@@ -11,8 +12,8 @@ public class BalanceTests(FixedDateApiFactory factory) : IClassFixture<FixedDate
     public async Task Earned_holiday_is_added_for_each_finished_month()
     {
         // Arrange
-        var accounting = await CreateUserAsync("acc1@example.com", Roles.Accounting);
-        var id = await EmployeeAsync(accounting, "emp1@example.com", new DateOnly(2025, 1, 1), new DateOnly(2025, 12, 31));
+        var accounting = await factory.LoginNewUserAsync("acc1@example.com", Roles.Accounting);
+        var id = await factory.RegisterEmployeeAsync("emp1@example.com", new DateOnly(2025, 1, 1), new DateOnly(2025, 12, 31));
 
         // Act
         var balances = await accounting.GetFromJsonAsync<List<BalanceResponse>>($"/api/balances/{id}");
@@ -24,7 +25,7 @@ public class BalanceTests(FixedDateApiFactory factory) : IClassFixture<FixedDate
                 Assert.Equal(HolidayAccounts.Weeks1To5, b.Account);
                 Assert.Equal(new DateOnly(2025, 9, 1), b.PeriodStart);
                 Assert.Equal(new DateOnly(2026, 12, 31), b.Expires);
-                Assert.Equal(4 * 15.392m, b.Remaining); // September–December
+                Assert.Equal(4 * 15.392m, b.Remaining); // September–December, 2.08 days × 7.4 hours a month
             },
             b =>
             {
@@ -39,8 +40,8 @@ public class BalanceTests(FixedDateApiFactory factory) : IClassFixture<FixedDate
     public async Task Earned_holiday_is_calculated_again_when_the_start_date_changes()
     {
         // Arrange
-        var accounting = await CreateUserAsync("acc9@example.com", Roles.Accounting);
-        var id = await EmployeeAsync(accounting, "emp9@example.com", new DateOnly(2026, 4, 1), null);
+        var accounting = await factory.LoginNewUserAsync("acc9@example.com", Roles.Accounting);
+        var id = await factory.RegisterEmployeeAsync("emp9@example.com", new DateOnly(2026, 4, 1), null);
         await accounting.GetAsync($"/api/balances/{id}"); // saves April and May
 
         // Act: The start date was a typo: it should have been 1 May.
@@ -56,8 +57,8 @@ public class BalanceTests(FixedDateApiFactory factory) : IClassFixture<FixedDate
     public async Task Accounting_adds_an_opening_balance_and_a_correction()
     {
         // Arrange
-        var accounting = await CreateUserAsync("acc4@example.com", Roles.Accounting);
-        var id = await EmployeeAsync(accounting, "emp4@example.com", new DateOnly(2026, 5, 1), null);
+        var accounting = await factory.LoginNewUserAsync("acc4@example.com", Roles.Accounting);
+        var id = await factory.RegisterEmployeeAsync("emp4@example.com", new DateOnly(2026, 5, 1), null);
 
         // Act
         var opening = await accounting.PostAsJsonAsync($"/api/balances/{id}/entries",
@@ -72,27 +73,18 @@ public class BalanceTests(FixedDateApiFactory factory) : IClassFixture<FixedDate
         Assert.Equal(30m, balances!.Single(b => b.Account == HolidayAccounts.Weeks1To5).Remaining); // 15.392 + 20 − 5.392
     }
 
-    // Creates an employee (full time) and returns the id.
-    private async Task<Guid> EmployeeAsync(HttpClient accounting, string email, DateOnly start, DateOnly? end)
+    [Fact]
+    public async Task An_entry_outside_the_supported_years_gives_400()
     {
-        var id = await IdOfAsync(email, Roles.Employee);
-        await accounting.PutAsJsonAsync($"/api/employees/{id}", new EmployeeRequest("Anna", start, end));
-        return id;
-    }
+        // Arrange
+        var accounting = await factory.LoginNewUserAsync("acc5@example.com", Roles.Accounting);
+        var id = await factory.RegisterEmployeeAsync("emp5@example.com", new DateOnly(2026, 5, 1));
 
-    // Creates a user with the password "secret123" and logs in as them.
-    private async Task<HttpClient> CreateUserAsync(string email, string role)
-    {
-        await IdOfAsync(email, role);
-        return await factory.LoginAsync(email, "secret123");
-    }
+        // Act: 1 January in year 1, which is also what a request without a date gets.
+        var response = await accounting.PostAsJsonAsync($"/api/balances/{id}/entries",
+            new EntryRequest(HolidayAccounts.Weeks1To5, EntryTypes.Opening, new DateOnly(1, 1, 1), 20));
 
-    // Creates the user if needed and returns the id.
-    private async Task<Guid> IdOfAsync(string email, string role)
-    {
-        var admin = await factory.LoginAsAdminAsync();
-        await admin.PostAsJsonAsync("/api/users", new CreateUserRequest(email, "secret123", role));
-        var users = await admin.GetFromJsonAsync<List<UserResponse>>("/api/users");
-        return users!.Single(u => u.Email == email).Id;
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }

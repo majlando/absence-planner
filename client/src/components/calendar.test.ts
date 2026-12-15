@@ -14,6 +14,16 @@ test('a day inside a request has its status', () => {
   expect(statusOn([request], 'anna', '2026-08-08')).toBeUndefined() // the day after
 })
 
+test('a withdrawn, rejected or cancelled request is not holiday', () => {
+  // Arrange: the week was withdrawn, then two days of it were requested again.
+  const withdrawn = { ...request, status: 'Withdrawn' }
+  const again = { ...request, startDate: '2026-08-05', endDate: '2026-08-06', status: 'Pending' }
+
+  // Act and assert
+  expect(statusOn([withdrawn, again], 'anna', '2026-08-03')).toBeUndefined()
+  expect(statusOn([withdrawn, again], 'anna', '2026-08-05')).toBe('Pending')
+})
+
 test('the month is shown in words', () => {
   expect(monthName('2027-02')).toBe('February 2027')
 })

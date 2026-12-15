@@ -1,3 +1,4 @@
+// The admin's Calendar page: public holidays and company days off in a year, and adding or removing company days.
 import { Form, Link, redirect, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
 import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { DayOffResponse } from '../api/ApiClient.ts'
@@ -38,7 +39,7 @@ export async function calendarAction({ request }: ActionFunctionArgs) {
 export function CalendarPage() {
   const { year, days } = useLoaderData() as { year: number; days: DayOffResponse[] }
   const result = useActionData() as { errors: string[] } | undefined
-  // True while a form is being sent, so a double-click can't send it twice.
+  // True while submitting: the buttons are disabled, so a double-click doesn't submit twice.
   const busy = useNavigation().state === 'submitting'
 
   return (

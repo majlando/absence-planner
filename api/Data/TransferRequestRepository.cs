@@ -3,6 +3,7 @@ using LinqToDB.Async;
 
 namespace Data;
 
+// Requests to move holiday hours from one holiday year to the next.
 public interface ITransferRequestRepository
 {
     Task<TransferRequest?> GetAsync(Guid id);

@@ -1,3 +1,5 @@
+// Holiday overview: everyone's holiday in a month, one column per day (like the old system's "Månedsoversigt").
+// Everyone who is logged in can see it.
 import { Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
 import { api, loaderError } from '../api/index.ts'
 import type { OverviewPerson, OverviewResponse } from '../api/ApiClient.ts'
@@ -21,7 +23,6 @@ import { PageTitle } from '../components/PageTitle.tsx'
 type OverviewData = { month: string; people: OverviewPerson[]; requests: OverviewResponse[]; daysOff: DayOff[] }
 
 // The month comes from the address, e.g. /requests/overview?month=2026-08. Default is this month.
-// Everyone logged in may see this page.
 export async function holidayOverviewLoader({ request }: LoaderFunctionArgs) {
   const month = monthFrom(request.url)
   const days = daysOf(month)
@@ -41,13 +42,12 @@ export function awayOn(requests: OverviewResponse[], day: string) {
   return new Set(away.map((r) => r.userId)).size
 }
 
-// Like the old system's "Månedsoversigt": everyone employed in the month, one column per day.
 export function HolidayOverviewPage() {
   const { month, people, requests, daysOff } = useLoaderData() as OverviewData
   const days = daysOf(month)
-  // Weekends, public holidays and company days off cost no holiday, so they are just shown in grey.
+  // Weekends, public holidays and company days off are grey: they cost no holiday.
   const isOff = (day: string) => isWeekend(day) || dayOffName(daysOff, day) !== undefined
-  // The holiday on a day, or undefined. Weekends and days off inside a request count too, so a bar carries on over them.
+  // The holiday status on a day, or undefined. Weekends and days off inside a request count too, so a bar carries on over them.
   const holidayOn = (userId: string, day: string | undefined) => (day ? statusOn(requests, userId, day) : undefined)
 
   return (

@@ -1,16 +1,15 @@
-/* Business Esbjerg's colours, from businessesbjerg.com, used sparingly:
-   navy for the top bar, headings and links, terracotta only for main buttons and "you are here".
-   Their font is a paid font, so we use the system font. */
+/* Business Esbjerg's colours: navy for the top bar, headings and links,
+   terracotta only for main buttons and "you are here". */
 :root {
   --navy: #023459;
   --text: #051e35;
   --terracotta: #bc5334;
   --dark-terracotta: #9c4329;
-  /* Thin lines between rows, and the edge of boxes */
+  /* Lines between rows and around boxes */
   --line: #e6e1d9;
   /* Every other row in the holiday overview */
   --light-line: #f8f5f0;
-  /* The edge of form fields: dark enough to be seen */
+  /* Form field borders */
   --field: #70888a;
   /* Pending holiday */
   --ochre: #bb8c54;
@@ -22,11 +21,12 @@ body {
   margin: 0;
   background: #fff;
   color: var(--text);
+  /* The system font: Business Esbjerg's own font is paid */
   font-family: system-ui, sans-serif;
   line-height: 1.5;
 }
 
-/* The page content: one column, not wider than a wide screen needs */
+/* The page content: one centred column */
 main {
   max-width: 72rem;
   margin: 0 auto;
@@ -60,14 +60,13 @@ a {
   color: var(--navy);
 }
 
-/* On a touch screen the browser puts a grey box behind a link or button while it is tapped. We don't want that:
-   the page itself shows what happened (e.g. the menu item gets its terracotta line). */
+/* No grey box behind links and buttons while tapping on a touch screen */
 a,
 button {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Keyboard users can always see where they are */
+/* A clear focus ring for keyboard users */
 :focus-visible {
   outline: 3px solid var(--terracotta);
   outline-offset: 2px;
@@ -80,7 +79,7 @@ button {
   color: #fff;
 }
 
-/* The bar's content lines up with the page content below it */
+/* Lines up with the page content below */
 .topbar-inner {
   display: flex;
   flex-wrap: wrap;
@@ -92,12 +91,12 @@ button {
   padding: 0 1rem;
 }
 
-/* On navy, a white focus ring is easier to see */
+/* A white focus ring shows better on navy */
 .topbar :focus-visible {
   outline-color: #fff;
 }
 
-/* The app's calendar mark (the same as the browser tab icon) and its name */
+/* The app's logo and name */
 .brand {
   display: flex;
   align-items: center;
@@ -107,7 +106,7 @@ button {
   font-weight: 800;
 }
 
-/* The mark is navy itself, so it sits on a small white tile to be seen on the navy bar */
+/* The logo is navy, so it sits on a white tile */
 .brand img {
   padding: 2px;
   border-radius: 6px;
@@ -120,7 +119,7 @@ button {
   gap: 0 1.25rem;
 }
 
-/* The page you are on is white with a terracotta line under it */
+/* The current page is white with a terracotta underline */
 .topbar nav a {
   padding: 1rem 0 calc(1rem - 3px);
   border-bottom: 3px solid transparent;
@@ -137,7 +136,7 @@ button {
   border-bottom-color: var(--terracotta);
 }
 
-/* Email and Log out on the right */
+/* Email and Log out, pushed to the right */
 .user {
   display: flex;
   align-items: center;
@@ -160,7 +159,7 @@ button.logout:hover {
   background: rgb(255 255 255 / 0.1);
 }
 
-/* On a phone: the app's mark without its name, so the email and Log out fit next to it. The menu goes below. */
+/* Phones: the logo without the name, and the menu on its own line below */
 @media (max-width: 40rem) {
   .brand span {
     display: none;
@@ -172,7 +171,7 @@ button.logout:hover {
   }
 }
 
-/* A thin terracotta line at the very top while the next page is loading */
+/* A thin terracotta line at the top while the next page loads */
 .loading {
   position: fixed;
   top: 0;
@@ -184,7 +183,7 @@ button.logout:hover {
 
 /* ---------- Home page: big numbers ---------- */
 
-/* A big number with a thick navy line on the left */
+/* Big numbers with a navy line on the left */
 .tiles {
   display: flex;
   flex-wrap: wrap;
@@ -218,7 +217,7 @@ button.logout:hover {
   gap: 1rem;
 }
 
-/* A button for each month of the holiday year in the overview. The shown month is navy. */
+/* One button per month of the holiday year; the shown month is navy */
 .months {
   display: flex;
   flex-wrap: wrap;
@@ -240,7 +239,7 @@ button.logout:hover {
 
 /* ---------- Forms ---------- */
 
-/* Label above the field */
+/* Labels sit above their fields */
 label {
   display: block;
   margin-bottom: 0.75rem;
@@ -264,13 +263,13 @@ select {
   font-weight: normal;
 }
 
-/* Fields are wide enough for a full email address, but never wider than the screen */
+/* Wide enough for an email address, never wider than the screen */
 label input,
 label select {
   width: min(100%, 22rem);
 }
 
-/* Fields that belong together side by side, e.g. start and end date. They wrap on small screens. */
+/* Fields side by side (e.g. start and end date), wrapping on small screens */
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -282,7 +281,7 @@ label select {
   width: auto;
 }
 
-/* Hours are short numbers. ("label" makes this rule win over the rules above.) */
+/* Hours are short numbers ("label" gives this rule priority over the widths above) */
 label input[type='number'] {
   width: 7rem;
 }
@@ -293,7 +292,7 @@ input[type='checkbox'] {
   min-height: 0;
 }
 
-/* The main action (Send request, Save, Approve …) is terracotta */
+/* Main actions (Send request, Save, Approve …) are terracotta */
 button {
   min-height: 2.5rem;
   padding: 0 1rem;
@@ -311,7 +310,7 @@ button:hover {
   background: var(--dark-terracotta);
 }
 
-/* Other buttons (Withdraw, Reject, Go back …) are white with a navy text */
+/* Other buttons (Withdraw, Reject, Go back …) are white */
 button.secondary {
   border-color: var(--field);
   background: #fff;
@@ -322,19 +321,19 @@ button.secondary:hover {
   background: var(--light-line);
 }
 
-/* A button that can't be clicked right now (while sending) is faded and doesn't react to the mouse */
+/* Faded and unclickable, e.g. while submitting */
 button:disabled {
   opacity: 0.6;
   pointer-events: none;
 }
 
-/* A form with only a button (Log out, Withdraw, Remove) */
+/* Forms that are just a button (Log out, Withdraw, Remove) */
 .user form,
 td form {
   display: inline;
 }
 
-/* Comment, Approve and Reject on one line in Pending requests. On a phone the table scrolls sideways. */
+/* Comment, Approve and Reject on one line in Pending requests */
 td form.decision {
   display: flex;
   align-items: center;
@@ -345,7 +344,7 @@ td form.decision {
   margin: 0;
 }
 
-/* Messages: errors in a light red box, "Saved" and "Sent" in a light green box */
+/* Errors in red, confirmations ("Saved", "Sent") in green */
 [role='alert'],
 [role='status'] {
   padding: 0.5rem 0.75rem;
@@ -364,21 +363,21 @@ td form.decision {
 
 /* ---------- Tables ---------- */
 
-/* Every table is inside a .scroll box: on a small screen the table scrolls sideways, not the whole page */
+/* Wrap tables in this, so a wide table scrolls sideways instead of the whole page */
 .scroll {
   margin: 1rem 0;
   overflow-x: auto;
 }
 
-/* No boxes: a header line and thin lines between the rows */
+/* No boxes: a header line and thin lines between rows */
 table {
   width: 100%;
   border-collapse: collapse;
-  /* All digits the same width, so columns of hours and dates line up */
+  /* Same-width digits, so hours and dates line up */
   font-variant-numeric: tabular-nums;
 }
 
-/* One line per cell, so dates and hours never break. A wide table scrolls sideways instead. */
+/* One line per cell, so dates and hours never break */
 th,
 td {
   padding: 0.6rem 0.75rem;
@@ -393,7 +392,7 @@ th {
   font-size: 0.875rem;
 }
 
-/* Long text, e.g. a comment or a rule's explanation, may wrap */
+/* Long text (comments, rule explanations) may wrap */
 td.wrap {
   min-width: 15rem;
   white-space: normal;
@@ -404,7 +403,7 @@ td.wrap {
   text-align: right;
 }
 
-/* Label and value side by side, e.g. "Start date   01-08-2021" in My profile */
+/* Label and value side by side, e.g. in My profile */
 .facts {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -419,7 +418,7 @@ td.wrap {
   margin: 0;
 }
 
-/* Status labels in My requests and Transfer holiday. Rejected, Withdrawn and Cancelled are grey. */
+/* Status labels. Closed ones (Rejected, Withdrawn, Cancelled) are grey. */
 .status {
   padding: 0.1rem 0.6rem;
   border-radius: 1rem;
@@ -430,7 +429,7 @@ td.wrap {
   background: var(--off);
 }
 
-/* ---------- Holiday colours: the same in the calendar, the overview and the status labels ---------- */
+/* ---------- Holiday colours, shared by the calendar, overview and status labels ---------- */
 
 .approved {
   background: var(--navy);
@@ -438,7 +437,7 @@ td.wrap {
   font-weight: 600;
 }
 
-/* Pending holiday is ochre. Not only the colour tells it apart: it also says "Pending" (or "P" in the overview). */
+/* Ochre, and always with text ("Pending" or "P"), so colour isn't the only clue */
 .pending {
   background: var(--ochre);
   color: var(--text);
@@ -449,9 +448,9 @@ td.wrap {
   background: var(--off);
 }
 
-/* ---------- Holiday overview: one small column per day, like the old system ---------- */
+/* ---------- Holiday overview: one narrow column per day ---------- */
 
-/* The overview and the calendar are grids, so every cell has lines */
+/* The overview and calendar are grids, with lines around every cell */
 .overview th,
 .overview td,
 .calendar th,
@@ -465,7 +464,7 @@ td.wrap {
   text-align: center;
 }
 
-/* The names, and "Away" in the last row */
+/* The name column, and "Away" in the last row */
 .overview tr > :first-child {
   padding-right: 0.75rem;
   text-align: left;
@@ -481,7 +480,7 @@ td.wrap {
   color: #fff;
 }
 
-/* Holiday as bars, like a Gantt chart: days in a row join up, with round ends where a bar starts and stops */
+/* Holiday as Gantt-style bars: days in a row join up, with round ends */
 .overview td.bar {
   padding: 0.25rem 0;
   border-left-style: hidden;
@@ -507,18 +506,18 @@ td.wrap {
   border-bottom-right-radius: 0.75rem;
 }
 
-/* A weekend or day off inside a holiday: the bar carries on, lighter, because the day costs no holiday */
+/* Weekends and days off inside a holiday are lighter: they cost no holiday */
 .bar .free {
   opacity: 0.45;
 }
 
-/* The small examples in the overview's explanation */
+/* The colour key above the overview */
 .legend span {
   padding: 0 0.4rem;
   border-radius: 0.3rem;
 }
 
-/* ---------- My calendar on the home page: one box per day, Monday to Sunday ---------- */
+/* ---------- My calendar (home page): one box per day, Monday to Sunday ---------- */
 
 /* Small padding, so all 7 days fit on a phone */
 .calendar th,
@@ -534,11 +533,11 @@ td.wrap {
   width: 14%;
   height: 4rem;
   vertical-align: top;
-  /* The name of a day off, e.g. "Christmas Day", may wrap in the small box */
+  /* Day-off names like "Christmas Day" may wrap */
   white-space: normal;
 }
 
-/* A free work day is a link to request holiday: the whole box can be clicked */
+/* A free work day links to the request form; the whole box is clickable */
 .calendar td a {
   display: block;
   min-height: 3.5rem;
@@ -562,7 +561,7 @@ td.wrap {
   box-shadow: inset 0 0 0 3px var(--terracotta);
 }
 
-/* ---------- The "Are you sure?" box (ConfirmButton) ---------- */
+/* ---------- The "Are you sure?" dialog (ConfirmButton) ---------- */
 
 dialog {
   max-width: 26rem;
@@ -590,7 +589,7 @@ dialog p {
   gap: 0.5rem;
 }
 
-/* ---------- Printing the overview for accounting: landscape, only the content, colours kept ---------- */
+/* ---------- Printing (the overview, for accounting): landscape, content only, colours kept ---------- */
 
 @media print {
   @page {

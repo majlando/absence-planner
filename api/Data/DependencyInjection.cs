@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Data;
 
+// Registers the database connection and all repositories for dependency injection.
 public static class DependencyInjection
 {
     public static IServiceCollection AddData(this IServiceCollection services, string connectionString) => services

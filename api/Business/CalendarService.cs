@@ -2,10 +2,11 @@ using Data;
 
 namespace Business;
 
+// Public holidays and company days off.
 // The methods that change data return an error message, or null when everything went well.
 public class CalendarService(ICompanyDayRepository companyDays)
 {
-    // The years the system works with. Other years are mistakes.
+    // The years the system works with. Any other year is treated as a typo.
     public const int FirstYear = 2000;
     public const int LastYear = 2100;
     public const string YearError = "The year must be from 2000 to 2100";

@@ -3,6 +3,7 @@ using Data;
 
 namespace UnitTests;
 
+// Looking up the right rule value on a date, and that every rule has a plain-text name.
 public class RuleServiceTests
 {
     // A rule that changes on 1 May 2024 (made-up values).

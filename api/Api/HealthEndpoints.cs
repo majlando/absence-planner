@@ -1,10 +1,10 @@
 using Data;
 
+// GET /api/health: is the API up, and can it reach the database? Open to everyone.
 public static class HealthEndpoints
 {
     public static void MapHealthEndpoints(this WebApplication app)
     {
-        // Tells if the API can reach the database. Open to everyone.
         // No business rules here, so the endpoint asks the repository directly.
         app.MapGet("/api/health", async (IHealthRepository health) =>
             {

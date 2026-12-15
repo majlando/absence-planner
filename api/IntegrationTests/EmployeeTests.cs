@@ -4,6 +4,7 @@ using Business;
 
 namespace IntegrationTests;
 
+// Registering employees, work schedules, and the "you can't change your own" rule.
 public class EmployeeTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     private static readonly DateOnly Start = new(2025, 3, 1);
@@ -12,8 +13,8 @@ public class EmployeeTests(ApiFactory factory) : IClassFixture<ApiFactory>
     public async Task Accounting_registers_an_employee_with_a_schedule()
     {
         // Arrange
-        var accounting = await CreateUserAsync("acc1@example.com", Roles.Accounting);
-        var id = await IdOfAsync("emp1@example.com", Roles.Employee);
+        var accounting = await factory.LoginNewUserAsync("acc1@example.com", Roles.Accounting);
+        var id = await factory.CreateUserAsync("emp1@example.com");
 
         // Act
         var saved = await accounting.PutAsJsonAsync($"/api/employees/{id}", new EmployeeRequest("Anna Jensen", Start, null));
@@ -34,8 +35,8 @@ public class EmployeeTests(ApiFactory factory) : IClassFixture<ApiFactory>
     public async Task Invalid_schedule_gives_400()
     {
         // Arrange
-        var accounting = await CreateUserAsync("acc8@example.com", Roles.Accounting);
-        var id = await IdOfAsync("emp8@example.com", Roles.Employee);
+        var accounting = await factory.LoginNewUserAsync("acc8@example.com", Roles.Accounting);
+        var id = await factory.CreateUserAsync("emp8@example.com");
         await accounting.PutAsJsonAsync($"/api/employees/{id}", new EmployeeRequest("Cai", Start, null));
 
         // Act
@@ -50,8 +51,8 @@ public class EmployeeTests(ApiFactory factory) : IClassFixture<ApiFactory>
     public async Task The_employee_list_has_only_employee_logins()
     {
         // Arrange
-        var accounting = await CreateUserAsync("acc10@example.com", Roles.Accounting);
-        await IdOfAsync("emp10@example.com", Roles.Employee);
+        var accounting = await factory.LoginNewUserAsync("acc10@example.com", Roles.Accounting);
+        await factory.CreateUserAsync("emp10@example.com");
 
         // Act
         var list = await accounting.GetFromJsonAsync<List<EmployeeResponse>>("/api/employees");
@@ -65,8 +66,8 @@ public class EmployeeTests(ApiFactory factory) : IClassFixture<ApiFactory>
     public async Task Nobody_changes_their_own_employment_or_balance()
     {
         // Arrange: An accounting user who is also an employee. The admin registers them.
-        var accounting = await CreateUserAsync("acc9@example.com", Roles.Accounting);
-        var id = await IdOfAsync("acc9@example.com", Roles.Accounting);
+        var id = await factory.CreateUserAsync("acc9@example.com", Roles.Accounting);
+        var accounting = await factory.LoginAsync("acc9@example.com", ApiFactory.Password);
         var admin = await factory.LoginAsAdminAsync();
         await admin.PutAsJsonAsync($"/api/employees/{id}", new EmployeeRequest("Dorte", Start, null));
 
@@ -81,21 +82,5 @@ public class EmployeeTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.BadRequest, details.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, schedule.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, entry.StatusCode);
-    }
-
-    // Creates a user with the password "secret123" and logs in as them.
-    private async Task<HttpClient> CreateUserAsync(string email, string role)
-    {
-        await IdOfAsync(email, role);
-        return await factory.LoginAsync(email, "secret123");
-    }
-
-    // Creates the user if needed and returns the id.
-    private async Task<Guid> IdOfAsync(string email, string role)
-    {
-        var admin = await factory.LoginAsAdminAsync();
-        await admin.PostAsJsonAsync("/api/users", new CreateUserRequest(email, "secret123", role));
-        var users = await admin.GetFromJsonAsync<List<UserResponse>>("/api/users");
-        return users!.Single(u => u.Email == email).Id;
     }
 }

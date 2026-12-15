@@ -5,6 +5,7 @@ namespace Business;
 // A user and their employment details. Employee is null if none are registered.
 public record UserWithEmployee(User User, Employee? Employee);
 
+// Employment details and work schedules.
 // The methods that change data return an error message, or null when everything went well.
 public class EmployeeService(IEmployeeRepository employees, IUserRepository users, IHolidayEntryRepository entries)
 {
@@ -40,7 +41,7 @@ public class EmployeeService(IEmployeeRepository employees, IUserRepository user
             return null;
         }
 
-        // New dates change the holiday earned, so all of it is calculated again.
+        // New dates change the holiday earned, so all of it is recalculated.
         var datesChanged = startDate != employee.StartDate || endDate != employee.EndDate;
 
         employee.Name = name;
@@ -63,7 +64,7 @@ public class EmployeeService(IEmployeeRepository employees, IUserRepository user
         schedule.Id = Guid.NewGuid();
         await employees.AddScheduleAsync(schedule);
 
-        // A schedule can start in the past, so the holiday earned from then is calculated again.
+        // A schedule can start in the past, so the holiday earned from then on is recalculated.
         await entries.DeleteEarnedFromAsync(schedule.UserId, FirstOfMonth(schedule.StartDate));
         return null;
     }

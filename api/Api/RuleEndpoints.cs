@@ -1,5 +1,6 @@
 using Business;
 
+// The configurable holiday rules, for the admin's Rules page.
 public static class RuleEndpoints
 {
     public static void MapRuleEndpoints(this WebApplication app)
@@ -10,7 +11,7 @@ public static class RuleEndpoints
         rules.MapGet("", async (RuleService service) =>
                 (await service.GetAllAsync()).Select(r =>
                 {
-                    // A rule without a text (there shouldn't be any) shows its code name.
+                    // A rule without a description (there shouldn't be any) shows its code name.
                     var text = RuleNames.Texts.GetValueOrDefault(r.Name) ?? new RuleText(r.Name, "", "");
                     return new RuleResponse(r.Id, r.Name, text.Label, text.Unit, text.Explanation, r.Value, r.StartDate);
                 }))

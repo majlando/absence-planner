@@ -3,6 +3,7 @@ using LinqToDB.Async;
 
 namespace Data;
 
+// Logins: the admin, accountants and employees.
 public interface IUserRepository
 {
     Task<bool> AnyAsync();

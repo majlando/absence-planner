@@ -3,6 +3,7 @@ using Data;
 
 namespace UnitTests;
 
+// How much holiday an employee earns in a month: full time, part time, mid-month start.
 public class HolidayCalculatorTests
 {
     // The Business Esbjerg rules: 2.08 days and 3.083 week-6 hours per month.
@@ -25,7 +26,7 @@ public class HolidayCalculatorTests
 
     private static readonly DateOnly Jan1 = new(2025, 1, 1);
 
-    // 2.08 days × 12 = 24.96 days, which the law calls 25 days. The same for 3.083 × 12 = 36.996 hours.
+    // 2.08 days × 12 = 24.96 days, which the law calls 25 days. Likewise, 3.083 × 12 = 36.996 hours counts as 37.
     [Fact]
     public void Full_time_full_year_is_about_185_and_37_hours()
     {

@@ -1,3 +1,5 @@
+// One employee's page for accounting: employment details, work schedules, holiday balances.
+// Three forms: edit details, add a schedule, and add an opening balance or correction.
 import { useEffect, useRef } from 'react'
 import { Form, redirect, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
 import { api, errorMessages, loaderError } from '../api/index.ts'
@@ -6,7 +8,6 @@ import { accounts, BalanceTable } from '../components/BalanceTable.tsx'
 import { PageTitle } from '../components/PageTitle.tsx'
 import { weekdays, WorkSchedules } from '../components/WorkSchedules.tsx'
 
-// One user's employment details, for accounting and admins (/employees/:id).
 // details is null when the user has no employment details yet. Then balances is empty.
 type EmployeeData = { employee: EmployeeResponse; details: EmployeeDetailsResponse | null; balances: BalanceResponse[] }
 
@@ -25,10 +26,10 @@ export async function employeeLoader({ params }: LoaderFunctionArgs) {
   }
 }
 
-// What the action returns. intent says which form was sent, so the message can be shown under that form.
+// What the action returns. intent shows which form was submitted, so its message shows under that form.
 type ActionResult = { intent: string; errors: string[]; done?: boolean }
 
-// The page has three forms. The "intent" button value says which one was sent.
+// The "intent" button value shows which of the three forms was submitted.
 export async function employeeAction({ params, request }: ActionFunctionArgs): Promise<ActionResult> {
   const form = await request.formData()
   const userId = params.id!
@@ -61,7 +62,7 @@ export async function employeeAction({ params, request }: ActionFunctionArgs): P
   return { intent, errors: [], done: true }
 }
 
-// "Saved" or the errors, shown under the form that was sent. At the top of this long page they would be out of view.
+// "Saved" or the errors, under the form that was submitted (at the top of this long page they'd be out of view).
 function Messages({ result, intent }: { result: ActionResult | undefined; intent: string }) {
   if (result?.intent !== intent) return null
   return (
@@ -79,10 +80,10 @@ function Messages({ result, intent }: { result: ActionResult | undefined; intent
 export function EmployeePage() {
   const { employee, details, balances } = useLoaderData() as EmployeeData
   const result = useActionData() as ActionResult | undefined
-  // True while a form is being sent, so a double-click can't send it twice.
+  // True while submitting: the buttons are disabled, so a double-click doesn't submit twice.
   const busy = useNavigation().state === 'submitting'
 
-  // After a schedule or a balance entry is saved, its form is emptied, so it can't be added twice by mistake.
+  // After a schedule or a balance entry is saved, its form is cleared, so it can't be added twice by mistake.
   // If saving fails, the form keeps what was typed, so it can be fixed.
   const scheduleForm = useRef<HTMLFormElement>(null)
   const entryForm = useRef<HTMLFormElement>(null)

@@ -1,3 +1,4 @@
+// Pending requests: what accounting must decide on. Holiday requests and transfer requests in separate tables.
 import { Form, Link, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs } from 'react-router'
 import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { RequestResponse, TransferResponse } from '../api/ApiClient.ts'
@@ -30,7 +31,7 @@ const words = {
 type Kind = keyof typeof words
 
 // Each row has an approve and a reject button. The "intent" button value says which one was clicked,
-// and the hidden "kind" field says if the row is a holiday request, a request to cancel holiday, or a transfer.
+// and the hidden "kind" field says whether the row is a holiday request, a request to cancel holiday, or a transfer.
 export async function pendingRequestsAction({ request }: ActionFunctionArgs) {
   const form = await request.formData()
   const id = String(form.get('id'))
@@ -55,7 +56,7 @@ export async function pendingRequestsAction({ request }: ActionFunctionArgs) {
 
 // The comment field and the two buttons in each row. "what" is shown in the message afterwards.
 function Decision({ id, kind, what }: { id: string; kind: Kind; what: string }) {
-  // True while a form is being sent, so a double-click can't send it twice.
+  // True while submitting: the buttons are disabled, so a double-click doesn't submit twice.
   const busy = useNavigation().state === 'submitting'
 
   return (
@@ -63,8 +64,8 @@ function Decision({ id, kind, what }: { id: string; kind: Kind; what: string }) 
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="what" value={what} />
-      {/* Enter in a field normally clicks the form's first submit button, which is Approve.
-          So someone typing a reason to reject would approve instead. Here Enter does nothing. */}
+      {/* Enter in a field clicks the form's first submit button (Approve), so typing a reason
+          to reject and pressing Enter would approve. Here Enter does nothing. */}
       <input
         name="comment"
         aria-label="Comment"
@@ -118,7 +119,7 @@ export function PendingRequestsPage() {
               {requests.map((r) => (
                 <tr key={r.id}>
                   <td>
-                    {/* To the employee page, e.g. to see the balance before deciding */}
+                    {/* Links to the employee page, e.g. to check the balance before deciding */}
                     <Link to={`/employees/${r.userId}`}>{r.name}</Link>
                   </td>
                   <td>{r.status === 'CancelRequested' ? 'Cancel holiday' : 'Holiday'}</td>

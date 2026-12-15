@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-// The navy bar at the top of every page: the app name on the left, then what the page puts in it (menu, Log out).
+// The navy bar at the top of every page: the app name, then whatever the page puts in it (menu, Log out).
 export function TopBar({ children }: { children?: ReactNode }) {
   return (
     <header className="topbar">

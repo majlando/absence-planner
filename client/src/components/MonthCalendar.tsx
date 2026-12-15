@@ -4,7 +4,7 @@ import { addMonths, dayOffName, formatDate, isWeekend, monthName, statusOn, toda
 
 type Props = { month: string; userId: string; requests: RequestResponse[]; daysOff: DayOff[] }
 
-// Like the old system's "Fraværsregistrering": the user's own holiday in a month, Monday to Sunday.
+// The user's own holiday in a month, Monday to Sunday (like the old system's "Fraværsregistrering").
 export function MonthCalendar({ month, userId, requests, daysOff }: Props) {
   const isOff = (day: string) => isWeekend(day) || dayOffName(daysOff, day) !== undefined
   const weeks = weeksOf(month)
@@ -34,9 +34,8 @@ export function MonthCalendar({ month, userId, requests, daysOff }: Props) {
                   if (!day) return <td key={i} className="off"></td>
 
                   const status = isOff(day) ? undefined : statusOn(requests, userId, day)
-                  // A work day from today on without holiday: click it to fill in the request form under the calendar.
+                  // A free work day from today on: clicking it fills in the request form below.
                   const canRequest = !isOff(day) && !status && day >= today()
-                  // A holiday day fills the whole box: navy when approved, ochre when pending. Today has a ring.
                   const className = [
                     isOff(day) && 'off',
                     status === 'Approved' && 'approved',
@@ -56,7 +55,7 @@ export function MonthCalendar({ month, userId, requests, daysOff }: Props) {
                       )}
                       {status === 'Approved' && <small>Holiday</small>}
                       {status === 'Pending' && <small>Pending</small>}
-                      {/* e.g. "Christmas Day". Written in the box, so it can be seen on a phone too. */}
+                      {/* e.g. "Christmas Day", written in the box so phones show it too */}
                       {dayOffName(daysOff, day) && <small>{dayOffName(daysOff, day)}</small>}
                     </td>
                   )

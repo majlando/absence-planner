@@ -6,6 +6,7 @@ using LinqToDB;
 
 namespace IntegrationTests;
 
+// Holiday requests, cancellations and transfers through the API.
 // Today is 15 June 2026 in these tests (FixedDateApiFactory).
 // The employees start on 1 January 2025, full time: 138.528 hours of weeks 1–5 holiday (September–May).
 public class RequestTests(FixedDateApiFactory factory) : IClassFixture<FixedDateApiFactory>
@@ -14,11 +15,13 @@ public class RequestTests(FixedDateApiFactory factory) : IClassFixture<FixedDate
     private static readonly NewRequest OneWeek =
         new(HolidayAccounts.Weeks1To5, new DateOnly(2026, 8, 3), new DateOnly(2026, 8, 7));
 
+    private static readonly DateOnly Start = new(2025, 1, 1);
+
     [Fact]
     public async Task The_same_day_cant_be_requested_twice()
     {
         // Arrange
-        var (employee, _) = await EmployeeAsync("r14@example.com");
+        var (employee, _) = await factory.LoginNewEmployeeAsync("r14@example.com", Start);
         await employee.PostAsJsonAsync("/api/requests", OneWeek);
 
         // Act: Friday 7 August is already in the first request.
@@ -33,8 +36,8 @@ public class RequestTests(FixedDateApiFactory factory) : IClassFixture<FixedDate
     public async Task Approving_takes_the_hours_from_the_balance()
     {
         // Arrange
-        var accounting = await LoginNewUserAsync("r5acc@example.com", Roles.Accounting);
-        var (employee, id) = await EmployeeAsync("r5@example.com");
+        var accounting = await factory.LoginNewUserAsync("r5acc@example.com", Roles.Accounting);
+        var (employee, id) = await factory.LoginNewEmployeeAsync("r5@example.com", Start);
         var created = await (await employee.PostAsJsonAsync("/api/requests", OneWeek)).Content.ReadFromJsonAsync<RequestResponse>();
 
         // Act
@@ -57,8 +60,8 @@ public class RequestTests(FixedDateApiFactory factory) : IClassFixture<FixedDate
     public async Task Cancelling_approved_holiday_gives_the_hours_back()
     {
         // Arrange: An approved week in August.
-        var accounting = await LoginNewUserAsync("r16acc@example.com", Roles.Accounting);
-        var (employee, id) = await EmployeeAsync("r16@example.com");
+        var accounting = await factory.LoginNewUserAsync("r16acc@example.com", Roles.Accounting);
+        var (employee, id) = await factory.LoginNewEmployeeAsync("r16@example.com", Start);
         var created = await (await employee.PostAsJsonAsync("/api/requests", OneWeek)).Content.ReadFromJsonAsync<RequestResponse>();
         await accounting.PostAsJsonAsync($"/api/requests/{created!.Id}/approve", new DecisionRequest(null));
 
@@ -82,8 +85,8 @@ public class RequestTests(FixedDateApiFactory factory) : IClassFixture<FixedDate
     public async Task Transferring_the_5th_week_moves_the_hours_to_the_next_holiday_year()
     {
         // Arrange: 138.528 hours in the holiday year from 1 September 2025. A full-time week is 37 hours.
-        var accounting = await LoginNewUserAsync("r17acc@example.com", Roles.Accounting);
-        var (employee, id) = await EmployeeAsync("r17@example.com");
+        var accounting = await factory.LoginNewUserAsync("r17acc@example.com", Roles.Accounting);
+        var (employee, id) = await factory.LoginNewEmployeeAsync("r17@example.com", Start);
         var thisYear = new DateOnly(2025, 9, 1);
 
         // Act
@@ -107,11 +110,8 @@ public class RequestTests(FixedDateApiFactory factory) : IClassFixture<FixedDate
     public async Task The_overview_lists_everyone_employed_in_the_month()
     {
         // Arrange: One employee without holiday, and one who left before August.
-        var (employee, id) = await EmployeeAsync("r18@example.com");
-        var leftId = await IdOfAsync("r18left@example.com", Roles.Employee);
-        var admin = await factory.LoginAsAdminAsync();
-        await admin.PutAsJsonAsync($"/api/employees/{leftId}",
-            new EmployeeRequest("Left", new DateOnly(2025, 1, 1), new DateOnly(2026, 6, 30)));
+        var (employee, id) = await factory.LoginNewEmployeeAsync("r18@example.com", Start);
+        var leftId = await factory.RegisterEmployeeAsync("r18left@example.com", Start, new DateOnly(2026, 6, 30));
 
         // Act
         var people = await employee.GetFromJsonAsync<List<OverviewPerson>>("/api/requests/people?from=2026-08-01&to=2026-08-31");
@@ -124,10 +124,10 @@ public class RequestTests(FixedDateApiFactory factory) : IClassFixture<FixedDate
     [Fact]
     public async Task Overlapping_requests_cant_both_be_approved()
     {
-        // Arrange: A double-click on "Send" can save the same request twice.
-        // The copy is saved straight in the database, because the API stops it when there is time to check.
-        var accounting = await LoginNewUserAsync("r15acc@example.com", Roles.Accounting);
-        var (employee, _) = await EmployeeAsync("r15@example.com");
+        // Arrange: a double-click on "Send request" can save the same request twice, if both arrive at once.
+        // The copy is inserted straight into the database, because the API refuses a second request sent afterwards.
+        var accounting = await factory.LoginNewUserAsync("r15acc@example.com", Roles.Accounting);
+        var (employee, _) = await factory.LoginNewEmployeeAsync("r15@example.com", Start);
         var first = await (await employee.PostAsJsonAsync("/api/requests", OneWeek)).Content.ReadFromJsonAsync<RequestResponse>();
         var copy = new HolidayRequest
         {
@@ -155,7 +155,7 @@ public class RequestTests(FixedDateApiFactory factory) : IClassFixture<FixedDate
     public async Task Nobody_approves_or_rejects_their_own_request()
     {
         // Arrange: An accounting user who is also an employee.
-        var (accounting, _) = await EmployeeAsync("r8acc@example.com", Roles.Accounting);
+        var (accounting, _) = await factory.LoginNewEmployeeAsync("r8acc@example.com", Start, Roles.Accounting);
         var created = await (await accounting.PostAsJsonAsync("/api/requests", OneWeek)).Content.ReadFromJsonAsync<RequestResponse>();
 
         // Act
@@ -169,29 +169,4 @@ public class RequestTests(FixedDateApiFactory factory) : IClassFixture<FixedDate
 
     private static async Task<List<RequestResponse>> MineAsync(HttpClient client) =>
         (await client.GetFromJsonAsync<List<RequestResponse>>("/api/requests/mine"))!;
-
-    // Creates a full-time employee who started on 1 January 2025, logs in as them and returns the id too.
-    private async Task<(HttpClient Client, Guid Id)> EmployeeAsync(string email, string role = Roles.Employee)
-    {
-        var id = await IdOfAsync(email, role);
-        var admin = await factory.LoginAsAdminAsync();
-        await admin.PutAsJsonAsync($"/api/employees/{id}", new EmployeeRequest("Anna", new DateOnly(2025, 1, 1), null));
-        return (await factory.LoginAsync(email, "secret123"), id);
-    }
-
-    // Creates a user with the password "secret123" and logs in as them.
-    private async Task<HttpClient> LoginNewUserAsync(string email, string role)
-    {
-        await IdOfAsync(email, role);
-        return await factory.LoginAsync(email, "secret123");
-    }
-
-    // Creates the user and returns the id.
-    private async Task<Guid> IdOfAsync(string email, string role)
-    {
-        var admin = await factory.LoginAsAdminAsync();
-        await admin.PostAsJsonAsync("/api/users", new CreateUserRequest(email, "secret123", role));
-        var users = await admin.GetFromJsonAsync<List<UserResponse>>("/api/users");
-        return users!.Single(u => u.Email == email).Id;
-    }
 }

@@ -1,3 +1,5 @@
+// The home page: for employees it shows their holiday balance, a calendar, and the request form.
+// For accountants and admins it shows how many requests are waiting for a decision.
 import { Link, useActionData, useLoaderData, useSearchParams, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
 import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { BalanceResponse, RequestResponse } from '../api/ApiClient.ts'
@@ -25,7 +27,7 @@ export async function homeLoader({ request }: LoaderFunctionArgs): Promise<HomeD
   try {
     const me = await api.api.getApiAuthMe()
     const data = { role: me.data.role, userId: me.data.id, balances: null, month, requests: [], daysOff: [], waiting: 0 }
-    // The accountant and system owner logins have no holiday of their own. They see how much waits for them.
+    // The accountant and system owner logins have no holiday of their own. They see how many requests are waiting for them.
     if (me.data.role !== 'Employee') {
       const pending = await api.api.getApiRequestsPending()
       const transfers = await api.api.getApiTransfersPending()
@@ -75,7 +77,7 @@ export function HomePage() {
       <>
         <PageTitle text="Home" />
         <h1>Welcome</h1>
-        {/* The short answer first: is there anything to decide? A tile like "hours you can use now" for employees. */}
+        {/* The short answer first: is there anything to decide? */}
         <div className="tiles">
           <p className="tile">
             <strong>{waiting}</strong>
@@ -103,7 +105,7 @@ export function HomePage() {
     <>
       <PageTitle text="Home" />
       <h1>My holiday</h1>
-      {/* The short answer first: how much holiday can I take today? Tiles like on businessesbjerg.com. */}
+      {/* The short answer first: how much holiday can I take today? */}
       <div className="tiles">
         <p className="tile">
           <strong>{usableNow(balances, 'Weeks1To5', today()).toFixed(2)}</strong>
@@ -122,9 +124,9 @@ export function HomePage() {
           </span>
         </p>
       </div>
-      {/* Then the calendar and, right under it, the form to request holiday. The details per holiday year come last. */}
+      {/* Then the calendar with the request form under it, and the details per holiday year last. */}
       <MonthCalendar month={month} userId={userId} requests={requests} daysOff={daysOff} />
-      {/* A new key starts the form again: after a request is sent (one more request), or when another day is clicked. */}
+      {/* A new key resets the form: after a request is sent (the list grows by one) or when another day is clicked. */}
       <RequestForm key={`${requests.length}-${date}`} balances={balances} date={date} result={result} />
       <h2>Holiday years</h2>
       <BalanceTable balances={balances} />

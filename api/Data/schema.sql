@@ -1,5 +1,5 @@
 -- The whole database. Runs every time the API starts, so every statement can run again safely:
--- a table is only made when it isn't there yet, and the rules are only added once.
+-- a table is only created when it isn't there yet, and the rules are only added once.
 
 CREATE TABLE IF NOT EXISTS users (
     id            uuid PRIMARY KEY,
@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS rules (
     UNIQUE (name, start_date)
 );
 
--- Business Esbjerg values from docs/case.md. The new Holiday Act started 1 September 2020.
+-- Business Esbjerg values from docs/case.md. The new Holiday Act came into force on 1 September 2020.
 INSERT INTO rules (id, name, value, start_date) VALUES
     (gen_random_uuid(), 'DaysEarnedPerMonth',       2.08,  '2020-09-01'),
     (gen_random_uuid(), 'Week6HoursEarnedPerMonth', 3.083, '2020-09-01'),
@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS holiday_requests (
 );
 
 -- Requests to transfer up to 1 week of weeks 1–5 holiday to the next holiday year.
--- Approving one adds two Transfer rows to holiday_entries: minus in this year, plus in the next.
+-- Approving one adds two Transfer rows to holiday_entries: negative in this year, positive in the next.
 CREATE TABLE IF NOT EXISTS transfer_requests (
     id           uuid PRIMARY KEY,
     user_id      uuid NOT NULL REFERENCES employees (user_id),

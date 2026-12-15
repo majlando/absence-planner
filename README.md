@@ -182,8 +182,8 @@ We use **TDD**: write a failing test first, then the code that makes it pass. We
 
 | Test | How many | What it checks | Run |
 |---|---|---|---|
-| Unit | 19 in `api/UnitTests`, 14 in `client` | Calculations and rules, e.g. public holidays, holiday earned per month, the rules for a request | `dotnet test`, `npm test` in `client` |
-| Integration | 28 in `api/IntegrationTests` | Endpoints against a real database (Docker), including `401`, `403` and that employees can't see each other's data | `dotnet test` |
+| Unit | 19 in `api/UnitTests`, 15 in `client` | Calculations and rules, e.g. public holidays, holiday earned per month, the rules for a request | `dotnet test`, `npm test` in `client` |
+| Integration | 29 in `api/IntegrationTests` | Endpoints against a real database (Docker), including `401`, `403` and that employees can't see each other's data | `dotnet test` |
 | E2E | 3 in `e2e` | Main flows in a browser: log in, register an employee, request and approve holiday | `docker compose up -d --build`, then `npm test` in `e2e` |
 
 All tests run on every pull request (GitHub Actions), and a pull request can't be merged until they pass.

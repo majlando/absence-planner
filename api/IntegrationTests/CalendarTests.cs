@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 
 namespace IntegrationTests;
 
+// Adding and removing company days off.
 public class CalendarTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     [Fact]

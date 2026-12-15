@@ -1,3 +1,5 @@
+// The admin's Rules page: the holiday rules and their history. Read-only:
+// a new value is added as a row with a new start date in api/Data/schema.sql.
 import { useLoaderData } from 'react-router'
 import { api, loaderError } from '../api/index.ts'
 import type { RuleResponse } from '../api/ApiClient.ts'

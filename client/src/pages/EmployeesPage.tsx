@@ -1,3 +1,4 @@
+// Employee list for accounting and admins. Click a name to see details and edit them.
 import { Link, useLoaderData } from 'react-router'
 import { api, loaderError } from '../api/index.ts'
 import type { EmployeeResponse } from '../api/ApiClient.ts'

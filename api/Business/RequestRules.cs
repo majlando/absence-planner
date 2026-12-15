@@ -88,7 +88,7 @@ public static class RequestRules
     // "1 month" or "3 months".
     private static string Months(int months) => months == 1 ? "1 month" : $"{months} months";
 
-    // Weekdays only: weekends never count as holiday days.
+    // The scheduled hours on a weekday. Weekends never reach this point: they are free (see above).
     private static decimal HoursOn(WorkSchedule s, DateOnly day) => day.DayOfWeek switch
     {
         DayOfWeek.Monday => s.Monday,

@@ -8,6 +8,7 @@ public class LoginLimit(TimeProvider clock)
     public static readonly TimeSpan LockTime = TimeSpan.FromMinutes(15);
 
     // Per user: the number of wrong passwords in a row, and when the last one was.
+    // Several logins can happen at once, so the dictionary is only used inside a lock.
     private readonly Dictionary<Guid, (int Count, DateTimeOffset Last)> _wrong = [];
 
     public bool IsLocked(Guid userId)

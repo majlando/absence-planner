@@ -3,6 +3,7 @@ using LinqToDB.Async;
 
 namespace Data;
 
+// The configurable rules (see RuleNames for the full list).
 public interface IRuleRepository
 {
     Task<List<Rule>> GetAllAsync();

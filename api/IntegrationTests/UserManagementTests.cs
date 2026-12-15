@@ -4,6 +4,7 @@ using Business;
 
 namespace IntegrationTests;
 
+// Creating, editing and deactivating user logins.
 public class UserManagementTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     [Theory]
@@ -27,8 +28,8 @@ public class UserManagementTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         // Arrange
         var admin = await factory.LoginAsAdminAsync();
-        var id = await CreateUserAsync(admin, "old-email@example.com");
-        var user = await factory.LoginAsync("old-email@example.com", "secret123");
+        var id = await factory.CreateUserAsync("old-email@example.com");
+        var user = await factory.LoginAsync("old-email@example.com", ApiFactory.Password);
 
         // Act
         await admin.PutAsJsonAsync($"/api/users/{id}", new UpdateUserRequest("new-email@example.com", Roles.Employee, true));
@@ -43,22 +44,14 @@ public class UserManagementTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         // Arrange
         var admin = await factory.LoginAsAdminAsync();
-        var id = await CreateUserAsync(admin, "leaving@example.com");
+        var id = await factory.CreateUserAsync("leaving@example.com");
 
         // Act
         await admin.PutAsJsonAsync($"/api/users/{id}", new UpdateUserRequest("leaving@example.com", Roles.Employee, false));
         var response = await factory.NewClient().PostAsJsonAsync("/api/auth/login",
-            new LoginRequest("leaving@example.com", "secret123"));
+            new LoginRequest("leaving@example.com", ApiFactory.Password));
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-    }
-
-    // Creates an employee with the password "secret123" and returns the id.
-    private static async Task<Guid> CreateUserAsync(HttpClient admin, string email)
-    {
-        await admin.PostAsJsonAsync("/api/users", new CreateUserRequest(email, "secret123", Roles.Employee));
-        var users = await admin.GetFromJsonAsync<List<UserResponse>>("/api/users");
-        return users!.Single(u => u.Email == email).Id;
     }
 }

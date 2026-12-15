@@ -2,13 +2,14 @@ using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using Business;
 
+// Holiday balances: how much holiday each employee has earned, used and has left.
 public static class BalanceEndpoints
 {
     public static void MapBalanceEndpoints(this WebApplication app)
     {
         var balances = app.MapGroup("/api/balances");
 
-        // Accounting and admins may see everyone. Others may only see themselves.
+        // Accounting and admins may see anyone's balances. Others may only see their own.
         balances.MapGet("/{userId:guid}", async (Guid userId, BalanceService service, ClaimsPrincipal me, TimeProvider clock) =>
             {
                 if (!me.IsInRole(Roles.Accounting) && !me.IsInRole(Roles.Admin) && me.UserId() != userId)
@@ -51,7 +52,7 @@ public static class BalanceEndpoints
         new(b.Account, b.PeriodStart, b.UsableFrom, b.Expires, b.Earned, b.Used, b.Remaining);
 }
 
-// Hours. Earned includes the opening balance, corrections and transfers.
+// All values are in hours. Earned includes the opening balance, corrections and transfers.
 public record BalanceResponse(
     string Account, DateOnly PeriodStart, DateOnly UsableFrom, DateOnly Expires,
     decimal Earned, decimal Used, decimal Remaining);

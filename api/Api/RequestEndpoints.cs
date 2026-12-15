@@ -2,6 +2,8 @@ using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using Business;
 
+// Holiday requests: employees ask for time off, accounting approves or rejects.
+// Also the holiday overview (everyone's holiday in a month).
 public static class RequestEndpoints
 {
     public static void MapRequestEndpoints(this WebApplication app)
@@ -88,7 +90,7 @@ public static class RequestEndpoints
             .ProducesValidationProblem();
 
         // The holiday overview, for everyone: pending and approved requests with at least one day
-        // from "from" to "to", e.g. one month. Only names, dates and status: no hours or comments.
+        // between "from" and "to", e.g. one month. Only names, dates and status: no hours or comments.
         requests.MapGet("", async (DateOnly from, DateOnly to, RequestService service) =>
                 (await service.GetBetweenAsync(from, to)).Select(n => new OverviewResponse(
                     n.Request.UserId, n.Name, n.Request.StartDate, n.Request.EndDate, OverviewStatus(n.Request.Status))))
@@ -99,7 +101,7 @@ public static class RequestEndpoints
                 (await service.GetPeopleAsync(from, to)).Select(e => new OverviewPerson(e.UserId, e.Name)))
             .Produces<IEnumerable<OverviewPerson>>();
 
-        // Only accounting and admins may use the rest. They answer new requests and cancellations.
+        // Only accounting and admins may use the rest. They decide on new requests and cancellations.
         var accounting = requests.MapGroup("").RequireAuthorization(policy => policy.RequireRole(Roles.Accounting, Roles.Admin));
 
         accounting.MapGet("/pending", async (RequestService service) =>
@@ -148,7 +150,7 @@ public static class RequestEndpoints
         n.Request.Hours, n.Request.Status, n.Request.Comment);
 }
 
-// Whole days from one account.
+// A request is for whole days from one account.
 public record NewRequest(
     [Required, AllowedValues(HolidayAccounts.Weeks1To5, HolidayAccounts.Week6)] string Account,
     DateOnly StartDate,

@@ -15,7 +15,7 @@ public class DemoData(
 
     public async Task AddAsync(string password)
     {
-        // Only the first time: the demo users are already there after that.
+        // Only runs once: after that, the demo users already exist.
         if (await users.GetByEmailAsync(AccountingEmail) is not null)
             return;
 
@@ -23,7 +23,7 @@ public class DemoData(
         await userService.CreateAsync(AccountingEmail, password, Roles.Accounting);
         var accounting = (await users.GetByEmailAsync(AccountingEmail))!.Id;
 
-        // Full time since long ago.
+        // Full time for many years.
         var mette = await AddEmployeeAsync("mette@businessesbjerg.com", password, "Mette Hansen", new DateOnly(2018, 4, 1), null);
         var lars = await AddEmployeeAsync("lars@businessesbjerg.com", password, "Lars Nielsen", new DateOnly(2015, 8, 1), null);
         var anne = await AddEmployeeAsync("anne@businessesbjerg.com", password, "Anne Jensen", new DateOnly(2021, 8, 1), null);
@@ -40,7 +40,7 @@ public class DemoData(
 
         var today = clock.Today();
 
-        // Holiday already taken: 3 weeks last summer and 1 week in the spring before.
+        // Holiday already taken: 3 weeks last summer and 1 week in the spring before that.
         // That leaves about 1 week (the 5th week) when the holiday year ends on 31 December.
         var summerYear = today.Month >= 8 ? today.Year : today.Year - 1;
         var summer = Monday(new DateOnly(summerYear, 7, 6));
@@ -52,20 +52,20 @@ public class DemoData(
         }
 
         // Requests a few months ahead, so they are always in the future.
-        // Anne and Lars are away the same week (approved). Jens and Mette are waiting for an answer.
+        // Anne and Lars are away in the same week (approved). Jens and Mette are waiting for an answer.
         var inTwoMonths = Monday(today.AddMonths(2));
         var inThreeMonths = Monday(today.AddMonths(3));
         await AddApprovedAsync(anne, HolidayAccounts.Weeks1To5, inTwoMonths, inTwoMonths.AddDays(4), accounting, today);
         var larsWeek = await AddApprovedAsync(lars, HolidayAccounts.Weeks1To5, inTwoMonths, inTwoMonths.AddDays(4), accounting, today);
         await AddRequestAsync(jens, HolidayAccounts.Weeks1To5, inThreeMonths, inThreeMonths.AddDays(4), today);
-        // Monday to Wednesday: a whole week of week 6 costs a little more than a year earns (37 hours).
+        // Monday to Wednesday only: a full week of week 6 costs 37 hours, a little more than a year earns.
         await AddRequestAsync(mette, HolidayAccounts.Week6, inThreeMonths, inThreeMonths.AddDays(2), today);
 
         // Lars asks to cancel his approved week.
         if (larsWeek != null)
             await requestService.CancelAsync(larsWeek, today);
 
-        // Jens asks to transfer a day from last holiday year. If that year has expired, from this one.
+        // Jens asks to transfer a day from the last holiday year, or from this one if that has expired.
         var thisYear = HolidayPeriods.Weeks1To5Start(today);
         if (await transferService.AskAsync(jens, thisYear.AddYears(-1), 7.5m, today) != null)
             await transferService.AskAsync(jens, thisYear, 7.5m, today);

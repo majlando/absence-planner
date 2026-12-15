@@ -1,3 +1,5 @@
+// My requests: the employee's own holiday requests, with Withdraw and Cancel buttons.
+// New requests are made on the home page, under the calendar.
 import { Form, Link, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs } from 'react-router'
 import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { RequestResponse } from '../api/ApiClient.ts'
@@ -7,7 +9,6 @@ import { StatusLabel } from '../components/StatusLabel.tsx'
 import { formatDate, today } from '../components/calendar.ts'
 import { PageTitle } from '../components/PageTitle.tsx'
 
-// The logged-in user's own holiday requests. New requests are made on the home page, under the calendar.
 export async function myRequestsLoader() {
   try {
     const response = await api.api.getApiRequestsMine()
@@ -27,7 +28,7 @@ export async function myRequestsAction({ request }: ActionFunctionArgs) {
       return { errors: [], message: 'Request withdrawn' }
     }
     await api.api.postApiRequestsCancel(id)
-    // The same words as the request's new status
+    // The same words as the request's new status label
     return { errors: [], message: 'Cancel requested. Accounting decides.' }
   } catch (failed) {
     return { errors: await errorMessages(failed) }
@@ -37,7 +38,7 @@ export async function myRequestsAction({ request }: ActionFunctionArgs) {
 export function MyRequestsPage() {
   const requests = useLoaderData() as RequestResponse[]
   const result = useActionData() as { errors: string[]; message?: string } | undefined
-  // True while a form is being sent, so a double-click can't send it twice.
+  // True while submitting: the buttons are disabled, so a double-click doesn't submit twice.
   const busy = useNavigation().state === 'submitting'
 
   return (

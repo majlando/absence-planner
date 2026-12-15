@@ -3,6 +3,7 @@ using Data;
 
 namespace UnitTests;
 
+// The earned-holiday calculation and the balance summary.
 public class BalanceServiceTests
 {
     // The earning rules started on 1 September 2020 (the new Holiday Act).

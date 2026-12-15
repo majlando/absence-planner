@@ -1,6 +1,8 @@
+// The employee registration flow: accounting registers an employee, who then sees their own details.
 import { expect, test, type Page } from '@playwright/test'
 import { logIn } from './helpers.ts'
 
+// The admin creates a login with the password "first-password".
 async function createUser(page: Page, email: string, role: string) {
   await page.goto('/users/new')
   await page.getByLabel('Email').fill(email)
@@ -11,7 +13,7 @@ async function createUser(page: Page, email: string, role: string) {
 }
 
 test('accounting registers an employee, who sees it on My profile', async ({ page }) => {
-  // New emails every run, because emails must be unique.
+  // Fresh emails on every run, because emails must be unique.
   const accounting = `accounting-${Date.now()}@example.com`
   const employee = `employee-${Date.now()}@example.com`
 

@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Business;
 
+// Transfer requests: moving holiday hours from one holiday year to the next.
 public static class TransferEndpoints
 {
     public static void MapTransferEndpoints(this WebApplication app)

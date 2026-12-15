@@ -76,10 +76,15 @@ export function isWeekend(day: string) {
   return weekday === 0 || weekday === 6
 }
 
+// The statuses that make a day holiday. Withdrawn, rejected and cancelled requests free the days again.
+const holidayStatuses = ['Pending', 'Approved', 'CancelRequested']
+
 // The status of one person's holiday on one day, or undefined (no holiday).
 // Holiday waiting to be cancelled is still approved holiday.
 export function statusOn(requests: { userId: string; startDate: string; endDate: string; status: string }[], userId: string, day: string) {
-  const status = requests.find((r) => r.userId === userId && r.startDate <= day && day <= r.endDate)?.status
+  const status = requests.find(
+    (r) => r.userId === userId && holidayStatuses.includes(r.status) && r.startDate <= day && day <= r.endDate,
+  )?.status
   return status === 'CancelRequested' ? 'Approved' : status
 }
 

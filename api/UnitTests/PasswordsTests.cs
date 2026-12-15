@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace UnitTests;
 
+// Hashing and checking passwords, also hashes from before Argon2id.
 public class PasswordsTests
 {
     [Fact]

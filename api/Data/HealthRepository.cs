@@ -3,6 +3,7 @@ using LinqToDB.Data;
 
 namespace Data;
 
+// A quick check that the database is reachable. Used by the /api/health endpoint.
 public interface IHealthRepository
 {
     Task<bool> CanConnectAsync();

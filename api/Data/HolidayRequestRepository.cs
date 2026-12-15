@@ -3,6 +3,7 @@ using LinqToDB.Async;
 
 namespace Data;
 
+// Holiday requests: an employee asks for days off, accounting approves or rejects.
 public interface IHolidayRequestRepository
 {
     Task<HolidayRequest?> GetAsync(Guid id);
@@ -24,7 +25,7 @@ public class HolidayRequestRepository(AppDataConnection db) : IHolidayRequestRep
     public Task<List<HolidayRequest>> GetWithStatusAsync(string status) =>
         db.GetTable<HolidayRequest>().Where(r => r.Status == status).OrderBy(r => r.StartDate).ToListAsync();
 
-    // Requests with one of the statuses that have at least one day from "from" to "to".
+    // Requests with one of the given statuses and at least one day between "from" and "to".
     public Task<List<HolidayRequest>> GetBetweenAsync(DateOnly from, DateOnly to, string[] statuses) =>
         db.GetTable<HolidayRequest>()
             .Where(r => r.StartDate <= to && r.EndDate >= from && statuses.Contains(r.Status))

@@ -1,15 +1,15 @@
 import { useId, useRef, type ComponentProps } from 'react'
 
 type Props = ComponentProps<'button'> & {
-  // The question in the box, e.g. "Withdraw this request?"
+  // The question in the dialog, e.g. "Withdraw this request?"
   question: string
-  // The text on the button in the box. Default: the same as the button itself.
+  // The confirm button's text. Default: the same as the button itself.
   confirmLabel?: string
 }
 
-// For buttons that can't be undone (Withdraw, Cancel, Reject, Remove): asks "Are you sure?" in a box first.
-// It uses the browser's own <dialog>, so Escape closes it and the keyboard focus moves into it by itself.
-// The button in the box sends the form with the same name and value as a normal submit button would.
+// A button for actions that can't be undone (Withdraw, Cancel, Reject, Remove): asks "Are you sure?" first.
+// The browser's own <dialog> takes care of Escape and keyboard focus.
+// The confirm button submits the form with the same name and value as a normal submit button.
 export function ConfirmButton({ question, confirmLabel, name, value, children, ...button }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const questionId = useId()

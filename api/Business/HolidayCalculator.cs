@@ -31,12 +31,12 @@ public static class HolidayCalculator
             var days = RuleService.ValueOn(rules, RuleNames.DaysEarnedPerMonth, date);
             weeks1To5 += days * weekHours / 5 / daysInMonth;
 
-            // Week 6 hours are for full time. Part time earns its share.
+            // The week 6 rule is in full-time hours. Part time earns a proportional share.
             var hours = RuleService.ValueOn(rules, RuleNames.Week6HoursEarnedPerMonth, date);
             week6 += hours * weekHours / FullTimeWeekHours / daysInMonth;
         }
 
-        // 4 decimals removes the tiny leftovers from dividing.
+        // Rounding to 4 decimals removes tiny leftovers from the division.
         return new EarnedHoliday(Math.Round(weeks1To5, 4), Math.Round(week6, 4));
     }
 
