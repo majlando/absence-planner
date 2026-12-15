@@ -71,6 +71,6 @@ The `README.md` in the root of the repo must have:
 - [x] Current state: what works, known bugs
 - [x] Links to the deployed system: the client and the API (preferably straight to Swagger)
 - [x] Testing strategy (TDD or TL)
-- [ ] The GitHub Project board, halfway and at the end
+- [x] The GitHub Project board, halfway and at the end
 - [x] Sustainability: Lighthouse before and after
 - [x] Further work: what we didn't do, but would have done with more time

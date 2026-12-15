@@ -177,7 +177,7 @@ A test checks that only health and login are open to everyone (`SecurityTests`).
 
 ## Current state
 
-Version `v1.1.0`. Milestones M0–M10 are done. Ideas for later are under [Further work](#further-work).
+Version `v1.2.0`. Milestones M0–M11 are done. Ideas for later are under [Further work](#further-work).
 
 ### What works
 
@@ -249,9 +249,9 @@ Big stories are split into an API issue and a page issue with the same story, e.
 
 ### At the end
 
-> **Placeholder:** screenshot of the board at the end (after M10 Polish).
+15 December 2026, after M11 Final Touches (`v1.2.0`). The picture shows M10 Polish and M11 Final Touches (10 issues), all done. M0–M9 are also done, so every column except Done is empty.
 
-<!-- ![Board at the end](docs/images/board-end.png) -->
+![Board at the end](docs/images/board-end.png)
 
 ## Sustainability
 
@@ -306,3 +306,5 @@ Other ideas:
 - **Login with the company's own system** (single sign-on)
 - **Log out other sessions** after a password change
 - **Smaller pages:** split the JavaScript per page, so the login page loads less code
+- **More help for accounting:** show the hours left afterwards and who else is away, next to each pending request
+- **Days next to hours:** show holiday in days and weeks too, the way people think about it
