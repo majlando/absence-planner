@@ -148,7 +148,7 @@ With `SEED_DEMO_DATA=true`, these logins are added, all with the password `DEMO_
 | `jens@businessesbjerg.com` | Employee | Part time (Monday–Thursday) from 2025. A holiday request and a transfer are waiting |
 | `peter@businessesbjerg.com` | Employee | Has left the company, so earns no more holiday |
 
-Mette, Anne, Lars and Jens also have holiday taken last year.
+Mette, Anne, Lars and Jens also have holiday already taken.
 
 The admin login isn't a demo user. It is always created from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`.
 
@@ -417,8 +417,6 @@ Version `v1.2.0`. All milestones are done.
 - Password reset.
 - Let the admin change rules from a start date.
 - Other absence (sick days, courses, parental leave) and an overview by department.
-- Load the JavaScript per page, so the login page is smaller.
-- Single sign-on with the company's own login.
 
 ## AI disclosure
 
