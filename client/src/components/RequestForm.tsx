@@ -89,16 +89,21 @@ export function RequestForm({ balances, date, result }: Props) {
           </label>
         </div>
 
-        {/* The cost, and what is wrong, before the request is sent */}
-        {check && <p>Cost: {check.hours.toFixed(2)} hours</p>}
+        {/* The cost and any warnings, before the request is sent. They change by themselves while the dates are
+            filled in, so aria-live makes a screen reader read them out. The box is always there, also when empty:
+            a screen reader only notices changes in a live box that already exists. */}
+        <div aria-live="polite">
+          {check && <p>Cost: {check.hours.toFixed(2)} hours</p>}
+          {check?.warnings.map((warning) => (
+            <p key={warning}>
+              <strong>Warning:</strong> {warning}
+            </p>
+          ))}
+        </div>
+        {/* What is wrong. role="alert" is read out by itself, so it stays outside the live box (or it is read twice). */}
         {[...(check?.errors ?? []), ...(cost?.errors ?? [])].map((error) => (
           <p role="alert" key={error}>
             {error}
-          </p>
-        ))}
-        {check?.warnings.map((warning) => (
-          <p key={warning}>
-            <strong>Warning:</strong> {warning}
           </p>
         ))}
 
