@@ -14,7 +14,7 @@ A holiday planner for Business Esbjerg. Employees ask for holiday, and accountin
 | Client | React, TypeScript, React Router, Vite. The API client is generated with swagger-typescript-api |
 | API | .NET 10 Web API, NSwag (Swagger), JWT login, Argon2id password hashing |
 | Database | PostgreSQL, through linq2db |
-| Tests | xUnit, Testcontainers, Vitest, Playwright |
+| Tests | xUnit, Vitest, Playwright |
 | Hosting | Docker Compose, nginx, Caddy (HTTPS), a Hetzner server, GitHub Actions (CI) |
 
 **Contents:** [What it does](#what-it-does) · [Screenshots](#screenshots) · [Run it locally](#run-it-locally) · [How it works](#how-it-works) · [Where to find things](#where-to-find-things) · [Development](#development) · [Security](#security) · [Testing](#testing) · [Workflow](#workflow) · [Sustainability](#sustainability) · [Current state](#current-state) · [Further work](#further-work) · [AI disclosure](#ai-disclosure)
@@ -89,17 +89,13 @@ docker compose down -v   # stop, and delete the database
 
 ### Demo users
 
-With `SEED_DEMO_DATA=true`, these logins are added, all with the password `DEMO_PASSWORD`. Like at Business Esbjerg, every person has their own login, and the accountant and the system owner have an extra login for that role.
+With `SEED_DEMO_DATA=true`, these logins are added, all with the password `DEMO_PASSWORD`. 
 
-| Login | Who |
-|---|---|
-| `anne@businessesbjerg.com` | Anne Jensen, employee |
-| `jens@businessesbjerg.com` | Jens Pedersen, employee, part time |
-| `peter@businessesbjerg.com` | Peter Christensen, has left the company |
-| `mette@businessesbjerg.com` | Mette Hansen, the accountant, as an employee |
-| `lars@businessesbjerg.com` | Lars Nielsen, the system owner, as an employee |
-| `accounting@businessesbjerg.com` | The accountant's login (Accounting) |
-| `ADMIN_EMAIL` from `.env` | The system owner's login (Admin) |
+| Login | Who        |
+|---|------------|
+| `anne@businessesbjerg.com` | Employee   |
+| `accounting@businessesbjerg.com` | Accounting |
+| `ADMIN_EMAIL` from `.env` | Admin      |
 
 ## How it works
 
