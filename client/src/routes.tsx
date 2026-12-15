@@ -5,7 +5,7 @@ import { EmployeePage, employeeAction, employeeLoader } from './pages/EmployeePa
 import { EmployeesPage, employeesLoader } from './pages/EmployeesPage.tsx'
 import { ErrorPage } from './pages/ErrorPage.tsx'
 import { HolidayOverviewPage, holidayOverviewLoader } from './pages/HolidayOverviewPage.tsx'
-import { HomePage, homeLoader } from './pages/HomePage.tsx'
+import { HomePage, homeAction, homeLoader } from './pages/HomePage.tsx'
 import { MyRequestsPage, myRequestsAction, myRequestsLoader } from './pages/MyRequestsPage.tsx'
 import { PendingRequestsPage, pendingRequestsAction, pendingRequestsLoader } from './pages/PendingRequestsPage.tsx'
 import { Layout, layoutLoader, logoutAction } from './components/Layout.tsx'
@@ -28,7 +28,7 @@ export const routes: RouteObject[] = [
     // An unknown address or a failing page shows the error page.
     errorElement: <ErrorPage />,
     children: [
-      { index: true, element: <HomePage />, loader: homeLoader },
+      { index: true, element: <HomePage />, loader: homeLoader, action: homeAction },
       { path: 'users', element: <UsersPage />, loader: usersLoader },
       { path: 'users/new', element: <UserFormPage />, loader: userFormLoader, action: userFormAction },
       { path: 'users/:id', element: <UserFormPage />, loader: userFormLoader, action: userFormAction },

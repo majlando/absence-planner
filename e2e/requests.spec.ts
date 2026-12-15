@@ -46,10 +46,9 @@ test('an employee requests holiday, accounting approves it, and the balance goes
   await expect(page.getByRole('status')).toHaveText('Saved')
   await page.getByRole('button', { name: 'Log out' }).click()
 
-  // The employee checks a one-day request, then sends it.
+  // The employee checks a one-day request on the home page, then sends it.
   await logIn(page, employee, 'first-password')
   await expect(page.getByRole('cell', { name: '40.00', exact: true }).first()).toBeVisible()
-  await page.getByRole('link', { name: 'My requests' }).click()
   const form = page.getByRole('form', { name: 'Request holiday' })
   await form.getByLabel('Account').selectOption('Weeks1To5') // the value: the text also shows the hours left
   await form.getByLabel('Start date').fill(holiday)
@@ -59,7 +58,8 @@ test('an employee requests holiday, accounting approves it, and the balance goes
   await expect(page.getByRole('cell', { name: '32.50', exact: true })).toBeVisible()
 
   await form.getByRole('button', { name: 'Send request' }).click()
-  await expect(page.getByRole('status')).toHaveText('Request sent')
+  await expect(page.getByRole('status')).toContainText('Request sent')
+  await page.getByRole('link', { name: 'My requests' }).click()
   await expect(page.getByRole('cell', { name: 'Pending', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Log out' }).click()
 

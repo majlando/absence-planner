@@ -1,10 +1,11 @@
-import { Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
-import { api, loaderError } from '../api/index.ts'
+import { Link, useActionData, useLoaderData, useSearchParams, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
+import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { BalanceResponse, RequestResponse } from '../api/ApiClient.ts'
 import { BalanceTable, usableNow } from '../components/BalanceTable.tsx'
 import { daysOffIn, monthFrom, today, type DayOff } from '../components/calendar.ts'
 import { MonthCalendar } from '../components/MonthCalendar.tsx'
 import { PageTitle } from '../components/PageTitle.tsx'
+import { RequestForm, type RequestResult } from '../components/RequestForm.tsx'
 
 // balances is null when no employment details are registered.
 // waiting is only for the accountant and system owner logins: holiday requests and transfers waiting for a decision.
@@ -45,8 +46,35 @@ export async function homeLoader({ request }: LoaderFunctionArgs): Promise<HomeD
   }
 }
 
+// The request form has two buttons: "Check cost" and "Send request". The "intent" button value says which one.
+export async function homeAction({ request }: ActionFunctionArgs): Promise<RequestResult> {
+  const form = await request.formData()
+  const newRequest = {
+    account: String(form.get('account')),
+    startDate: String(form.get('startDate')),
+    endDate: String(form.get('endDate')),
+  }
+  try {
+    if (form.get('intent') === 'send') {
+      await api.api.postApiRequests(newRequest)
+      return { errors: [], sent: true }
+    }
+    // "Check cost": nothing is saved.
+    const response = await api.api.postApiRequestsCheck(newRequest)
+    return { errors: [], account: newRequest.account, check: response.data }
+  } catch (failed) {
+    // 404 means no employment details are registered yet.
+    if (failed instanceof Response && failed.status === 404) return { errors: ['No employment registered'] }
+    return { errors: await errorMessages(failed) }
+  }
+}
+
 export function HomePage() {
   const { role, userId, balances, month, requests, daysOff, waiting } = useLoaderData() as HomeData
+  const result = useActionData() as RequestResult | undefined
+  // A day clicked in the calendar (?date=yyyy-mm-dd) fills in the form, until the request is sent.
+  const clicked = useSearchParams()[0].get('date') ?? undefined
+  const date = result?.sent ? undefined : clicked
 
   if (role !== 'Employee') {
     return (
@@ -100,8 +128,9 @@ export function HomePage() {
           </span>
         </p>
       </div>
-      {/* Then the calendar, where holiday is requested. The details per holiday year come last. */}
+      {/* Then the calendar and, right under it, the form to request holiday. The details per holiday year come last. */}
       <MonthCalendar month={month} userId={userId} requests={requests} daysOff={daysOff} />
+      <RequestForm balances={balances} date={date} requestCount={requests.length} result={result} />
       <h2>Holiday years</h2>
       <BalanceTable balances={balances} />
     </>
