@@ -16,34 +16,37 @@
   <a href="https://github.com/majlando/absence-planner/actions/workflows/ci.yml"><img src="https://github.com/majlando/absence-planner/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
 </p>
 
-## Contents
+<details open>
+<summary><strong>Table of Contents</strong></summary>
 
-- [What it does](#what-it-does)
-- [Built with](#built-with)
-- [Screenshots](#screenshots)
-- [Run it locally](#run-it-locally)
-  - [Demo users](#demo-users)
-- [How it works](#how-it-works)
-- [Where to find things](#where-to-find-things)
-- [Development](#development)
-- [Security](#security)
-  - [Logging in](#logging-in)
-  - [Passwords and secrets](#passwords-and-secrets)
-  - [Roles](#roles)
-  - [Who can call which endpoint](#who-can-call-which-endpoint)
-  - [Why these choices](#why-these-choices)
-  - [Try it yourself](#try-it-yourself)
-- [Testing](#testing)
-- [Sustainability](#sustainability)
-- [Workflow](#workflow)
-  - [Project board](#project-board)
-- [Current state](#current-state)
-  - [What works](#what-works)
-  - [Known bugs](#known-bugs)
-- [Further work](#further-work)
-  - [From the case, not built yet](#from-the-case-not-built-yet)
-  - [Other ideas](#other-ideas)
-- [AI disclosure](#ai-disclosure)
+1. [What it does](#what-it-does)
+2. [Built with](#built-with)
+3. [Screenshots](#screenshots)
+4. [Run it locally](#run-it-locally)
+   - [Demo users](#demo-users)
+5. [How it works](#how-it-works)
+6. [Where to find things](#where-to-find-things)
+7. [Development](#development)
+8. [Security](#security)
+   - [Logging in](#logging-in)
+   - [Passwords and secrets](#passwords-and-secrets)
+   - [Roles](#roles)
+   - [Who can call which endpoint](#who-can-call-which-endpoint)
+   - [Why these choices](#why-these-choices)
+   - [Try it yourself](#try-it-yourself)
+9. [Testing](#testing)
+10. [Sustainability](#sustainability)
+11. [Workflow](#workflow)
+    - [Project board](#project-board)
+12. [Current state](#current-state)
+    - [What works](#what-works)
+    - [Known bugs](#known-bugs)
+13. [Further work](#further-work)
+    - [From the case, not built yet](#from-the-case-not-built-yet)
+    - [Other ideas](#other-ideas)
+14. [AI disclosure](#ai-disclosure)
+
+</details>
 
 ## What it does
 
@@ -150,7 +153,8 @@ With `SEED_DEMO_DATA=true`, these logins are added, all with the password `DEMO_
 
 Mette, Anne, Lars and Jens also have holiday already taken.
 
-The admin login isn't a demo user. It is always created from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`.
+> [!NOTE]
+> The admin login isn't a demo user. It is always created from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`.
 
 ## How it works
 
@@ -270,8 +274,8 @@ A few extra rules:
 
 Every endpoint needs a login, unless it is marked `AllowAnonymous` (the fallback policy in [`Program.cs`](api/Api/Program.cs)). The role for each endpoint is set where it is defined, in `api/Api/*Endpoints.cs`.
 
-<details>
-<summary><strong>Show all endpoints</strong></summary>
+<details open>
+<summary><strong>All endpoints</strong></summary>
 
 | Endpoint | Who |
 |---|---|
@@ -393,7 +397,7 @@ Version `v1.2.0`. All milestones are done.
 - Asking for holiday shows the cost and the balance afterwards. Accounting approves or rejects.
 - Employees can withdraw a pending request, ask to cancel approved holiday, and ask to move up to 1 week to next year.
 - A printable month overview of everyone's holiday.
-- Public holidays and company days off are free. Works on a phone.
+- Public holidays and company days off are free.
 
 ### Known bugs
 
