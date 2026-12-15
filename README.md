@@ -76,7 +76,7 @@ cd client && npm install && npm run dev   # http://localhost:5173
 
 Regenerate the API client: `npm run gen:api` (API must be running).
 
-Database changes: add a new SQL file to `api/Data/Migrations/` with the next number, e.g. `0011_notes.sql`. It runs on startup.
+Database: all tables are in `api/Data/schema.sql`. It runs when the API starts and only makes the tables that aren't there yet. After changing a table, reset the local database with `docker compose down -v`.
 
 ## Security policies
 

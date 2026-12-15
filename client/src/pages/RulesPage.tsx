@@ -16,7 +16,7 @@ export async function rulesLoader() {
 
 // Sorts the rules by name, newest start date first.
 // For each name, the first row that has started (start date is today or before) is the current value.
-export function sortRules(rules: RuleResponse[], today: string) {
+function sortRules(rules: RuleResponse[], today: string) {
   const sorted = [...rules].sort((a, b) => a.name.localeCompare(b.name) || b.startDate.localeCompare(a.startDate))
   const found: string[] = []
   return sorted.map((rule) => {

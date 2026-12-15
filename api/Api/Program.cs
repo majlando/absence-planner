@@ -66,13 +66,11 @@ builder.Services.AddOpenApiDocument(doc =>
 
 var app = builder.Build();
 
-// Set up the database: run migrations, create the first admin and maybe add demo data.
-// Tests can turn this off with the setting Migrate=false.
-if (app.Configuration.GetValue("Migrate", true))
-{
-    await Migrator.RunAsync(connectionString);
+// Set up the database: make the tables, create the first admin and maybe add demo data.
+await Schema.CreateAsync(connectionString);
 
-    using var scope = app.Services.CreateScope();
+using (var scope = app.Services.CreateScope())
+{
     await scope.ServiceProvider.GetRequiredService<UserService>().CreateFirstAdminAsync(
         app.Configuration["ADMIN_EMAIL"] ?? throw new InvalidOperationException("Missing ADMIN_EMAIL"),
         app.Configuration["ADMIN_PASSWORD"] ?? throw new InvalidOperationException("Missing ADMIN_PASSWORD"));
