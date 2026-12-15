@@ -191,28 +191,6 @@ sequenceDiagram
     A-->>C: The user's holiday requests
 ```
 
-### Try it yourself
-
-**In Swagger:** call `POST /api/auth/login`, copy the token and paste it in **Authorize**. Every call after that sends the token.
-
-**With `curl`** (start everything with `docker compose up` first):
-
-```sh
-# Without a token: 401 Unauthorized
-curl -i http://localhost:8080/api/requests/mine
-
-# Log in. The answer is {"token": "..."}
-curl -X POST http://localhost:8080/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email": "admin@businessesbjerg.com", "password": "your ADMIN_PASSWORD"}'
-
-# With the token: 200 OK and your holiday requests
-curl -i http://localhost:8080/api/requests/mine \
-  -H "Authorization: Bearer <paste the token here>"
-```
-
-With the demo data, log in as `anne@businessesbjerg.com` (an employee) and call `GET /api/requests/pending` the same way. Only Accounting and Admin may see it, so you get `403 Forbidden`.
-
 ### Passwords and secrets
 
 - Passwords are **hashed with Argon2id** and a random salt ([`Passwords.cs`](api/Business/Passwords.cs)). The password itself is never stored.
@@ -266,6 +244,30 @@ Every endpoint needs a login, unless it is marked `AllowAnonymous` (the fallback
 | User check | The database, on every request | Trusting the token until it expires | Deactivated users are stopped at once, for one database lookup per request |
 | Password guessing | Lock for 15 minutes after 5 wrong | No limit, CAPTCHA | Stops guessing without bothering normal users |
 | Transport | HTTPS (Caddy) | Plain HTTP | Passwords and tokens are encrypted on the network |
+
+### Try it yourself
+
+**In Swagger:** call `POST /api/auth/login`, copy the token and paste it in **Authorize**. Every call after that sends the token.
+
+**With `curl`:** start everything with `SEED_DEMO_DATA=true` in `.env`, then:
+
+```sh
+# Without a token: 401 Unauthorized
+curl -i http://localhost:8080/api/requests/mine
+
+# Log in as Anne, an employee. The answer is {"token": "..."}
+curl -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "anne@businessesbjerg.com", "password": "your DEMO_PASSWORD"}'
+
+# With the token: 200 OK and Anne's holiday requests
+curl -i http://localhost:8080/api/requests/mine \
+  -H "Authorization: Bearer <paste the token here>"
+
+# Pending requests are only for Accounting and Admin: 403 Forbidden
+curl -i http://localhost:8080/api/requests/pending \
+  -H "Authorization: Bearer <paste the token here>"
+```
 
 ## Testing
 
@@ -331,7 +333,7 @@ What I changed:
 
 ## Current state
 
-Version `v1.2.0`. Everything planned is done.
+Version `v1.2.0`. All milestones are done. Three things from [the case](docs/case.md) are not built yet: holiday debt, the balance on a future date, and keeping the days left when a work schedule changes (see [Further work](#further-work)).
 
 **What works:**
 
@@ -356,6 +358,7 @@ What I would add with more time:
 
 - **Holiday debt:** borrow up to 1 week, as long as the balance is back to 0 by 31 August.
 - **Balance on a future date:** "how much could I take if I wait until December?"
+- **Keep the days left when a schedule changes:** today the hours left stay the same. The case asks for the days left to stay the same, with the hours recalculated for the new working day.
 - **Days next to hours:** show holiday in days and weeks, not only hours.
 - **Password reset** for users who forgot their password.
 - **Change rules from the page:** the admin adds a new value from a start date.
