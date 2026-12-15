@@ -16,7 +16,7 @@
   <a href="https://github.com/majlando/absence-planner/actions/workflows/ci.yml"><img src="https://github.com/majlando/absence-planner/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
 </p>
 
-<details open>
+<details closed>
 <summary><strong>Table of Contents</strong></summary>
 
 1. [What it does](#what-it-does)
@@ -401,7 +401,9 @@ Version `v1.2.0`. All milestones are done.
 
 ### Known bugs
 
-- Changing your password doesn't log out other sessions. Their tokens work until they expire (at most 8 hours).
+- **Approved holiday isn't recalculated.** The cost is worked out once, when the holiday is approved. If the employee's schedule changes or the day becomes a company day off later, they are still charged the old hours. Accounting has to fix it by hand with a correction.
+- **Anyone can lock someone else out.** Typing a wrong password 5 times locks the login for 15 minutes, so anyone who knows a colleague's email can lock them out. The lock also shows which emails have an account, and restarting the API forgets every lock.
+- **Changing your password doesn't log you out elsewhere.** If you are logged in on another device, that login keeps working for up to 8 hours.
 
 ## Further work
 
