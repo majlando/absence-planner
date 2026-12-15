@@ -1,4 +1,4 @@
-import { Form, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs } from 'react-router'
+import { Form, Link, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs } from 'react-router'
 import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { RequestResponse, TransferResponse } from '../api/ApiClient.ts'
 import { accountLabel, holidayYearLabel } from '../components/BalanceTable.tsx'
@@ -117,7 +117,10 @@ export function PendingRequestsPage() {
             <tbody>
               {requests.map((r) => (
                 <tr key={r.id}>
-                  <td>{r.name}</td>
+                  <td>
+                    {/* To the employee page, e.g. to see the balance before deciding */}
+                    <Link to={`/employees/${r.userId}`}>{r.name}</Link>
+                  </td>
                   <td>{r.status === 'CancelRequested' ? 'Cancel holiday' : 'Holiday'}</td>
                   <td>{accountLabel(r.account)}</td>
                   <td>{formatDate(r.startDate)}</td>
@@ -154,7 +157,9 @@ export function PendingRequestsPage() {
             <tbody>
               {transfers.map((t) => (
                 <tr key={t.id}>
-                  <td>{t.name}</td>
+                  <td>
+                    <Link to={`/employees/${t.userId}`}>{t.name}</Link>
+                  </td>
                   <td>{holidayYearLabel('Weeks1To5', t.periodStart)}</td>
                   <td className="num">{t.hours.toFixed(2)}</td>
                   <td>
