@@ -17,7 +17,7 @@ public class HolidayEntryRepository(AppDataConnection db) : IHolidayEntryReposit
 {
     public Task AddAsync(HolidayEntry entry) => db.InsertAsync(entry);
 
-    // Does nothing if the month is already there, e.g. when two requests add it at the same time (migration 0006).
+    // Does nothing if the month is already there, e.g. when two requests add it at the same time (the index holiday_entries_earned_once in schema.sql).
     public Task AddEarnedAsync(HolidayEntry entry) => db.ExecuteAsync(
         """
         INSERT INTO holiday_entries (id, user_id, account, period_start, date, type, hours)

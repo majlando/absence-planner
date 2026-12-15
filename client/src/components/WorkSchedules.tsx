@@ -13,7 +13,7 @@ export const weekdays = [
 ] as const
 
 // Hours in a whole week, e.g. 37 for the default schedule.
-export function weekHours(schedule: ScheduleResponse) {
+function weekHours(schedule: ScheduleResponse) {
   return weekdays.reduce((sum, day) => sum + schedule[day.key], 0)
 }
 
