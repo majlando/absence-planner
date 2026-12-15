@@ -39,10 +39,10 @@ export function LoginPage() {
       {result && <p role="alert">{result.error}</p>}
       <Form method="post">
         <label>
-          Email <input name="email" type="email" autoComplete="username" required />
+          Email <input name="email" type="email" required />
         </label>
         <label>
-          Password <input name="password" type="password" autoComplete="current-password" required />
+          Password <input name="password" type="password" required />
         </label>
         <button type="submit" disabled={busy}>
           {busy ? 'Logging in…' : 'Log in'}
