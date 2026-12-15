@@ -355,8 +355,6 @@ A smaller, faster page uses less energy and less data. I measured the login page
 | First Contentful Paint | 2.6 s | 1.5 s | Until the first text or image shows |
 | Largest Contentful Paint | 2.7 s | 1.7 s | Until the main content shows |
 | Speed Index | 2.6 s | 1.5 s | How fast the page fills in |
-| Total Blocking Time | 0 ms | 0 ms | How long the page can't respond to clicks |
-| Cumulative Layout Shift | 0 | 0 | How much the page jumps around while loading |
 
 What I changed:
 
