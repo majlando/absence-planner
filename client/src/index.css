@@ -74,7 +74,8 @@ a {
   color: #fff;
 }
 
-.bar {
+/* The bar's content lines up with the page content below it */
+.topbar-inner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
