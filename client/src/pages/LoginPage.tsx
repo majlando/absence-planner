@@ -1,5 +1,7 @@
 import { Form, redirect, useActionData, useNavigation, type ActionFunctionArgs } from 'react-router'
 import { api, saveToken } from '../api/index.ts'
+import { PageTitle } from '../components/PageTitle.tsx'
+import { TopBar } from '../components/TopBar.tsx'
 
 // Runs when the form is sent.
 export async function loginAction({ request }: ActionFunctionArgs) {
@@ -26,26 +28,24 @@ export function LoginPage() {
   const busy = useNavigation().state === 'submitting'
 
   return (
-    <main>
-      <header>
-        <strong className="brand">
-          <img src="/favicon.svg" alt="" width="24" height="24" />
-          Absence Planner
-        </strong>
-      </header>
-      <h1>Log in</h1>
-      {result && <p role="alert">{result.error}</p>}
-      <Form method="post">
-        <label>
-          Email <input name="email" type="email" required />
-        </label>
-        <label>
-          Password <input name="password" type="password" required />
-        </label>
-        <button type="submit" disabled={busy}>
-          {busy ? 'Logging in…' : 'Log in'}
-        </button>
-      </Form>
-    </main>
+    <>
+      <TopBar />
+      <main>
+        <PageTitle text="Log in" />
+        <h1>Log in</h1>
+        {result && <p role="alert">{result.error}</p>}
+        <Form method="post">
+          <label>
+            Email <input name="email" type="email" required />
+          </label>
+          <label>
+            Password <input name="password" type="password" required />
+          </label>
+          <button type="submit" disabled={busy}>
+            {busy ? 'Logging in…' : 'Log in'}
+          </button>
+        </Form>
+      </main>
+    </>
   )
 }

@@ -1,5 +1,6 @@
 import { Form, Link, useActionData, useNavigation, type ActionFunctionArgs } from 'react-router'
 import { api, errorMessages } from '../api/index.ts'
+import { PageTitle } from '../components/PageTitle.tsx'
 
 export async function passwordAction({ request }: ActionFunctionArgs) {
   const form = await request.formData()
@@ -21,6 +22,7 @@ export function PasswordPage() {
 
   return (
     <>
+      <PageTitle text="Change password" />
       <h1>Change password</h1>
       {result?.done && <p role="status">Your password is changed</p>}
       {result?.errors.map((error) => (
@@ -30,10 +32,10 @@ export function PasswordPage() {
       ))}
       <Form method="post">
         <label>
-          Old password <input name="oldPassword" type="password" required />
+          Old password <input name="oldPassword" type="password" autoComplete="current-password" required />
         </label>
         <label>
-          New password <input name="newPassword" type="password" minLength={8} required />
+          New password <input name="newPassword" type="password" autoComplete="new-password" minLength={8} required />
         </label>
         <button type="submit" disabled={busy}>
           Save

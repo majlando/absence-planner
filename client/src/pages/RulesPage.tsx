@@ -2,6 +2,7 @@ import { useLoaderData } from 'react-router'
 import { api, loaderError } from '../api/index.ts'
 import type { RuleResponse } from '../api/ApiClient.ts'
 import { formatDate, today } from '../components/calendar.ts'
+import { PageTitle } from '../components/PageTitle.tsx'
 
 // Only admins may see this page. Others are sent to the home page.
 export async function rulesLoader() {
@@ -30,33 +31,36 @@ export function RulesPage() {
 
   return (
     <>
+      <PageTitle text="Rules" />
       <h1>Rules</h1>
       <p>A changed rule gets a new row with a new start date. Old rows are kept as history.</p>
-      <table>
-        <thead>
-          <tr>
-            <th>Rule</th>
-            <th>Value</th>
-            <th className="nowrap">Start date</th>
-            <th>Current</th>
-            <th>What it means</th>
-          </tr>
-        </thead>
-        <tbody>
-          {sortRules(rules, today()).map((rule) => (
-            <tr key={rule.id}>
-              <td>{rule.label}</td>
-              <td className="nowrap">
-                {/* "1 month", not "1 months" */}
-                {rule.value} {rule.value === 1 ? rule.unit.replace(/s$/, '') : rule.unit}
-              </td>
-              <td className="nowrap">{formatDate(rule.startDate)}</td>
-              <td>{rule.current ? 'Yes' : ''}</td>
-              <td>{rule.explanation}</td>
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Rule</th>
+              <th>Value</th>
+              <th>Start date</th>
+              <th>Current</th>
+              <th>What it means</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {sortRules(rules, today()).map((rule) => (
+              <tr key={rule.id}>
+                <td>{rule.label}</td>
+                <td>
+                  {/* "1 month", not "1 months" */}
+                  {rule.value} {rule.value === 1 ? rule.unit.replace(/s$/, '') : rule.unit}
+                </td>
+                <td>{formatDate(rule.startDate)}</td>
+                <td>{rule.current ? 'Yes' : ''}</td>
+                <td className="wrap">{rule.explanation}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   )
 }

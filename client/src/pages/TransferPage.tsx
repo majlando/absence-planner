@@ -3,6 +3,7 @@ import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { BalanceResponse, TransferResponse } from '../api/ApiClient.ts'
 import { holidayYearLabel } from '../components/BalanceTable.tsx'
 import { StatusLabel } from '../components/StatusLabel.tsx'
+import { PageTitle } from '../components/PageTitle.tsx'
 
 type TransferData = { years: BalanceResponse[]; transfers: TransferResponse[] }
 
@@ -39,12 +40,13 @@ export function TransferPage() {
 
   return (
     <>
+      <PageTitle text="Transfer holiday" />
       <h1>Transfer holiday</h1>
       <p>
         You can ask to move up to 1 week of weeks 1–5 holiday to the next holiday year. Accounting approves or
         rejects it.
       </p>
-      {result?.sent && <p role="status">Transfer sent</p>}
+      {result?.sent && <p role="status">Transfer requested</p>}
       {result?.errors.map((error) => (
         <p role="alert" key={error}>
           {error}
@@ -55,21 +57,23 @@ export function TransferPage() {
         <p>No weeks 1–5 holiday left to transfer</p>
       ) : (
         <Form method="post" aria-label="Transfer holiday" key={transfers.length}>
-          <label>
-            From holiday year{' '}
-            <select name="periodStart">
-              {years.map((y) => (
-                <option key={y.periodStart} value={y.periodStart}>
-                  {holidayYearLabel(y.account, y.periodStart)} ({y.remaining.toFixed(2)} hours left)
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Hours <input name="hours" type="number" step="0.01" min="0.01" required />
-          </label>
+          <div className="row">
+            <label>
+              From holiday year{' '}
+              <select name="periodStart">
+                {years.map((y) => (
+                  <option key={y.periodStart} value={y.periodStart}>
+                    {holidayYearLabel(y.account, y.periodStart)} ({y.remaining.toFixed(2)} hours left)
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Hours <input name="hours" type="number" step="0.01" min="0.01" required />
+            </label>
+          </div>
           <button type="submit" disabled={busy}>
-            Ask
+            Request transfer
           </button>
         </Form>
       )}
@@ -78,28 +82,30 @@ export function TransferPage() {
       {transfers.length === 0 ? (
         <p>No transfers yet</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>From holiday year</th>
-              <th className="num">Hours</th>
-              <th>Status</th>
-              <th>Comment</th>
-            </tr>
-          </thead>
-          <tbody>
-            {transfers.map((t) => (
-              <tr key={t.id}>
-                <td>{holidayYearLabel('Weeks1To5', t.periodStart)}</td>
-                <td className="num">{t.hours.toFixed(2)}</td>
-                <td>
-                  <StatusLabel status={t.status} />
-                </td>
-                <td>{t.comment}</td>
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>From holiday year</th>
+                <th className="num">Hours</th>
+                <th>Status</th>
+                <th>Comment</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {transfers.map((t) => (
+                <tr key={t.id}>
+                  <td>{holidayYearLabel('Weeks1To5', t.periodStart)}</td>
+                  <td className="num">{t.hours.toFixed(2)}</td>
+                  <td>
+                    <StatusLabel status={t.status} />
+                  </td>
+                  <td className="wrap">{t.comment}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   )

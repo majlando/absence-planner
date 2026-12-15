@@ -13,7 +13,7 @@ export function MonthCalendar({ month, userId, requests, daysOff }: Props) {
 
   return (
     <>
-      <h2>My calendar {monthName(month)}</h2>
+      <h2>{monthName(month)}</h2>
       <p className="pager">
         <Link to={`/?month=${addMonths(month, -1)}`}>← Previous month</Link>
         <Link to={`/?month=${addMonths(month, 1)}`}>Next month →</Link>
@@ -34,9 +34,9 @@ export function MonthCalendar({ month, userId, requests, daysOff }: Props) {
                   if (!day) return <td key={i} className="off"></td>
 
                   const status = isOff(day) ? undefined : statusOn(requests, userId, day)
-                  // A work day without holiday: click it to request holiday from that day.
-                  const canRequest = !isOff(day) && !status
-                  // A holiday day fills the whole box: navy when approved, striped when pending. Today has a ring.
+                  // A work day from today on without holiday: click it to fill in the request form under the calendar.
+                  const canRequest = !isOff(day) && !status && day >= today()
+                  // A holiday day fills the whole box: navy when approved, ochre when pending. Today has a ring.
                   const className = [
                     isOff(day) && 'off',
                     status === 'Approved' && 'approved',
@@ -46,9 +46,9 @@ export function MonthCalendar({ month, userId, requests, daysOff }: Props) {
                     .filter(Boolean)
                     .join(' ')
                   return (
-                    <td key={day} className={className || undefined} title={status ? `${formatDate(day)}: ${status}` : dayOffName(daysOff, day)}>
+                    <td key={day} className={className || undefined}>
                       {canRequest ? (
-                        <Link to={`/requests?date=${day}`} title={`Request holiday on ${formatDate(day)}`}>
+                        <Link to={`/?month=${month}&date=${day}`} title={`Request holiday from ${formatDate(day)}`}>
                           {Number(day.slice(8))}
                         </Link>
                       ) : (
@@ -56,6 +56,8 @@ export function MonthCalendar({ month, userId, requests, daysOff }: Props) {
                       )}
                       {status === 'Approved' && <small>Holiday</small>}
                       {status === 'Pending' && <small>Pending</small>}
+                      {/* e.g. "Christmas Day". Written in the box, so it can be seen on a phone too. */}
+                      {dayOffName(daysOff, day) && <small>{dayOffName(daysOff, day)}</small>}
                     </td>
                   )
                 })}

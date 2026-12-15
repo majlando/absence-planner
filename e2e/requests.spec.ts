@@ -46,20 +46,19 @@ test('an employee requests holiday, accounting approves it, and the balance goes
   await expect(page.getByRole('status')).toHaveText('Saved')
   await page.getByRole('button', { name: 'Log out' }).click()
 
-  // The employee checks a one-day request, then sends it.
+  // The employee fills in a one-day request on the home page, sees the cost, then sends it.
   await logIn(page, employee, 'first-password')
   await expect(page.getByRole('cell', { name: '40.00', exact: true }).first()).toBeVisible()
-  await page.getByRole('link', { name: 'My requests' }).click()
   const form = page.getByRole('form', { name: 'Request holiday' })
   await form.getByLabel('Account').selectOption('Weeks1To5') // the value: the text also shows the hours left
   await form.getByLabel('Start date').fill(holiday)
   await form.getByLabel('End date').fill(holiday)
-  await form.getByRole('button', { name: 'Check' }).click()
   await expect(page.getByText('Cost: 7.50 hours')).toBeVisible()
   await expect(page.getByRole('cell', { name: '32.50', exact: true })).toBeVisible()
 
-  await form.getByRole('button', { name: 'Send' }).click()
-  await expect(page.getByRole('status')).toHaveText('Request sent')
+  await form.getByRole('button', { name: 'Send request' }).click()
+  await expect(page.getByRole('status')).toContainText('Request sent')
+  await page.getByRole('link', { name: 'My requests' }).click()
   await expect(page.getByRole('cell', { name: 'Pending', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Log out' }).click()
 
@@ -67,6 +66,10 @@ test('an employee requests holiday, accounting approves it, and the balance goes
   await logIn(page, process.env.ADMIN_EMAIL!, process.env.ADMIN_PASSWORD!)
   await page.getByRole('link', { name: 'Pending requests' }).click()
   const row = page.getByRole('row').filter({ hasText: name })
+  // Enter in the comment field must do nothing: someone typing a reason to reject would approve by mistake.
+  // If Enter approved, the request would be approved with this comment, and the steps below would fail.
+  await row.getByLabel('Comment').fill('Not enough staff')
+  await row.getByLabel('Comment').press('Enter')
   await row.getByLabel('Comment').fill('Enjoy')
   await row.getByRole('button', { name: 'Approve' }).click()
   await expect(page.getByRole('row').filter({ hasText: name })).toHaveCount(0)

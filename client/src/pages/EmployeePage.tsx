@@ -1,8 +1,10 @@
+import { useEffect, useRef } from 'react'
 import { Form, redirect, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
 import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { BalanceResponse, EmployeeDetailsResponse, EmployeeResponse } from '../api/ApiClient.ts'
 import { accounts, BalanceTable } from '../components/BalanceTable.tsx'
-import { EmploymentDetails, weekdays } from '../components/EmploymentDetails.tsx'
+import { PageTitle } from '../components/PageTitle.tsx'
+import { weekdays, WorkSchedules } from '../components/WorkSchedules.tsx'
 
 // One user's employment details, for accounting and admins (/employees/:id).
 // details is null when the user has no employment details yet. Then balances is empty.
@@ -23,16 +25,20 @@ export async function employeeLoader({ params }: LoaderFunctionArgs) {
   }
 }
 
+// What the action returns. intent says which form was sent, so the message can be shown under that form.
+type ActionResult = { intent: string; errors: string[]; done?: boolean }
+
 // The page has three forms. The "intent" button value says which one was sent.
-export async function employeeAction({ params, request }: ActionFunctionArgs) {
+export async function employeeAction({ params, request }: ActionFunctionArgs): Promise<ActionResult> {
   const form = await request.formData()
   const userId = params.id!
+  const intent = String(form.get('intent'))
   const startDate = String(form.get('startDate'))
   try {
-    if (form.get('intent') === 'details') {
+    if (intent === 'details') {
       const endDate = String(form.get('endDate')) || null // empty field = no end date
       await api.api.putApiEmployees(userId, { name: String(form.get('name')), startDate, endDate })
-    } else if (form.get('intent') === 'schedule') {
+    } else if (intent === 'schedule') {
       await api.api.postApiEmployeesSchedules(userId, {
         startDate,
         monday: Number(form.get('monday')),
@@ -50,65 +56,84 @@ export async function employeeAction({ params, request }: ActionFunctionArgs) {
       })
     }
   } catch (failed) {
-    return { errors: await errorMessages(failed) }
+    return { intent, errors: await errorMessages(failed) }
   }
-  return { errors: [], done: true }
+  return { intent, errors: [], done: true }
+}
+
+// "Saved" or the errors, shown under the form that was sent. At the top of this long page they would be out of view.
+function Messages({ result, intent }: { result: ActionResult | undefined; intent: string }) {
+  if (result?.intent !== intent) return null
+  return (
+    <>
+      {result.done && <p role="status">Saved</p>}
+      {result.errors.map((error) => (
+        <p role="alert" key={error}>
+          {error}
+        </p>
+      ))}
+    </>
+  )
 }
 
 export function EmployeePage() {
   const { employee, details, balances } = useLoaderData() as EmployeeData
-  const result = useActionData() as { errors: string[]; done?: boolean } | undefined
+  const result = useActionData() as ActionResult | undefined
   // True while a form is being sent, so a double-click can't send it twice.
   const busy = useNavigation().state === 'submitting'
+
+  // After a schedule or a balance entry is saved, its form is emptied, so it can't be added twice by mistake.
+  // If saving fails, the form keeps what was typed, so it can be fixed.
+  const scheduleForm = useRef<HTMLFormElement>(null)
+  const entryForm = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    if (!result?.done) return
+    if (result.intent === 'schedule') scheduleForm.current?.reset()
+    if (result.intent === 'entry') entryForm.current?.reset()
+  }, [result])
 
   // The new schedule form starts with the newest schedule, so only the changes need typing.
   const newest = details?.schedules.at(-1)
 
   return (
     <>
+      <PageTitle text={employee.name ?? 'New employee'} />
       <h1>{employee.name ?? 'New employee'}</h1>
       <p>{employee.email}</p>
-      {result?.done && <p role="status">Saved</p>}
-      {result?.errors.map((error) => (
-        <p role="alert" key={error}>
-          {error}
-        </p>
-      ))}
 
-      {details ? <EmploymentDetails details={details} /> : <p>No employment registered</p>}
-      {details && (
-        <>
-          <h2>Holiday balances</h2>
-          <BalanceTable balances={balances} />
-        </>
-      )}
-
+      {/* Each part of the page: what is saved now, then the form that changes it. */}
       <h2>Employment details</h2>
+      {!details && <p>No employment registered. Fill in the details to register it.</p>}
       <Form method="post" aria-label="Employment details">
-        <label>
-          Name <input name="name" defaultValue={details?.name} required />
-        </label>
-        <label>
-          Start date <input name="startDate" type="date" defaultValue={details?.startDate} required />
-        </label>
-        <label>
-          End date <input name="endDate" type="date" defaultValue={details?.endDate ?? ''} />
-        </label>
+        <div className="row">
+          <label>
+            Name <input name="name" defaultValue={details?.name} required />
+          </label>
+          <label>
+            Start date <input name="startDate" type="date" defaultValue={details?.startDate} required />
+          </label>
+          <label>
+            End date <input name="endDate" type="date" defaultValue={details?.endDate ?? ''} />
+          </label>
+        </div>
         <button type="submit" name="intent" value="details" disabled={busy}>
           Save
         </button>
       </Form>
+      <Messages result={result} intent="details" />
 
       {/* A schedule or a balance entry needs employment details first. */}
       {details && (
         <>
-          <h2>New work schedule</h2>
-          <Form method="post" aria-label="New work schedule">
-            <label>
-              Start date <input name="startDate" type="date" required />
-            </label>
-            {/* Monday to Friday side by side, like a week. */}
-            <div className="weekdays">
+          <h2>Work schedules</h2>
+          <WorkSchedules schedules={details.schedules} />
+          <h3>New work schedule</h3>
+          <Form method="post" aria-label="New work schedule" ref={scheduleForm}>
+            {/* The start date, then Monday to Friday side by side, like a week. */}
+            <div className="row">
+              <label>
+                Start date <input name="startDate" type="date" required />
+              </label>
               {weekdays.map((day) => (
                 <label key={day.key}>
                   {day.label}{' '}
@@ -120,37 +145,43 @@ export function EmployeePage() {
               Add schedule
             </button>
           </Form>
+          <Messages result={result} intent="schedule" />
 
-          <h2>Opening balance or correction</h2>
+          <h2>Holiday balances</h2>
+          <BalanceTable balances={balances} />
+          <h3>Opening balance or correction</h3>
           <p>In hours. A negative number removes holiday. The date decides the holiday year.</p>
-          <Form method="post" aria-label="Opening balance or correction">
-            <label>
-              Account{' '}
-              <select name="account">
-                {accounts.map((a) => (
-                  <option key={a.key} value={a.key}>
-                    {a.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Type{' '}
-              <select name="type">
-                <option value="Opening">Opening balance</option>
-                <option value="Correction">Correction</option>
-              </select>
-            </label>
-            <label>
-              Date <input name="date" type="date" required />
-            </label>
-            <label>
-              Hours <input name="hours" type="number" step={0.01} required />
-            </label>
+          <Form method="post" aria-label="Opening balance or correction" ref={entryForm}>
+            <div className="row">
+              <label>
+                Account{' '}
+                <select name="account">
+                  {accounts.map((a) => (
+                    <option key={a.key} value={a.key}>
+                      {a.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Type{' '}
+                <select name="type">
+                  <option value="Opening">Opening balance</option>
+                  <option value="Correction">Correction</option>
+                </select>
+              </label>
+              <label>
+                Date <input name="date" type="date" required />
+              </label>
+              <label>
+                Hours <input name="hours" type="number" step={0.01} required />
+              </label>
+            </div>
             <button type="submit" name="intent" value="entry" disabled={busy}>
               Add
             </button>
           </Form>
+          <Messages result={result} intent="entry" />
         </>
       )}
     </>

@@ -29,6 +29,7 @@ test('not logged in is sent to the login page', async () => {
 
   // Assert
   expect(await screen.findByRole('heading', { name: 'Log in' })).toBeDefined()
+  expect(document.title).toBe('Log in | Absence Planner')
 })
 
 test('a server error shows the error page, not the login page', async () => {
@@ -40,6 +41,7 @@ test('a server error shows the error page, not the login page', async () => {
 
   // Assert
   expect(await screen.findByRole('heading', { name: 'Something went wrong' })).toBeDefined()
+  expect(document.title).toBe('Something went wrong | Absence Planner')
 })
 
 test('wrong password shows an error', async () => {

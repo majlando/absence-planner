@@ -3,6 +3,7 @@ import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { DayOffResponse } from '../api/ApiClient.ts'
 import { ConfirmButton } from '../components/ConfirmButton.tsx'
 import { formatDate } from '../components/calendar.ts'
+import { PageTitle } from '../components/PageTitle.tsx'
 
 // The year comes from the address, e.g. /calendar?year=2027. Default is this year.
 export async function calendarLoader({ request }: LoaderFunctionArgs) {
@@ -42,65 +43,70 @@ export function CalendarPage() {
 
   return (
     <>
+      <PageTitle text={`Calendar ${year}`} />
       <h1>Calendar {year}</h1>
-      <p className="pager">
-        <Link to={`/calendar?year=${year - 1}`}>← Previous year</Link>
-        <Link to={`/calendar?year=${year + 1}`}>Next year →</Link>
-      </p>
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Name</th>
-            <th>Type</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {days.map((day) => (
-            <tr key={day.date}>
-              <td>{formatDate(day.date)}</td>
-              <td>{day.name}</td>
-              <td>{day.companyDayId ? 'Company day off' : 'Public holiday'}</td>
-              <td>
-                {day.companyDayId && (
-                  <Form method="post">
-                    <input type="hidden" name="id" value={day.companyDayId} />
-                    <ConfirmButton
-                      question={`Remove ${day.name}?`}
-                      name="intent"
-                      value="remove"
-                      disabled={busy}
-                      className="secondary"
-                      aria-label={`Remove ${day.name}`}
-                    >
-                      Remove
-                    </ConfirmButton>
-                  </Form>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <h2>Add company day off</h2>
-      <Form method="post">
-        <label>
-          Date <input name="date" type="date" required />
-        </label>
-        <label>
-          Name <input name="name" required />
-        </label>
-        <button type="submit" name="intent" value="add" disabled={busy}>
-          Add
-        </button>
-      </Form>
       {result?.errors.map((error) => (
         <p role="alert" key={error}>
           {error}
         </p>
       ))}
+      <p className="pager">
+        <Link to={`/calendar?year=${year - 1}`}>← Previous year</Link>
+        <Link to={`/calendar?year=${year + 1}`}>Next year →</Link>
+      </p>
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Name</th>
+              <th>Type</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {days.map((day) => (
+              <tr key={day.date}>
+                <td>{formatDate(day.date)}</td>
+                <td>{day.name}</td>
+                <td>{day.companyDayId ? 'Company day off' : 'Public holiday'}</td>
+                <td>
+                  {day.companyDayId && (
+                    <Form method="post">
+                      <input type="hidden" name="id" value={day.companyDayId} />
+                      <ConfirmButton
+                        question={`Remove ${day.name}?`}
+                        name="intent"
+                        value="remove"
+                        disabled={busy}
+                        className="secondary"
+                        aria-label={`Remove ${day.name}`}
+                      >
+                        Remove
+                      </ConfirmButton>
+                    </Form>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Add company day off</h2>
+      <Form method="post">
+        <div className="row">
+          <label>
+            Date <input name="date" type="date" required />
+          </label>
+          <label>
+            Name <input name="name" required />
+          </label>
+        </div>
+        <button type="submit" name="intent" value="add" disabled={busy}>
+          Add
+        </button>
+      </Form>
     </>
   )
 }

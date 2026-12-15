@@ -6,6 +6,34 @@ Holiday planning for Business Esbjerg. Employees apply for holiday, and accounti
 - `client/` – React client: `src/pages` (one file per page), `src/components` (shared parts), `src/api` (generated API client)
 - `e2e/` – Playwright tests
 
+## Screenshots
+
+With the demo data (see [Running](#running)).
+
+The home page of an employee: the hours they can use now, and their own holiday in a month calendar.
+
+![Home page with the hours left and a month calendar](docs/images/screenshot-home.png)
+
+Requesting holiday: click a day in the calendar. The cost and the balance afterwards show up under it, before the request is sent.
+
+![The request form with the cost of one day](docs/images/screenshot-request.png)
+
+The holiday overview: everyone's holiday in a month, and how many are away each day.
+
+![Holiday overview for February 2027 with two approved holidays](docs/images/screenshot-overview.png)
+
+Pending requests: accounting approves or rejects holiday, requests to cancel holiday, and transfers.
+
+![Pending requests with Approve and Reject buttons](docs/images/screenshot-pending.png)
+
+An employee's page, for accounting: employment details, work schedules (here from full time to 30 hours a week), and holiday balances with opening balances and corrections.
+
+![Employee page with employment details, work schedules and holiday balances](docs/images/screenshot-employee.png)
+
+On a phone:
+
+![The home page on a phone](docs/images/screenshot-phone.png)
+
 ## Running
 
 ```sh
@@ -160,17 +188,19 @@ Version `v1.1.0`. Milestones M0–M10 are done. Ideas for later are under [Furth
 - Accounting: register employees with start date, work schedule (hours Monday–Friday). Changing the start or end date, or adding a schedule that starts in the past, calculates the earned holiday again
 - Employees: see their own details on "My profile"
 - Holiday balances: holiday is earned each month, shown in hours per account and holiday year. Everyone sees their own on the home page, accounting sees everyone's on "Balances"
-- My calendar: on the home page, the employee's own holiday in a month calendar (Monday–Sunday), like the old system's "Fraværsregistrering". Clicking a free day opens "My requests" with that date filled in
+- My calendar: on the home page, the employee's own holiday in a month calendar (Monday–Sunday), like the old system's "Fraværsregistrering". Clicking a free day (from today on) fills in the request form under the calendar
 - Accounting: add opening balances and corrections
-- Holiday requests: everyone checks, sends and withdraws their own on "My requests". Accounting approves or rejects them on "Pending requests"
-- Cancel approved holiday: the employee asks on "My requests" (only before the holiday starts), and accounting approves or rejects it on "Pending requests". Approving gives the hours back. This also covers illness before a holiday
+- Holiday requests: employees request holiday on the home page, under the calendar. The cost, any warnings and the balance afterwards show up while the dates are filled in, before the request is sent. "My requests" lists all their requests, and pending ones can be withdrawn there. Accounting approves or rejects them on "Pending requests", where each name links to the employee's page
+- Accounting and admin: the home page shows how many requests wait for a decision
+- Cancel approved holiday: the employee asks on "My requests" (only before the holiday starts), and accounting chooses "Cancel holiday" or "Keep holiday" on "Pending requests". Cancelling gives the hours back. This also covers illness before a holiday
 - Transfer the 5th week: the employee asks on "Transfer holiday" to move up to 1 week of weeks 1–5 holiday to the next holiday year, and accounting approves or rejects it on "Pending requests". Business Esbjerg doesn't allow this today, but it is built for the future, as the clarifications ask
 - Holiday overview: everyone sees every employee's pending and approved holiday in a month view (names and dates only), and how many are away each day, like the old system's "Månedsoversigt". A button for each month of the holiday year (September–August)
-- Weekends, public holidays and company days off are grey in the calendar and the overview (hover for the name)
-- Easy to read: the home page starts with "You can use now: x hours", holiday years are shown as "Sep 2025 – Aug 2026", dates the Danish way, day first (15-02-2027), the account choice shows the hours left, and statuses are coloured labels
-- Safe to click: Withdraw, Cancel, Reject and Remove ask "Are you sure?" first, in a box in the app's own style, Approve and Reject show what was done, buttons can't be clicked again while a form is being sent, and a thin line at the top shows that a page is loading
-- The look follows Business Esbjerg's own site (businessesbjerg.com): navy, terracotta and cream, the header on the page, their buttons, their tiles with a thick coloured edge, and a navy footer. The layout of the calendar and the overview follows the old system
-- Holiday is shown as bars, like a Gantt chart: approved holiday is a navy bar, pending holiday an ochre striped bar, a bar carries on (lighter) over weekends and days off inside the holiday, and today is marked in terracotta. The overview can be printed (landscape)
+- Weekends, public holidays and company days off are grey in the calendar and the overview. The calendar shows the name of the day (e.g. "Christmas Day"), the overview on hover
+- Easy to read: the home page starts with the hours you can use now, holiday years are shown as "Sep 2025 – Aug 2026", dates the Danish way, day first (15-02-2027), the account choice shows the hours left, statuses are coloured labels, and each page has its own title in the browser tab
+- Safe to click: Withdraw, Cancel, Reject and Remove ask "Are you sure?" first, in a box in the app's own style, Approve, Reject, Withdraw and Cancel show what was done, buttons can't be clicked again while a form is being sent, and a thin line at the top shows that a page is loading
+- The look uses Business Esbjerg's colours (businessesbjerg.com): a navy bar at the top with the menu, terracotta for the main buttons, and big numbers with a thick coloured line, like their tiles. The layout of the calendar and the overview follows the old system
+- Works on a phone: fields wrap, and wide tables scroll sideways instead of the whole page
+- Holiday is shown as bars, like a Gantt chart: approved holiday is a navy bar, pending holiday an ochre bar, a bar carries on (lighter) over weekends and days off inside the holiday, and today is marked in terracotta. The overview can be printed (landscape)
 - No money: the system only keeps track of time. Salaries and holiday pay are handled by the payroll system (the DKK holiday liability from `v0.6.0` was removed)
 
 ### Known bugs
@@ -227,16 +257,18 @@ Big stories are split into an API issue and a page issue with the same story, e.
 
 We use [Lighthouse](https://developer.chrome.com/docs/lighthouse) (in Chrome DevTools) to measure the client's performance. A faster, lighter page uses less energy.
 
-We measured the login page (Lighthouse 12, mobile) on the Docker build at http://localhost:8080/login.
+We measured the login page (Lighthouse 12, mobile) on the Docker build at http://localhost:8080/login. "Before" and "After" are from the changes below. "Now" is measured again after the UI update ([#125](../../issues/125)), with the Lighthouse 12 command line (3 runs, the same result each time).
 
-| | Before | After |
-|---|---|---|
-| Performance | 92 | 99 |
-| Accessibility | 100 | 100 |
-| Best practices | 100 | 100 |
-| SEO | 82 | 100 |
-| Page size | 342 KiB | 123 KiB |
-| Largest Contentful Paint | 2.7 s | 1.7 s |
+| | Before | After | Now |
+|---|---|---|---|
+| Performance | 92 | 99 | 99 |
+| Accessibility | 100 | 100 | 100 |
+| Best practices | 100 | 100 | 100 |
+| SEO | 82 | 100 | 100 |
+| Page size | 342 KiB | 123 KiB | 130 KiB |
+| Largest Contentful Paint | 2.7 s | 1.7 s | 1.8 s |
+
+The page is a bit bigger now, because all pages are in one JavaScript file, and the app has more features (e.g. the request form on the home page).
 
 What we changed:
 

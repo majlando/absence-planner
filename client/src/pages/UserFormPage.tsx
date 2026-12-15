@@ -1,6 +1,7 @@
 import { Form, redirect, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
 import { api, errorMessages, loaderError } from '../api/index.ts'
 import type { UserResponse } from '../api/ApiClient.ts'
+import { PageTitle } from '../components/PageTitle.tsx'
 
 // The same page is used to create a user (/users/new) and to edit one (/users/:id).
 
@@ -38,14 +39,20 @@ export function UserFormPage() {
 
   return (
     <>
+      <PageTitle text={user ? 'Edit user' : 'New user'} />
       <h1>{user ? 'Edit user' : 'New user'}</h1>
+      {result?.errors.map((error) => (
+        <p role="alert" key={error}>
+          {error}
+        </p>
+      ))}
       <Form method="post">
         <label>
-          Email <input name="email" type="email" defaultValue={user?.email} required />
+          Email <input name="email" type="email" autoComplete="off" defaultValue={user?.email} required />
         </label>
         {!user && (
           <label>
-            Password <input name="password" type="password" minLength={8} required />
+            Password <input name="password" type="password" autoComplete="new-password" minLength={8} required />
           </label>
         )}
         <label>
@@ -65,11 +72,6 @@ export function UserFormPage() {
           Save
         </button>
       </Form>
-      {result?.errors.map((error) => (
-        <p role="alert" key={error}>
-          {error}
-        </p>
-      ))}
     </>
   )
 }

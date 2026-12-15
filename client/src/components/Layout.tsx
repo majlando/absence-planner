@@ -2,6 +2,7 @@ import { Form, NavLink, Outlet, redirect, useLoaderData, useNavigation } from 'r
 import { api, loaderError, removeToken } from '../api/index.ts'
 import type { MeResponse } from '../api/ApiClient.ts'
 import { menuFor } from './menu.ts'
+import { TopBar } from './TopBar.tsx'
 
 // Runs before every page inside the layout. Not logged in? Then go to the login page.
 export async function layoutLoader() {
@@ -27,34 +28,28 @@ export function Layout() {
   return (
     <>
       {loading && <div className="loading" role="progressbar" aria-label="Loading" />}
-      <header>
-        <strong className="brand">
-          <img src="/favicon.svg" alt="" width="24" height="24" />
-          Absence Planner
-        </strong>
-        <span>{me.email}</span>
-        <Form method="post" action="/logout">
-          <button type="submit" className="secondary">
-            Log out
-          </button>
-        </Form>
-      </header>
-      <nav>
-        {menuFor(me.role).map((item) => (
-          <NavLink key={item.to} to={item.to} end>
-            {item.label}
-          </NavLink>
-        ))}
-      </nav>
+      <TopBar>
+        <nav>
+          {menuFor(me.role).map((item) => (
+            // Only the "active" class: by default NavLink also adds "pending" while the page loads,
+            // and .pending is our pending-holiday colour.
+            <NavLink key={item.to} to={item.to} end className={({ isActive }) => (isActive ? 'active' : undefined)}>
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="user">
+          <span>{me.email}</span>
+          <Form method="post" action="/logout">
+            <button type="submit" className="logout">
+              Log out
+            </button>
+          </Form>
+        </div>
+      </TopBar>
       <main>
         <Outlet />
       </main>
-      {/* A navy band at the bottom, like on businessesbjerg.com */}
-      <footer>
-        <p>
-          Absence Planner for <a href="https://www.businessesbjerg.com/">Business Esbjerg</a>
-        </p>
-      </footer>
     </>
   )
 }
