@@ -66,6 +66,10 @@ test('an employee requests holiday, accounting approves it, and the balance goes
   await logIn(page, process.env.ADMIN_EMAIL!, process.env.ADMIN_PASSWORD!)
   await page.getByRole('link', { name: 'Pending requests' }).click()
   const row = page.getByRole('row').filter({ hasText: name })
+  // Enter in the comment field must do nothing: someone typing a reason to reject would approve by mistake.
+  // If Enter approved, the request would be approved with this comment, and the steps below would fail.
+  await row.getByLabel('Comment').fill('Not enough staff')
+  await row.getByLabel('Comment').press('Enter')
   await row.getByLabel('Comment').fill('Enjoy')
   await row.getByRole('button', { name: 'Approve' }).click()
   await expect(page.getByRole('row').filter({ hasText: name })).toHaveCount(0)

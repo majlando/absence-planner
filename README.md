@@ -26,6 +26,10 @@ Pending requests: accounting approves or rejects holiday, requests to cancel hol
 
 ![Pending requests with Approve and Reject buttons](docs/images/screenshot-pending.png)
 
+An employee's page, for accounting: employment details, work schedules (here from full time to 30 hours a week), and holiday balances with opening balances and corrections.
+
+![Employee page with employment details, work schedules and holiday balances](docs/images/screenshot-employee.png)
+
 On a phone:
 
 ![The home page on a phone](docs/images/screenshot-phone.png)
