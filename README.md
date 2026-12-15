@@ -167,7 +167,7 @@ Version `v1.2.0`. Milestones M0–M11 are done.
 - **Deciding:** accounting approves or rejects requests on "Pending requests". The employee can withdraw a pending request, or ask to cancel approved holiday before it starts
 - **Transfer:** ask to move up to 1 week of weeks 1–5 holiday to the next holiday year (built for the future, as the clarifications ask)
 - **Holiday overview:** everyone's pending and approved holiday in a month, as bars, with how many are away each day, like the old system's "Månedsoversigt". It can be printed
-- **Calendar:** Danish public holidays for any year, and company days off added by the admin. Days off cost no holiday
+- **Calendar:** Danish public holidays (calculated for 2000–2100), and company days off added by the admin. Days off cost no holiday
 - **Rules** (holiday earned per month, summer holiday, notice) in plain words for the admin
 - **Easy and safe to use:** Business Esbjerg's colours, dates day first (15-02-2027), "Are you sure?" before anything that can't be undone, and it works on a phone
 - **No money:** the system only keeps track of time. Payroll handles salaries and holiday pay
