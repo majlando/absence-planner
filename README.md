@@ -331,38 +331,39 @@ What I changed:
 
 ## Current state
 
-Version `v1.2.0`. All milestones are done. Three things from [the case](docs/case.md) are not built yet: holiday debt, the balance on a future date, and keeping the days left when a work schedule changes (see [Further work](#further-work)).
+Version `v1.2.0`. All milestones are done.
 
 **What works:**
 
 - Login with three roles. The admin manages users.
-- Holiday is earned every month on two balances (weeks 1–5 and week 6). Accounting registers employees, work schedules, opening balances and corrections.
-- Asking for holiday shows the cost, any warnings and the balance afterwards.
-- Accounting approves or rejects. Employees can withdraw a pending request, or ask to cancel approved holiday before it starts.
-- Employees can ask to move up to 1 week of holiday to the next year.
-- A month overview of everyone's holiday, which can be printed.
-- Danish public holidays and company days off are free days.
-- Works on a phone.
+- Holiday is earned every month on both balances. Accounting registers employees, work schedules, opening balances and corrections.
+- Asking for holiday shows the cost and the balance afterwards. Accounting approves or rejects.
+- Employees can withdraw a pending request, ask to cancel approved holiday, and ask to move up to 1 week to next year.
+- A printable month overview of everyone's holiday.
+- Public holidays and company days off are free. Works on a phone.
 
 **Known bugs:**
 
-- Approved holiday keeps the hours it cost when it was approved. If the work schedule changes or a company day off is added later, it isn't updated. Accounting can fix it with a correction.
-- Changing your password doesn't log out your other sessions. An old token keeps working until it expires (at most 8 hours).
-- The login lock is kept in memory, so restarting the API resets it. Someone who knows a colleague's email can lock them out, and the `429` shows that the email exists.
+- Approved holiday keeps the cost it had when it was approved, even if the schedule or company days off change later. Accounting can fix it with a correction.
+- Changing your password doesn't log out other sessions. Their tokens work until they expire (at most 8 hours).
+- The login lock is kept in memory, so restarting the API resets it. Anyone who knows a colleague's email can lock them out, and the `429` shows that the email exists.
 
 ## Further work
 
-What I would add with more time:
+**From [the case](docs/case.md), not built yet:**
 
-- **Holiday debt:** borrow up to 1 week, as long as the balance is back to 0 by 31 August.
+- **Holiday debt:** borrow up to 1 week, paid back by 31 August.
 - **Balance on a future date:** "how much could I take if I wait until December?"
-- **Keep the days left when a schedule changes:** today the hours left stay the same. The case asks for the days left to stay the same, with the hours recalculated for the new working day.
-- **Days next to hours:** show holiday in days and weeks, not only hours.
-- **Password reset** for users who forgot their password.
-- **Change rules from the page:** the admin adds a new value from a start date.
-- **Other absence:** sick days, courses and parental leave, and the overview grouped by department.
-- **Smaller pages:** load the JavaScript per page, so the login page loads less.
-- **Single sign-on** with the company's own login.
+- **Schedule changes:** keep the days left, not the hours left, when a work schedule changes.
+
+**Other ideas:**
+
+- Show holiday in days and weeks, not only hours.
+- Password reset.
+- Let the admin change rules from a start date.
+- Other absence (sick days, courses, parental leave) and an overview by department.
+- Load the JavaScript per page, so the login page is smaller.
+- Single sign-on with the company's own login.
 
 ## AI disclosure
 
