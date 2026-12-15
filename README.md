@@ -7,6 +7,16 @@ A holiday planner for Business Esbjerg. Employees ask for holiday, and accountin
 | **The app** | https://optaget.dk |
 | **The API (Swagger)** | https://optaget.dk/swagger |
 
+**Built with:**
+
+| Part | Tools |
+|---|---|
+| Client | React, TypeScript, React Router, Vite. The API client is generated with swagger-typescript-api |
+| API | .NET 10 Web API, NSwag (Swagger), JWT login, Argon2id password hashing |
+| Database | PostgreSQL, through linq2db |
+| Tests | xUnit, Testcontainers, Vitest, Playwright |
+| Hosting | Docker Compose, nginx, Caddy (HTTPS), a Hetzner server, GitHub Actions (CI) |
+
 **Contents:** [What it does](#what-it-does) · [Screenshots](#screenshots) · [Run it locally](#run-it-locally) · [How it works](#how-it-works) · [Where to find things](#where-to-find-things) · [Development](#development) · [Security](#security) · [Testing](#testing) · [Workflow](#workflow) · [Sustainability](#sustainability) · [Current state](#current-state) · [Further work](#further-work)
 
 ## What it does
@@ -69,6 +79,13 @@ You only need [Docker](https://www.docker.com/).
    ```
 
 4. Open http://localhost:8080 and log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD`. Swagger is at http://localhost:5000/swagger.
+
+To stop:
+
+```sh
+docker compose down      # stop, and keep the data
+docker compose down -v   # stop, and delete the database
+```
 
 ### Demo users
 
@@ -156,7 +173,45 @@ cd client && npm install && npm run dev       # http://localhost:5173
 
 No valid login gives `401 Unauthorized`. The wrong role gives `403 Forbidden`.
 
-To try the API in Swagger: call `POST /api/auth/login`, copy the token and paste it in **Authorize**.
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant A as API
+    participant D as Database
+    C->>A: POST /api/auth/login (email + password)
+    A->>A: Locked after 5 wrong passwords? Then 429
+    A->>D: Find the user
+    A->>A: Check the password against the Argon2id hash
+    A-->>C: JWT (user id, email and role, signed with JWT_SECRET)
+    C->>C: Keep the token in sessionStorage
+    C->>A: GET /api/requests/mine + "Authorization: Bearer <token>"
+    A->>A: Check the signature and that the token hasn't expired
+    A->>D: Is the user still active, with the same role and email?
+    A->>A: Check the role
+    A-->>C: The user's holiday requests
+```
+
+### Try it yourself
+
+**In Swagger:** call `POST /api/auth/login`, copy the token and paste it in **Authorize**. Every call after that sends the token.
+
+**With `curl`** (start everything with `docker compose up` first):
+
+```sh
+# Without a token: 401 Unauthorized
+curl -i http://localhost:8080/api/requests/mine
+
+# Log in. The answer is {"token": "..."}
+curl -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "admin@businessesbjerg.com", "password": "your ADMIN_PASSWORD"}'
+
+# With the token: 200 OK and your holiday requests
+curl -i http://localhost:8080/api/requests/mine \
+  -H "Authorization: Bearer <paste the token here>"
+```
+
+With the demo data, log in as `anne@businessesbjerg.com` (an employee) and call `GET /api/requests/pending` the same way. Only Accounting and Admin may see it, so you get `403 Forbidden`.
 
 ### Passwords and secrets
 
