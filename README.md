@@ -1,23 +1,49 @@
-# Absence Planner
+<p align="center">
+  <img src="client/public/favicon.svg" alt="" width="72">
+</p>
 
-A holiday planner for Business Esbjerg. Employees ask for holiday, and accounting approves it and keeps track of how much holiday everyone has left.
+<h1 align="center">Absence Planner</h1>
 
-| | Link |
-|---|---|
-| **The app** | https://optaget.dk |
-| **The API (Swagger)** | https://optaget.dk/swagger |
+<p align="center">
+  A holiday planner for Business Esbjerg.<br>
+  Employees ask for holiday, and accounting approves it and keeps track of how much holiday everyone has left.
+</p>
 
-**Built with:**
+<p align="center">
+  <a href="https://optaget.dk"><strong>Open the app</strong></a> ·
+  <a href="https://optaget.dk/swagger"><strong>API docs (Swagger)</strong></a>
+  <br><br>
+  <a href="https://github.com/majlando/absence-planner/actions/workflows/ci.yml"><img src="https://github.com/majlando/absence-planner/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+</p>
 
-| Part | Tools |
-|---|---|
-| Client | React, TypeScript, React Router, Vite. The API client is generated with swagger-typescript-api |
-| API | .NET 10 Web API, NSwag (Swagger), JWT login, Argon2id password hashing |
-| Database | PostgreSQL, through linq2db |
-| Tests | xUnit, Vitest, Playwright |
-| Hosting | Docker Compose, nginx, Caddy (HTTPS), a Hetzner server, GitHub Actions (CI) |
+## Contents
 
-**Contents:** [What it does](#what-it-does) · [Screenshots](#screenshots) · [Run it locally](#run-it-locally) · [How it works](#how-it-works) · [Where to find things](#where-to-find-things) · [Development](#development) · [Security](#security) · [Testing](#testing) · [Workflow](#workflow) · [Sustainability](#sustainability) · [Current state](#current-state) · [Further work](#further-work) · [AI disclosure](#ai-disclosure)
+- [What it does](#what-it-does)
+- [Built with](#built-with)
+- [Screenshots](#screenshots)
+- [Run it locally](#run-it-locally)
+  - [Demo users](#demo-users)
+- [How it works](#how-it-works)
+- [Where to find things](#where-to-find-things)
+- [Development](#development)
+- [Security](#security)
+  - [Logging in](#logging-in)
+  - [Passwords and secrets](#passwords-and-secrets)
+  - [Roles](#roles)
+  - [Who can call which endpoint](#who-can-call-which-endpoint)
+  - [Why these choices](#why-these-choices)
+  - [Try it yourself](#try-it-yourself)
+- [Testing](#testing)
+- [Sustainability](#sustainability)
+- [Workflow](#workflow)
+  - [Project board](#project-board)
+- [Current state](#current-state)
+  - [What works](#what-works)
+  - [Known bugs](#known-bugs)
+- [Further work](#further-work)
+  - [From the case, not built yet](#from-the-case-not-built-yet)
+  - [Other ideas](#other-ideas)
+- [AI disclosure](#ai-disclosure)
 
 ## What it does
 
@@ -34,27 +60,49 @@ Holiday is kept in **hours**. Each employee has two separate balances, both topp
 
 A day off costs the hours the employee works that day, e.g. 7.5 hours on a Tuesday and 7 on a Friday. Weekends, public holidays and company days off cost nothing. The full rules are in [the case](docs/case.md).
 
+## Built with
+
+| Part | Tools |
+|---|---|
+| Client | React, TypeScript, React Router, Vite. The API client is generated with swagger-typescript-api |
+| API | .NET 10 Web API, NSwag (Swagger), JWT login, Argon2id password hashing |
+| Database | PostgreSQL, through linq2db |
+| Tests | xUnit, Vitest, Playwright |
+| Hosting | Docker Compose, nginx, Caddy (HTTPS), a Hetzner server, GitHub Actions (CI) |
+
 ## Screenshots
 
-**Home:** the hours you can use, and your holiday in a month calendar.
-
-![Home page with the hours left and a month calendar](docs/images/screenshot-home.png)
-
-**Asking for holiday:** the cost and the balance afterwards show up before you send.
-
-![The request form with the cost of one day](docs/images/screenshot-request.png)
-
-**Holiday overview:** everyone's holiday in a month, and how many are away each day.
-
-![Holiday overview with two approved holidays](docs/images/screenshot-overview.png)
-
-**Pending requests:** accounting approves or rejects requests.
-
-![Pending requests with Approve and Reject buttons](docs/images/screenshot-pending.png)
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Home</strong><br>
+      The hours you can use, and your holiday in a month calendar.<br><br>
+      <img src="docs/images/screenshot-home.png" alt="Home page with the hours left and a month calendar">
+    </td>
+    <td width="50%" valign="top">
+      <strong>Asking for holiday</strong><br>
+      The cost and the balance afterwards show up before you send.<br><br>
+      <img src="docs/images/screenshot-request.png" alt="The request form with the cost of one day">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Holiday overview</strong><br>
+      Everyone's holiday in a month, and how many are away each day.<br><br>
+      <img src="docs/images/screenshot-overview.png" alt="Holiday overview with two approved holidays">
+    </td>
+    <td width="50%" valign="top">
+      <strong>Pending requests</strong><br>
+      Accounting approves or rejects requests.<br><br>
+      <img src="docs/images/screenshot-pending.png" alt="Pending requests with Approve and Reject buttons">
+    </td>
+  </tr>
+</table>
 
 ## Run it locally
 
-You only need Docker.
+> [!NOTE]
+> You only need Docker.
 
 1. Copy the settings file:
 
@@ -89,13 +137,20 @@ docker compose down -v   # stop, and delete the database
 
 ### Demo users
 
-With `SEED_DEMO_DATA=true`, these logins are added, all with the password `DEMO_PASSWORD`. 
+With `SEED_DEMO_DATA=true`, these logins are added, all with the password `DEMO_PASSWORD`:
 
-| Login | Who        |
-|---|------------|
-| `anne@businessesbjerg.com` | Employee   |
-| `accounting@businessesbjerg.com` | Accounting |
-| `ADMIN_EMAIL` from `.env` | Admin      |
+| Login | Role | What's set up |
+|---|---|---|
+| `accounting@businessesbjerg.com` | Accounting | Requests waiting for a decision. Has no holiday of its own |
+| `mette@businessesbjerg.com` | Employee | The accountant's own holiday. A week 6 request is waiting |
+| `anne@businessesbjerg.com` | Employee | Approved holiday in two months |
+| `lars@businessesbjerg.com` | Employee | Has asked to cancel approved holiday |
+| `jens@businessesbjerg.com` | Employee | Part time (Monday–Thursday) from 2025. A holiday request and a transfer are waiting |
+| `peter@businessesbjerg.com` | Employee | Has left the company, so earns no more holiday |
+
+Mette, Anne, Lars and Jens also have holiday taken last year.
+
+The admin login isn't a demo user. It is always created from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`.
 
 ## How it works
 
@@ -156,7 +211,8 @@ cd client && npm install && npm run dev       # http://localhost:5173
 | Run the browser tests | Start everything with `docker compose up -d --build`, then `cd e2e && npm ci && npx playwright install chromium && npm test` |
 | Start over with an empty database | `docker compose down -v` (deletes all local data) |
 
-**The database:** when the API starts, it runs `api/Data/schema.sql`, which creates any missing tables. It doesn't change tables that already exist, so after changing a table, start over with `docker compose down -v`.
+> [!IMPORTANT]
+> **The database:** when the API starts, it runs `api/Data/schema.sql`, which creates any missing tables. It doesn't change tables that already exist, so after changing a table, start over with `docker compose down -v`.
 
 ## Security
 
@@ -214,6 +270,9 @@ A few extra rules:
 
 Every endpoint needs a login, unless it is marked `AllowAnonymous` (the fallback policy in [`Program.cs`](api/Api/Program.cs)). The role for each endpoint is set where it is defined, in `api/Api/*Endpoints.cs`.
 
+<details>
+<summary><strong>Show all endpoints</strong></summary>
+
 | Endpoint | Who |
 |---|---|
 | `GET /api/health`, `POST /api/auth/login`, `/swagger` | Anyone |
@@ -227,6 +286,8 @@ Every endpoint needs a login, unless it is marked `AllowAnonymous` (the fallback
 | `GET /api/requests/pending`, `POST /api/requests/{id}/approve`, `POST /api/requests/{id}/reject` | Accounting, Admin (not their own) |
 | `GET /api/transfers/pending`, `POST /api/transfers/{id}/approve`, `POST /api/transfers/{id}/reject` | Accounting, Admin (not their own) |
 | `/api/users…`, `GET /api/rules`, `POST`/`DELETE /api/calendar/company-days…` | Admin |
+
+</details>
 
 [`SecurityTests.cs`](api/IntegrationTests/SecurityTests.cs) checks that only health and login are open to everyone, and that employees can't see each other's data.
 
@@ -279,6 +340,30 @@ The tests follow the **testing pyramid**: many small, fast tests at the bottom, 
 
 **GitHub Actions** ([`ci.yml`](.github/workflows/ci.yml)) runs all tests on every pull request and every push to `main`. A pull request can't be merged until they pass.
 
+## Sustainability
+
+A smaller, faster page uses less energy and less data. I measured the login page with Lighthouse (mobile) before and after improving it in [#64](../../pull/64):
+
+| | Lighthouse scores |
+|---|---|
+| **Before** | ![Lighthouse before: Performance 92, Accessibility 100, Best Practices 100, SEO 82](docs/images/lighthouse-before.png) |
+| **After** | ![Lighthouse after: Performance 99, Accessibility 100, Best Practices 100, SEO 100](docs/images/lighthouse-after.png) |
+
+| Measurement | Before | After | What it means |
+|---|---|---|---|
+| Page size | 342 KiB | 123 KiB | Data sent to the browser |
+| First Contentful Paint | 2.6 s | 1.5 s | Until the first text or image shows |
+| Largest Contentful Paint | 2.7 s | 1.7 s | Until the main content shows |
+| Speed Index | 2.6 s | 1.5 s | How fast the page fills in |
+| Total Blocking Time | 0 ms | 0 ms | How long the page can't respond to clicks |
+| Cumulative Layout Shift | 0 | 0 | How much the page jumps around while loading |
+
+What I changed:
+
+- **Compression:** nginx sends JavaScript and CSS gzipped ([`nginx.conf`](client/nginx.conf)). This cut the page size by almost two thirds.
+- **Caching:** built files have a hash in their name, so the browser can keep them for a year. A new version gets a new name, so users still get updates right away.
+- **SEO:** a page description and a `robots.txt`.
+
 ## Workflow
 
 Every change goes through the same steps:
@@ -294,42 +379,16 @@ The issues live on a **GitHub Project** Kanban board: Backlog → Ready → In p
 
 A board with every issue doesn't fit on one screen, so each screenshot is filtered to the milestones being worked on at the time. That's why they don't show all the issues.
 
-**Halfway** (1 December 2026, `v0.4.0`): balances done, requests started.
-
-![The project board halfway](docs/images/board-halfway.png)
-
-**At the end** (15 December 2026, `v1.2.0`): all milestones done, and every column except Done is empty.
-
-![The project board at the end](docs/images/board-end.png)
-
-## Sustainability
-
-A smaller, faster page uses less energy and less data. I measured the login page with Lighthouse (mobile) before and after improving it in [#64](../../pull/64):
-
-| | Before | After |
-|---|---|---|
-| Performance | 92 | 99 |
-| Accessibility | 100 | 100 |
-| Best practices | 100 | 100 |
-| SEO | 82 | 100 |
-| Page size | 342 KiB | 123 KiB |
-| Largest Contentful Paint | 2.7 s | 1.7 s |
-
-What I changed:
-
-- **Compression:** nginx sends JavaScript and CSS gzipped ([`nginx.conf`](client/nginx.conf)). This cut the page size by almost two thirds.
-- **Caching:** built files have a hash in their name, so the browser can keep them for a year. A new version gets a new name, so users still get updates right away.
-- **SEO:** a page description and a `robots.txt`.
-
-| Before | After |
+| When | Project board |
 |---|---|
-| ![Lighthouse before: Performance 92, SEO 82](docs/images/lighthouse-before.png) | ![Lighthouse after: Performance 99, SEO 100](docs/images/lighthouse-after.png) |
+| **Halfway**<br>1 December 2026<br>`v0.4.0` | Balances done, requests started.<br>![The project board halfway](docs/images/board-halfway.png) |
+| **At the end**<br>15 December 2026<br>`v1.2.0` | All milestones done, and every column except Done is empty.<br>![The project board at the end](docs/images/board-end.png) |
 
 ## Current state
 
 Version `v1.2.0`. All milestones are done.
 
-**What works:**
+### What works
 
 - Login with three roles. The admin manages users.
 - Holiday is earned every month on both balances. Accounting registers employees, work schedules, opening balances and corrections.
@@ -338,7 +397,7 @@ Version `v1.2.0`. All milestones are done.
 - A printable month overview of everyone's holiday.
 - Public holidays and company days off are free. Works on a phone.
 
-**Known bugs:**
+### Known bugs
 
 - Approved holiday keeps the cost it had when it was approved, even if the schedule or company days off change later. Accounting can fix it with a correction.
 - Changing your password doesn't log out other sessions. Their tokens work until they expire (at most 8 hours).
@@ -346,13 +405,13 @@ Version `v1.2.0`. All milestones are done.
 
 ## Further work
 
-**From [the case](docs/case.md), not built yet:**
+### From [the case](docs/case.md), not built yet
 
 - **Holiday debt:** borrow up to 1 week, paid back by 31 August.
 - **Balance on a future date:** "how much could I take if I wait until December?"
 - **Schedule changes:** keep the days left, not the hours left, when a work schedule changes.
 
-**Other ideas:**
+### Other ideas
 
 - Show holiday in days and weeks, not only hours.
 - Password reset.
@@ -365,18 +424,9 @@ Version `v1.2.0`. All milestones are done.
 
 I used AI as a tool throughout the project: **Anthropic's Claude Opus 5.5**. I have reviewed and tested what it produced, and I take responsibility for the final result.
 
-### Files generated by AI
-
-Much of the code was generated with AI. The rest is code I wrote myself, or older code that I or others had written before. Every change went into `main` through a pull request that I reviewed.
-
-### Feedback
-
-I used Claude throughout the project for reviews and feedback, on both the code and the documentation.
-
-### Brainstorming
-
-I used Claude throughout the project for brainstorming, and asked it all sorts of questions along the way.
-
-### Generating text
-
-Claude helped me write parts of the documentation, issues, code comments and more.
+| Used for | How |
+|---|---|
+| **Code** | Much of the code was generated with AI. The rest is code I wrote myself, or older code that I or others had written before. Every change went into `main` through a pull request that I reviewed. |
+| **Feedback** | Reviews and feedback throughout the project, on both the code and the documentation. |
+| **Brainstorming** | Brainstorming throughout the project, and all sorts of questions along the way. |
+| **Text** | Parts of the documentation, issues, code comments and more. |
