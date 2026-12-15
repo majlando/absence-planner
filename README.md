@@ -54,7 +54,7 @@ A day off costs the hours the employee works that day, e.g. 7.5 hours on a Tuesd
 
 ## Run it locally
 
-You only need [Docker](https://www.docker.com/).
+You only need Docker.
 
 1. Copy the settings file:
 
@@ -116,7 +116,7 @@ flowchart LR
 - **api:** checks who you are, validates the input (bad input gets `400` with the errors), applies the holiday rules and talks to the database.
 - **db:** stores everything. Every ID is a GUID.
 
-**In production** the same Docker Compose setup runs on a Hetzner server in the EU, with [Caddy](https://caddyserver.com/) in front for HTTPS. Only ports 22, 80 and 443 are open, so the database can't be reached from the internet. To deploy a new version: `git pull`, then `docker compose up --build -d`.
+**In production** the same Docker Compose setup runs on a Hetzner server in the EU, with Caddy in front for HTTPS. Only ports 22, 80 and 443 are open, so the database can't be reached from the internet. To deploy a new version: `git pull`, then `docker compose up --build -d`.
 
 ## Where to find things
 
@@ -278,7 +278,7 @@ The tests follow the **testing pyramid**: many small, fast tests at the bottom, 
 | Level | How many | Tool | What it checks |
 |---|---|---|---|
 | Unit | 19 (API) + 15 (client) | xUnit, Vitest | The rules: public holidays, holiday earned per month, what a request costs |
-| Integration | 29 | xUnit + [Testcontainers](https://testcontainers.com/) | The endpoints against a real PostgreSQL in Docker, including who may call them |
+| Integration | 29 | xUnit + Testcontainers | The endpoints against a real PostgreSQL in Docker, including who may call them |
 | E2E | 3 | Playwright | Whole flows in a browser: log in, register an employee, ask for and approve holiday |
 
 **GitHub Actions** ([`ci.yml`](.github/workflows/ci.yml)) runs all tests on every pull request and every push to `main`. A pull request can't be merged until they pass.
@@ -294,7 +294,9 @@ Every change goes through the same steps:
 
 ### Project board
 
-The issues live on a **GitHub Project** Kanban board: Todo → In Progress → Done.
+The issues live on a **GitHub Project** Kanban board: Backlog → Ready → In progress → In review → Done.
+
+A board with every issue doesn't fit on one screen, so each screenshot is filtered to the milestones being worked on at the time. That's why they don't show all the issues.
 
 **Halfway** (1 December 2026, `v0.4.0`): balances done, requests started.
 
@@ -306,7 +308,7 @@ The issues live on a **GitHub Project** Kanban board: Todo → In Progress → D
 
 ## Sustainability
 
-A smaller, faster page uses less energy and less data. I measured the login page with [Lighthouse](https://developer.chrome.com/docs/lighthouse) (mobile) before and after improving it in [#64](../../pull/64):
+A smaller, faster page uses less energy and less data. I measured the login page with Lighthouse (mobile) before and after improving it in [#64](../../pull/64):
 
 | | Before | After |
 |---|---|---|
@@ -384,4 +386,4 @@ I used Claude throughout the project for brainstorming, and asked it all sorts o
 
 ### Generating text
 
-Claude helped me write text: documentation, issues, code comments and more.
+Claude helped me write parts of the documentation, issues, code comments and more.
