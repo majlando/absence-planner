@@ -1,30 +1,39 @@
-/* Business Esbjerg's colours, from businessesbjerg.com. Their font is a paid font, so we use the system font. */
+/* Business Esbjerg's colours, from businessesbjerg.com, used sparingly:
+   navy for the top bar, headings and links, terracotta only for main buttons and "you are here".
+   Their font is a paid font, so we use the system font. */
 :root {
   --navy: #023459;
   --text: #051e35;
   --terracotta: #bc5334;
-  --cream: #fffaf0;
-  --beige: #e9e1d6;
-  --light-beige: #f3ede2;
+  --dark-terracotta: #9c4329;
+  /* Thin lines between rows, and the edge of boxes */
+  --line: #e6e1d9;
+  /* Every other row in the holiday overview */
+  --light-line: #f8f5f0;
+  /* The edge of form fields: dark enough to be seen */
+  --field: #70888a;
+  /* Week 6, and pending holiday (striped with the lighter one) */
   --ochre: #bb8c54;
-  /* The lighter stripe of pending holiday */
   --light-ochre: #dcc39f;
-  --grey: #c8cdd2;
-  /* Their grey-teal accent: dark enough for the edge of a form field */
-  --grey-teal: #70888a;
+  /* Weekends and days off */
+  --off: #e5e8eb;
 }
 
 body {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 0 1rem 1rem;
-  background: var(--cream);
+  margin: 0;
+  background: #fff;
   color: var(--text);
   font-family: system-ui, sans-serif;
   line-height: 1.5;
 }
 
-/* One loud heading per page, like on businessesbjerg.com. Section headings are smaller and quiet. */
+/* The page content: one column, not wider than a wide screen needs */
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1rem 3rem;
+}
+
 h1,
 h2,
 h3 {
@@ -33,20 +42,19 @@ h3 {
 }
 
 h1 {
-  margin: 2rem 0 1.25rem;
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
-  font-weight: 900;
+  margin: 2rem 0 1rem;
+  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+  font-weight: 800;
 }
 
 h2 {
   margin: 2.5rem 0 0.75rem;
-  font-size: 1.375rem;
-  font-weight: 800;
+  font-size: 1.25rem;
 }
 
 h3 {
   margin: 1.5rem 0 0.5rem;
-  font-size: 1.125rem;
+  font-size: 1rem;
 }
 
 a {
@@ -59,53 +67,110 @@ a {
   outline-offset: 2px;
 }
 
-/* Top line: app name on the left, email and Log out on the right */
-header {
+/* ---------- Top bar: app name, menu, email and Log out ---------- */
+
+.topbar {
+  background: var(--navy);
+  color: #fff;
+}
+
+.bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1rem;
-  padding: 1rem 0 0.5rem;
+  gap: 0 2rem;
+  max-width: 72rem;
+  min-height: 3.5rem;
+  margin: 0 auto;
+  padding: 0 1rem;
 }
 
-header span {
-  margin-left: auto;
+/* On navy, a white focus ring is easier to see */
+.topbar :focus-visible {
+  outline-color: #fff;
 }
 
 /* The app's calendar mark (the same as the browser tab icon) and its name */
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  color: var(--navy);
-  font-size: 1.25rem;
-  font-weight: 900;
+  gap: 0.6rem;
+  padding: 0.75rem 0;
+  font-size: 1.125rem;
+  font-weight: 800;
 }
 
-/* Menu: the page you are on gets a terracotta line, like on businessesbjerg.com */
-nav {
+/* The mark is navy itself, so it sits on a small white tile to be seen on the navy bar */
+.brand img {
+  padding: 2px;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.topbar nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  border-bottom: 1px solid var(--beige);
+  gap: 0 1.25rem;
 }
 
-nav a {
-  padding: 0.5rem 0;
+/* The page you are on is white with a terracotta line under it */
+.topbar nav a {
+  padding: 1rem 0 calc(1rem - 3px);
   border-bottom: 3px solid transparent;
+  color: rgb(255 255 255 / 0.75);
   text-decoration: none;
 }
 
-nav a.active {
-  border-bottom-color: var(--terracotta);
-  font-weight: bold;
+.topbar nav a:hover,
+.topbar nav a.active {
+  color: #fff;
 }
 
-/* Big numbers on the home page: white tiles with a thick coloured edge at the bottom, like on businessesbjerg.com */
+.topbar nav a.active {
+  border-bottom-color: var(--terracotta);
+}
+
+/* Email and Log out on the right */
+.user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+  padding: 0.5rem 0;
+  color: rgb(255 255 255 / 0.75);
+  font-size: 0.875rem;
+}
+
+button.logout {
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  border-color: rgb(255 255 255 / 0.4);
+  background: transparent;
+  color: #fff;
+}
+
+button.logout:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+/* A thin terracotta line at the very top while the next page is loading */
+.loading {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--terracotta);
+}
+
+/* ---------- Home page: big numbers ---------- */
+
+/* A big number with a thick coloured line on the left: navy for weeks 1–5, ochre for week 6 */
 .tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-  gap: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 3rem;
+  margin: 1.5rem 0;
 }
 
 .tile {
@@ -113,33 +178,32 @@ nav a.active {
   align-items: center;
   gap: 0.75rem;
   margin: 0;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--beige);
-  border-bottom: 0.5rem solid var(--navy);
-  border-radius: 0.5rem;
-  background: #fff;
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-left: 6px solid var(--navy);
   color: var(--navy);
-  font-weight: bold;
+  font-weight: 600;
 }
 
 .tile strong {
-  font-size: 2.25rem;
-  font-weight: 900;
+  font-size: 2.5rem;
+  font-weight: 800;
   line-height: 1;
 }
 
 .tile.week6 {
-  border-bottom-color: var(--ochre);
+  border-left-color: var(--ochre);
 }
 
-/* Previous and next links, e.g. "← Previous month" */
+/* ---------- Links between months and years ---------- */
+
+/* "← Previous month   Next month →" */
 .pager {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
 }
 
-/* Month buttons in the holiday overview, like the old system. The shown month is navy. */
+/* A button for each month of the holiday year in the overview. The shown month is navy. */
 .months {
   display: flex;
   flex-wrap: wrap;
@@ -147,10 +211,9 @@ nav a.active {
 }
 
 .months a {
-  padding: 0.3rem 0.7rem;
-  border: 1px solid var(--beige);
-  border-radius: 0.5rem;
-  background: #fff;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
   text-decoration: none;
 }
 
@@ -158,26 +221,31 @@ nav a.active {
   border-color: var(--navy);
   background: var(--navy);
   color: #fff;
-  font-weight: bold;
 }
 
-/* Forms: label above the field */
+/* ---------- Forms ---------- */
+
+/* Label above the field */
 label {
   display: block;
   margin-bottom: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
 input,
 select {
   display: block;
-  margin-top: 0.2rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--grey-teal);
-  border-radius: 0.5rem;
+  box-sizing: border-box;
+  min-height: 2.5rem;
+  margin-top: 0.25rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--field);
+  border-radius: 0.375rem;
   background: #fff;
   color: var(--text);
   font: inherit;
+  font-size: 1rem;
   font-weight: normal;
 }
 
@@ -185,7 +253,6 @@ select {
 label input,
 label select {
   width: min(100%, 22rem);
-  box-sizing: border-box;
 }
 
 /* Fields that belong together side by side, e.g. start and end date. They wrap on small screens. */
@@ -208,39 +275,36 @@ label input[type='number'] {
 input[type='checkbox'] {
   display: inline;
   width: auto;
+  min-height: 0;
 }
 
-/* Buttons like on businessesbjerg.com: the main action is terracotta and turns into an outline on hover */
+/* The main action (Send request, Save, Approve …) is terracotta */
 button {
-  min-height: 2.75rem;
-  padding: 0 1.25rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
   border: 1px solid var(--terracotta);
-  border-radius: 0.5rem;
+  border-radius: 0.375rem;
   background: var(--terracotta);
   color: #fff;
   font: inherit;
-  font-weight: bold;
+  font-weight: 600;
   cursor: pointer;
-  transition:
-    background-color 0.2s ease-out,
-    color 0.2s ease-out;
 }
 
 button:hover {
-  background: transparent;
-  color: var(--terracotta);
+  border-color: var(--dark-terracotta);
+  background: var(--dark-terracotta);
 }
 
-/* Other buttons (Withdraw, Reject, Log out …) are navy outlines that fill on hover */
+/* Other buttons (Withdraw, Reject, Go back …) are white with a navy text */
 button.secondary {
-  border-color: var(--navy);
-  background: transparent;
+  border-color: var(--field);
+  background: #fff;
   color: var(--navy);
 }
 
 button.secondary:hover {
-  background: var(--navy);
-  color: #fff;
+  background: var(--light-line);
 }
 
 /* A button that can't be clicked right now (while sending) is faded and doesn't react to the mouse */
@@ -249,14 +313,8 @@ button:disabled {
   pointer-events: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  button {
-    transition: none;
-  }
-}
-
 /* A form with only a button (Log out, Withdraw, Remove) */
-header form,
+.user form,
 td form {
   display: inline;
 }
@@ -272,31 +330,52 @@ td form.decision {
   margin: 0;
 }
 
-/* Tables: white boxes with a sand edge and round corners, like the boxes on businessesbjerg.com.
-   The overview and the calendar are grids, so they keep their lines. */
+/* Messages: errors in a light red box, "Saved" and "Sent" in a light green box */
+[role='alert'],
+[role='status'] {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+}
+
+[role='alert'] {
+  background: #fbe4e4;
+  color: #9b1c1c;
+}
+
+[role='status'] {
+  background: #e3f1e6;
+  color: #1d5e2c;
+}
+
+/* ---------- Tables ---------- */
+
+/* Every table is inside a .scroll box: on a small screen the table scrolls sideways, not the whole page */
+.scroll {
+  margin: 1rem 0;
+  overflow-x: auto;
+}
+
+/* No boxes: a header line and thin lines between the rows */
 table {
   width: 100%;
   border-collapse: collapse;
-  background: #fff;
   /* All digits the same width, so columns of hours and dates line up */
   font-variant-numeric: tabular-nums;
 }
 
-table:not(.overview, .calendar) {
-  border-collapse: separate;
-  border-spacing: 0;
-  border: 1px solid var(--beige);
-  border-radius: 0.5rem;
-  overflow: hidden;
-}
-
-/* One line per cell, so dates and hours never break. A wide table scrolls sideways instead (.scroll). */
+/* One line per cell, so dates and hours never break. A wide table scrolls sideways instead. */
 th,
 td {
-  padding: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--line);
   text-align: left;
   white-space: nowrap;
-  border-bottom: 1px solid var(--beige);
+}
+
+th {
+  border-bottom: 2px solid var(--line);
+  color: var(--navy);
+  font-size: 0.875rem;
 }
 
 /* Long text, e.g. a comment or a rule's explanation, may wrap */
@@ -305,25 +384,9 @@ td.wrap {
   white-space: normal;
 }
 
-table:not(.overview, .calendar) tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-th {
-  background: var(--beige);
-  color: var(--navy);
-}
-
 /* Hours: right-aligned, so the decimals line up */
 .num {
-  padding-right: 1.5rem;
   text-align: right;
-}
-
-/* Every table is inside a .scroll box: on a small screen the table scrolls sideways, not the whole page */
-.scroll {
-  overflow-x: auto;
-  margin: 1rem 0;
 }
 
 /* Label and value side by side, e.g. "Start date   01-08-2021" in My profile */
@@ -341,40 +404,63 @@ th {
   margin: 0;
 }
 
-/* Messages: errors in a light red box, "Saved" and "Sent" in a light green box */
-[role='alert'],
-[role='status'] {
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
+/* Status labels in My requests and Transfer holiday. Rejected, Withdrawn and Cancelled are grey. */
+.status {
+  padding: 0.1rem 0.6rem;
+  border-radius: 1rem;
+  font-size: 0.875rem;
 }
 
-[role='alert'] {
-  background: #fbe4e4;
-  color: #9b1c1c;
+.closed {
+  background: var(--off);
 }
 
-[role='status'] {
-  background: #e3f1e6;
-  color: #1d5e2c;
+/* ---------- Holiday colours: the same in the calendar, the overview and the status labels ---------- */
+
+.approved {
+  background: var(--navy);
+  color: #fff;
+  font-weight: 600;
 }
 
-/* Holiday overview: one small column per day, rows white and light beige like the old system's stripes */
+/* Pending holiday is striped, so it differs from approved by pattern too, not only by colour */
+.pending {
+  background: repeating-linear-gradient(135deg, var(--ochre) 0 6px, var(--light-ochre) 6px 12px);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.off {
+  background: var(--off);
+}
+
+/* ---------- Holiday overview: one small column per day, like the old system ---------- */
+
+/* The overview and the calendar are grids, so every cell has lines */
+.overview th,
+.overview td,
+.calendar th,
+.calendar td {
+  border: 1px solid var(--line);
+}
+
 .overview th,
 .overview td {
   padding: 0.2rem;
   text-align: center;
-  border: 1px solid var(--beige);
 }
 
-.overview td:first-child {
+/* The names, and "Away" in the last row */
+.overview tr > :first-child {
+  padding-right: 0.75rem;
   text-align: left;
 }
 
 .overview tbody tr:nth-child(even) {
-  background: var(--light-beige);
+  background: var(--light-line);
 }
 
-/* Today's date in the overview */
+/* Today's date */
 .overview th.today {
   background: var(--terracotta);
   color: #fff;
@@ -391,7 +477,6 @@ th {
   display: block;
   height: 1.5rem;
   font-size: 0.8rem;
-  font-weight: bold;
   line-height: 1.5rem;
 }
 
@@ -418,18 +503,24 @@ th {
   border-radius: 0.3rem;
 }
 
-/* My calendar on the home page: one box per day, Monday to Sunday */
+/* ---------- My calendar on the home page: one box per day, Monday to Sunday ---------- */
+
+/* Small padding, so all 7 days fit on a phone */
+.calendar th,
+.calendar td {
+  padding: 0.4rem;
+}
+
 .calendar th {
   text-align: center;
 }
 
 .calendar td {
   width: 14%;
-  /* The name of a day off, e.g. "Christmas Day", may wrap in the small box */
-  white-space: normal;
   height: 4rem;
   vertical-align: top;
-  border: 1px solid var(--beige);
+  /* The name of a day off, e.g. "Christmas Day", may wrap in the small box */
+  white-space: normal;
 }
 
 /* A free work day is a link to request holiday: the whole box can be clicked */
@@ -439,12 +530,16 @@ th {
   text-decoration: none;
 }
 
+.calendar td a:hover {
+  text-decoration: underline;
+}
+
 /* The word under the date: "Holiday", "Pending" or the name of a day off */
 .calendar td small {
   display: block;
   margin-top: 0.25rem;
   font-size: 0.75rem;
-  font-weight: bold;
+  font-weight: 600;
 }
 
 /* Today gets a terracotta ring */
@@ -452,31 +547,13 @@ th {
   box-shadow: inset 0 0 0 3px var(--terracotta);
 }
 
-/* Holiday days. Weekends and days off are grey. */
-.approved {
-  background: var(--navy);
-  color: #fff;
-  font-weight: bold;
-}
+/* ---------- The "Are you sure?" box (ConfirmButton) ---------- */
 
-/* Pending holiday is striped, so it differs from approved by pattern too, not only by colour */
-.pending {
-  background: repeating-linear-gradient(135deg, var(--ochre) 0 6px, var(--light-ochre) 6px 12px);
-  color: var(--text);
-  font-weight: bold;
-}
-
-.off {
-  background: var(--grey);
-}
-
-/* The "Are you sure?" box (ConfirmButton): a white box on a dimmed page, buttons on the right */
 dialog {
   max-width: 26rem;
   padding: 1.5rem;
-  border: 1px solid var(--beige);
+  border: 0;
   border-radius: 0.5rem;
-  background: #fff;
   color: var(--text);
 }
 
@@ -488,7 +565,7 @@ dialog p {
   margin-top: 0;
   color: var(--navy);
   font-size: 1.125rem;
-  font-weight: bold;
+  font-weight: 600;
 }
 
 .dialog-buttons {
@@ -498,52 +575,14 @@ dialog p {
   gap: 0.5rem;
 }
 
-/* Status labels in My requests and Transfer holiday. Rejected, Withdrawn and Cancelled are grey. */
-.status {
-  padding: 0.1rem 0.5rem;
-  border-radius: 0.5rem;
-}
+/* ---------- Printing the overview for accounting: landscape, only the content, colours kept ---------- */
 
-.closed {
-  background: var(--grey);
-}
-
-/* A thin terracotta line at the top while the next page is loading */
-.loading {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: var(--terracotta);
-}
-
-/* The navy band at the bottom, like on businessesbjerg.com */
-footer {
-  margin-top: 3rem;
-  padding: 1.25rem 1.5rem;
-  border-radius: 0.5rem;
-  background: var(--navy);
-  color: #fff;
-}
-
-footer p {
-  margin: 0;
-}
-
-footer a {
-  color: #fff;
-}
-
-/* Printing the overview for accounting: landscape, only the content, colours kept */
 @media print {
   @page {
     size: landscape;
   }
 
-  header,
-  nav,
-  footer,
+  .topbar,
   .pager,
   .months,
   button,
@@ -551,9 +590,8 @@ footer a {
     display: none;
   }
 
-  body {
+  main {
     max-width: none;
-    background: #fff;
   }
 
   * {
